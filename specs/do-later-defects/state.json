@@ -1,30 +1,63 @@
 {
   "feature": "do-later-defects",
   "lane": "bug",
-  "stage": 4,
+  "stage": 5,
   "branch": "bug/do-later-defects",
   "createdAt": "2026-12-04T15:08:22.459Z",
   "stages": {
     "4": {
-      "enteredAt": "2026-12-04T15:08:22.459Z"
+      "enteredAt": "2026-12-04T15:08:22.459Z",
+      "leftAt": "2026-12-06T17:33:43.920Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-06T17:33:43.920Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: checks (repro red, gate green, small diff)",
+      "requestedAt": "2026-12-06T17:33:43.607Z",
+      "approvedAt": "2026-12-06T17:33:43.607Z",
+      "auto": true,
+      "fingerprint": "39deaeb45bc43cf7"
+    }
+  },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-04T15:19:00.408Z",
+  "updatedAt": "2026-12-06T17:33:43.920Z",
   "gateRuns": {
     "4": {
-      "ok": false,
-      "count": 12,
-      "at": "2026-12-04T15:18:59.235Z",
-      "tree": "9c4a44eba1580eac",
+      "ok": true,
+      "count": 385,
+      "at": "2026-12-06T17:32:55.940Z",
+      "tree": "f819673565ee4fc3",
       "runs": 1,
       "runtime": "v24.19.0"
     }
   },
-  "baseline": 12,
+  "baseline": 385,
   "baselineRuntime": "v24.19.0",
   "proofBase": "ca9682bfd643fd88478130c40d82cd30063182f7",
-  "reproRedAt": "2026-12-04T15:18:59.235Z"
+  "reproRedAt": "2026-12-04T15:18:59.235Z",
+  "sizeChecked": 176,
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "ca9682b",
+    "files": {
+      "tests/do-later-defects.test.mjs": "0e76ade3915b9a32"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-06T17:33:39.071Z"
+  },
+  "lock": {
+    "files": {
+      "tests/do-later-defects.test.mjs": "0e76ade3915b9a32"
+    },
+    "at": "2026-12-06T17:33:39.071Z"
+  }
 }

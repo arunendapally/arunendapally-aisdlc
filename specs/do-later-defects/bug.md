@@ -51,9 +51,11 @@ Rejected: none of the eight. Not a plugin defect, so not changed: e2e needing th
 
 ## Test results
 
-Repro: tests/do-later-defects.test.mjs red on the base (repro recorded by "sdlc gate do-later-defects" on 4 Dec), 13 of 13 green on this commit
-Suite: see the gate run below
+Repro: tests/do-later-defects.test.mjs red on the base (repro recorded by "sdlc gate do-later-defects" on 4 Dec), 13 of 13 green on this commit; "sdlc proof do-later-defects --files tests/do-later-defects.test.mjs" passed against ca9682b
+Suite: 385 passed, 0 failed (npm test); 29/29 golden tasks (npm run eval); "sdlc gate do-later-defects" green, 385 passing, PR size 176 of 200 code lines
+Changed tests: tests/smooth.test.mjs:78 and tests/hooks.test.mjs:359 now call "init-repo --ci", since CI files are opt-in (defect 2); tests/definition-of-done.test.mjs:66 checks that no Definition of done item is refused, since a new stage now names the checklist (defect 7)
 Removed, skipped or quarantined: none
+Gate flake seen here: one gate run on this tree reported red with 385 of 385 tests passing and no failing test; the same command spawned the same way exited 0, and the next gate run was green. That is defect 6 on this repo; its cause is not found [unconfirmed]
 
 ## Pre-review
 
