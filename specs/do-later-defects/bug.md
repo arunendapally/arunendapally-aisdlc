@@ -59,7 +59,13 @@ Gate flake seen here: one gate run on this tree reported red with 385 of 385 tes
 
 ## Pre-review
 
-<!-- Written by the pre-reviewer agent. -->
+Risk: medium, because it changes code (scripts/hooks/pre-tool.mjs, scripts/hooks/answers.mjs, scripts/loop.mjs) and touches no high-risk path; the guard changes make it the riskiest medium
+Open findings: 0 (nits left open: F2, F3)
+Look here first: scripts/hooks/pre-tool.mjs:273 (a backslash in double quotes now counts as text unless it escapes a quote, $ or a backtick: is there a shell where "\x" still runs code?); scripts/hooks/pre-tool.mjs:204 (git worktree remove without --force is judged in the repo a cd enters, so an agent may remove a clean worktree of that repo: acceptable?); scripts/hooks/answers.mjs:64 (Approve records the command the hook recomputes from the repo, Other records what the person typed: is a typed command the person's own enough?)
+Lenses run: security (guard, check question), correctness (proof per file, answers hook, gate note), tests (tech lead; the pre-reviewer subagent ran twice and wrote nothing)
+Revert: git revert of the merge commit; no data to back out
+Checked mechanically: tests/do-later-defects.test.mjs 13 of 13; an agent-answered check question is refused (test 3); "\$(...)" inside double quotes is still not a read (test 8); --force worktree remove after a cd is still refused (test 10); npm test 385 passed; npm run eval 29/29
+Could not check: the check question and a held session asking, live in Claude Code (installed plugin 0.8.0 predates this); PowerShell parsing of the backslash rule
 
 ## Not verified
 
