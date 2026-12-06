@@ -721,3 +721,33 @@ export function audit(dir, entry) {
   fs.mkdirSync(path.dirname(file), { recursive: true })
   fs.appendFileSync(file, JSON.stringify({ at: new Date().toISOString(), ...entry }) + '\n')
 }
+
+// The gate and proof checks a repo already has, from a fixed table, never from an agent's choice
+// (unattended-runs R3). init-repo writes them into a config it created; "sdlc ask" proposes them (#76).
+export function detectChecks(dir) {
+  const has = f => fs.existsSync(path.join(dir, f))
+  let pkg = null
+  try {
+    if (has('package.json')) pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'))
+  } catch {
+    return null
+  }
+  const deps = { ...pkg?.dependencies, ...pkg?.devDependencies }
+  // npm init's placeholder test script always fails: it is no test check.
+  const tests = pkg?.scripts?.test && !/no test specified/.test(pkg.scripts.test)
+  return pkg ? { gateCommand: pkg.scripts?.gate ? 'npm run gate' : tests ? 'npm test' : '', proofCommand: deps.vitest ? 'npx vitest run {files}' : deps.jest ? 'npx jest {files}' : /node\s+--test/.test(pkg.scripts?.test ?? '') ? 'node --test {files}' : '' }
+    : has('pyproject.toml') || has('requirements.txt') ? { gateCommand: 'pytest', proofCommand: 'pytest {files}', runtimeCommand: 'python --version' }
+    : has('go.mod') ? { gateCommand: 'go test ./...', proofCommand: '', runtimeCommand: 'go version' }
+    : fs.readdirSync(dir).some(f => /\.(sln|csproj)$/.test(f)) ? { gateCommand: 'dotnet test', proofCommand: '', runtimeCommand: 'dotnet --version' } : null
+}
+
+// A person sets the gate or proof command: typed in a terminal or the chat, or clicked (issue #62 item 1, #76).
+// A worktree that carries its own config reads that one, so that is the one to change.
+export function setCheck(dir, key, command) {
+  const own = path.join(dir, '.ai-sdlc', 'config.json')
+  const file = fs.existsSync(own) ? own : path.join(mainWorktree(dir) ?? dir, '.ai-sdlc', 'config.json')
+  const cfg = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, JSON.stringify({ ...cfg, [key]: command }, null, 2) + '\n')
+  return `${key} is "${command}" in ${file}. Commit .ai-sdlc/config.json so every clone has it; every worktree of this clone uses it now.`
+}

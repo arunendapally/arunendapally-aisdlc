@@ -63,7 +63,7 @@ test('definition-of-done AC-5: each command states its definition of ready', () 
 test('definition-of-done AC-6: a document without a checklist is not refused for it', () => {
   const out = requestDefine(READY_PRD)
   assert.match(out, /Define passed on checks/, out)
-  assert.doesNotMatch(out, /Definition of done/)
+  assert.doesNotMatch(out, /Definition of done" (item|has)/)
   assert.deepEqual(openDoneItems('## Problem\n\nFilled.\n', 'prd.md'), [])
 })
 

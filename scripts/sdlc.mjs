@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { STAGES, root, git, loadConfig, readState, writeState, listFeatures, missingHeadings, isFrozen, destructiveMigrations,
   stageSpec, section, stripComments, matches, changedFiles, changedLines, createFeature, copyTemplate, TEMPLATES, overdueGates, overduePostmortems,
-  KINDS, trustedGates, promotable, readTrust, writeTrust, lessonPaid, lessonProblem, lessonsOwed, audit, withIntent, INTENT_PARTS, autonomy, designDoc, BRANCH_AUTO, branchAutoBlock, overviewFile, decisionProblems, openDoneItems, slicesOf, roadmapProblems, LANES, baseCommit, baseRef, configFile, codeTree, mainWorktree, relPath } from './lib.mjs'
+  KINDS, trustedGates, promotable, readTrust, writeTrust, lessonPaid, lessonProblem, lessonsOwed, audit, withIntent, INTENT_PARTS, autonomy, designDoc, BRANCH_AUTO, branchAutoBlock, overviewFile, decisionProblems, openDoneItems, slicesOf, roadmapProblems, LANES, baseCommit, baseRef, configFile, codeTree, mainWorktree, relPath, detectChecks, setCheck } from './lib.mjs'
 import { check, conformance, OKF_VERSION, relevant, writeIndex } from './knowledge.mjs'
 import { collect, analyze, report, approvalSignals, approvalLines } from './retro.mjs'
 import { lint, requirementsFrom } from './gherkin.mjs'
@@ -21,7 +21,7 @@ import { factsGateProblems, assumptionProblems } from './facts.mjs'
 import { erProblems, openapiProblems, breakingChanges, undefinedFields } from './contracts.mjs'
 import { solutionWarnings } from './solutions.mjs'
 import { parseSpecKit, prdFromSpecKit, featureFromSpecKit } from './speckit.mjs'
-import { runProof, lockedFiles, sha256, proofProblems, advanceFeature, overdueOutcomes, riskTier, gateFingerprint, unreviewedChanges, contentHashes, readTriggers, addTrigger, clearTriggers, repeatedFindings } from './loop.mjs'
+import { runProof, lockedFiles, sha256, proofProblems, advanceFeature, overdueOutcomes, riskTier, gateFingerprint, unreviewedChanges, contentHashes, readTriggers, addTrigger, clearTriggers, repeatedFindings, requestChecks } from './loop.mjs'
 
 const dir = root()
 const [cmd, feature, ...rest] = process.argv.slice(2)
@@ -287,7 +287,7 @@ const commands = {
     scaffoldKinds(state)
     if (given) audit(dir, { event: 'intent-carried', feature, from: given.feature, by: given.intent.by })
     if (capability) for (const p of roadmapProblems(fs.readFileSync(path.join(dir, slices), 'utf8'))) console.log(`Warning: ${slices}: ${p}`)
-    console.log(`Created ${feature} at Define, ${lane} lane${kindNote()}. Write ${prd} and ${feat}; one approval covers both.${given ? ` Its intent is carried over from ${given.feature}, in ${given.intent.by}'s words.` : ''}`)
+    console.log(`Created ${feature} at Define, ${lane} lane${kindNote()}. Write ${prd} and ${feat}; one approval covers both. ${requestChecks(state)}${given ? ` Its intent is carried over from ${given.feature}, in ${given.intent.by}'s words.` : ''}`)
   },
 
   // The slice of a capability to work next (unattended-runs R6): the first not complete, not placed later,
@@ -761,6 +761,16 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
   // Prints the AskUserQuestion input; the agent asks it, and the answers hook records the choice. The
   // marker binds the question to this feature, gate and fingerprint, so a stale one records nothing.
   ask() {
+    // The gate and proof commands a person has not set yet, proposed from the repo (#76): one click each.
+    const cfg = loadConfig(dir)
+    const proposed = detectChecks(dir) ?? {}
+    const checks = [['gate', 'gateCommand'], ['proof', 'proofCommand']].filter(([n, k]) => !cfg[k] && proposed[k] && !(n === 'proof' && cfg.proofWaived)).map(([n, k]) => ({
+      header: `${n[0].toUpperCase()}${n.slice(1)} check`,
+      question: `Use "${proposed[k]}" as this repo's ${n} check? [check ${n}]`,
+      multiSelect: false,
+      options: [{ label: 'Approve', description: `Record "${proposed[k]}" as the ${n} check. To use another command, choose Other and type it.` }],
+    }))
+    if (!feature && checks.length) return console.log(JSON.stringify({ questions: checks }, null, 2))
     const state = need()
     const open = Object.entries(state.conflicts ?? {}).find(([, c]) => c.status === 'open')
     if (open) {
@@ -809,6 +819,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
         ],
       }, null, 2))
     }
+    if (checks.length) return console.log(JSON.stringify({ questions: checks }, null, 2))
     fail(`Nothing to ask the person for ${feature}: no gate is waiting${state.stage === 1 && !state.intent ? '' : ' and the intent is set'}. Run sdlc request ${feature} first.`)
   },
 
@@ -827,7 +838,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     const state = need()
     onBranch(state)
     const { gateCommand, testCountPattern, dataCheckCommand, gateRepeats } = loadConfig(dir)
-    if (!gateCommand) fail(`No gateCommand in ${relPath(dir, configFile(dir))}. A person sets it once in the main worktree and commits it; every worktree then uses it.
+    if (!gateCommand) fail(`No gateCommand in ${relPath(dir, configFile(dir))}. Run "sdlc ask" and put its question, so the person sets it with one click, or they type one of these; every worktree then uses it.
   PowerShell: node "${path.join(PLUGIN, 'scripts', 'sdlc.mjs')}" gate-command "npm test"
   sh:         node '${path.join(PLUGIN, 'scripts', 'sdlc.mjs')}' gate-command 'npm test'`)
     // --repeat N (or config gateRepeats) runs the gate N times: a flaky test shows up as a red run or a
@@ -865,6 +876,9 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     const { runtimeCommand } = loadConfig(dir)
     const rt = runtimeCommand ? spawnSync(runtimeCommand, { cwd: dir, shell: true, encoding: 'utf8' }) : null
     const runtime = rt?.status === 0 ? `${rt.stdout}${rt.stderr}`.trim().split('\n')[0] : undefined
+    // The same code giving another result is the tests or the machine's load, not the change (#76).
+    const prev = state.gateRuns?.[state.stage]
+    if (prev && prev.tree === codeTree(dir) && (prev.ok !== ok || prev.count !== count)) console.log(`The same code passed ${prev.count} (${prev.ok ? 'green' : 'red'}) on ${prev.at}; this run: ${count} (${ok ? 'green' : 'red'}). Likely flaky tests or a loaded machine: run "sdlc gate ${feature} --repeat 3" to see which.`)
     state.gateRuns = { ...state.gateRuns, [state.stage]: { ok, count, at: now, tree: codeTree(dir), runs: runs.length, ...(runtime ? { runtime } : {}), ...(flaky ? { flaky } : {}), ...(leaked ? { leaked } : {}) } }
     // A command that cannot start reads like a new repo with nothing passing (finding P2). It counts only
     // when what is missing is the command itself or a path it names, not a module a test imports: that is
@@ -1270,10 +1284,16 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
   'init-repo'() {
     const plugin = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
     const copied = []
+    // CI files only when asked (#76): on a one-person private repo they turned every PR red and billed an
+    // hourly cron. A repo's own constitution (Spec Kit's) stays the only one.
+    const ci = rest.includes('--ci') || feature === '--ci'
+    const ownConstitution = ['.specify/memory/constitution.md', 'docs/constitution.md'].find(f => fs.existsSync(path.join(dir, f)))
+    const skip = from => (!ci && from.split(path.sep)[0] === '.github') || (ownConstitution && from === 'CONSTITUTION.md')
     const walk = (src, rel, dest) => {
       for (const entry of fs.readdirSync(path.join(src, rel), { withFileTypes: true })) {
         const from = path.join(rel, entry.name)
         const to = path.join(dir, dest, from)
+        if (skip(from)) continue
         if (entry.isDirectory()) walk(src, from, dest)
         else if (!fs.existsSync(to)) {
           fs.mkdirSync(path.dirname(to), { recursive: true })
@@ -1284,22 +1304,12 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     }
     walk(path.join(plugin, 'templates', 'repo'), '', '')
     console.log(copied.length ? `Added:\n- ${copied.join('\n- ')}` : 'Nothing to add: every file already exists.')
+    if (!ci) console.log('No CI files added (.github workflows, rulesets, CODEOWNERS): a team repo whose CI should enforce the gates runs "sdlc init-repo --ci".')
+    if (ownConstitution) console.log(`Kept this repo's constitution, ${ownConstitution}: no CONSTITUTION.md added.`)
     // The checks, from what the repo already is (unattended-runs R3): written only into a config this run
     // created, from a fixed table and never from an agent's choice; otherwise proposed for a person to set.
-    const has = f => fs.existsSync(path.join(dir, f))
-    let pkg = null
-    try {
-      if (has('package.json')) pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'))
-    } catch {
-      console.log('package.json could not be read, so no checks were detected: a person sets them (sdlc gate-command, sdlc proof-command).')
-    }
-    const deps = { ...pkg?.dependencies, ...pkg?.devDependencies }
-    // npm init's placeholder test script always fails: it is no test check.
-    const tests = pkg?.scripts?.test && !/no test specified/.test(pkg.scripts.test)
-    const found = pkg ? { gateCommand: pkg.scripts?.gate ? 'npm run gate' : tests ? 'npm test' : '', proofCommand: deps.vitest ? 'npx vitest run {files}' : deps.jest ? 'npx jest {files}' : /node\s+--test/.test(pkg.scripts?.test ?? '') ? 'node --test {files}' : '' }
-      : has('pyproject.toml') || has('requirements.txt') ? { gateCommand: 'pytest', proofCommand: 'pytest {files}', runtimeCommand: 'python --version' }
-      : has('go.mod') ? { gateCommand: 'go test ./...', proofCommand: '', runtimeCommand: 'go version' }
-      : fs.readdirSync(dir).some(f => /\.(sln|csproj)$/.test(f)) ? { gateCommand: 'dotnet test', proofCommand: '', runtimeCommand: 'dotnet --version' } : null
+    const found = detectChecks(dir)
+    if (!found && fs.existsSync(path.join(dir, 'package.json'))) console.log('package.json could not be read, so no checks were detected: a person sets them (sdlc ask puts the question).')
     if (found?.gateCommand) {
       const file = configFile(dir)
       const cfg = JSON.parse(fs.readFileSync(file, 'utf8'))
@@ -1309,7 +1319,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
         console.log(`Checks set from what the repo holds: ${set.map(([k, v]) => `${k} "${v}"`).join(', ')}. A person can change them in ${relPath(dir, file)}.`)
       } else {
         const unset = set.filter(([k]) => ['gateCommand', 'proofCommand'].includes(k) && !cfg[k])
-        if (unset.length) console.log(`Proposed from what the repo holds, for a person to set in their terminal: ${unset.map(([k, v]) => `sdlc ${k === 'gateCommand' ? 'gate' : 'proof'}-command ${v}`).join('; ')}`)
+        if (unset.length) console.log(`Proposed from what the repo holds: ${unset.map(([k, v]) => `${k} "${v}"`).join(', ')}. Run "sdlc ask" and put its question: the person approves with one click.`)
       }
       if (!found.proofCommand) console.log('No proof check is known for this stack: a person sets one (sdlc proof-command <command>), or waives it with a reason ("proofWaived" in the repo config).')
     }
@@ -1323,13 +1333,7 @@ if (cmd === 'gate-command' || cmd === 'proof-command') {
   const key = cmd === 'gate-command' ? 'gateCommand' : 'proofCommand'
   const command = [feature, ...rest].filter(Boolean).join(' ').trim()
   if (!command) fail(`Usage: sdlc ${cmd} <command>, for example: sdlc ${cmd} ${key === 'gateCommand' ? 'npm test' : 'node --test {files}'}`)
-  // A worktree that carries its own config reads that one, so that is the one to change.
-  const own = path.join(dir, '.ai-sdlc', 'config.json')
-  const file = fs.existsSync(own) ? own : path.join(mainWorktree(dir) ?? dir, '.ai-sdlc', 'config.json')
-  const cfg = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}
-  fs.mkdirSync(path.dirname(file), { recursive: true })
-  fs.writeFileSync(file, JSON.stringify({ ...cfg, [key]: command }, null, 2) + '\n')
-  console.log(`${key} is "${command}" in ${file}. Commit .ai-sdlc/config.json so every clone has it; every worktree of this clone uses it now.`)
+  console.log(setCheck(dir, key, command))
   process.exit(0)
 }
 

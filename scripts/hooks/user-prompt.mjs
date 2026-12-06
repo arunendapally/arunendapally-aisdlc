@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { STAGES, root, git, loadConfig, readState, writeState, missingHeadings, isFrozen, createFeature, copyTemplate,
-  readTrust, writeTrust, promotable, readStdin, audit, lessonPaid, overduePostmortems, parseIntent, INTENT_PARTS, runtimePath, featureDir } from '../lib.mjs'
+  readTrust, writeTrust, promotable, readStdin, audit, lessonPaid, overduePostmortems, parseIntent, INTENT_PARTS, runtimePath, featureDir, setCheck } from '../lib.mjs'
 import { advanceFeature, gateFingerprint } from '../loop.mjs'
 
 const input = readStdin()
@@ -34,12 +34,20 @@ if (fs.existsSync(denialsFile)) {
   }
 }
 
+// The gate or proof command, typed in the chat or clicked (#76): a person's to set, as in their terminal.
+const check = text.match(/^sdlc\s+(gate|proof)-command\s+(\S[\s\S]*)$/i)
+if (check) {
+  const key = `${check[1].toLowerCase()}Command`
+  audit(dir, { event: 'check-command', key, command: check[2].trim(), by: git('config user.name', dir) || 'unknown human' })
+  say(setCheck(dir, key, check[2].trim()))
+}
+
 const VERBS = 'settle|approve|reject|lane|hotfix|intent|autonomy|trust|distrust|pause|resume|freeze|unfreeze|close'
 const m = text.match(new RegExp(`^sdlc\\s+(${VERBS})\\b\\s*(\\S+)?\\s*(\\d)?\\s*(.*)$`, 'is'))
 if (!m) {
   // A command anywhere else in the message is not recorded, and the person is told so, never left
   // thinking it worked.
-  const later = text.match(new RegExp(`\\bsdlc\\s+(${VERBS})\\b`, 'i'))
+  const later = text.match(new RegExp(`\\bsdlc\\s+(${VERBS}|gate-command|proof-command)\\b`, 'i'))
   if (later) {
     console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: `[ai-sdlc] Nothing recorded: "sdlc ${later[1]}" counts only at the start of your message. Tell the person to send it again as a message of its own; never type it for them.` } }))
   }

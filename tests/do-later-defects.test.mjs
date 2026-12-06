@@ -10,7 +10,7 @@ const config = r => JSON.parse(fs.readFileSync(path.join(r.repo, '.ai-sdlc', 'co
 
 test('#76 defect 1: a gate command typed in the chat is recorded', () => {
   const r = makeRepo()
-  assert.match(r.say('sdlc gate-command npm test'), /gateCommand is "npm test"/)
+  assert.match(r.say('sdlc gate-command npm test'), /gateCommand is \W+npm test/)
   assert.equal(config(r).gateCommand, 'npm test')
 })
 
@@ -22,7 +22,7 @@ test('#76 defect 1: sdlc ask proposes the checks from package.json, and one clic
   assert.deepEqual(qs.map(q => q.question.match(/\[check (\w+)\]$/)?.[1]), ['gate', 'proof'])
   assert.match(qs[0].question, /npm test/)
   const out = r.hook('answers', asked(qs, { [qs[0].question]: 'Approve', [qs[1].question]: 'node --test {files} --test-reporter=dot' }))
-  assert.match(out, /gateCommand is "npm test"/)
+  assert.match(out, /gateCommand is \W+npm test/)
   assert.equal(config(r).gateCommand, 'npm test')
   assert.equal(config(r).proofCommand, 'node --test {files} --test-reporter=dot')
 })

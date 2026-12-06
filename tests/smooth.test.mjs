@@ -75,7 +75,7 @@ test('F-26 the scripts the gate and proof commands run do not count toward PR si
 test('the unmodified init-repo kit does not count toward PR size, an edited kit file does', async () => {
   const { changedLines } = await import('../scripts/lib.mjs')
   const r = makeRepo('task/repo-setup')
-  assert.equal(r.sdlc('init-repo').status, 0)
+  assert.equal(r.sdlc('init-repo', '--ci').status, 0)
   assert.equal(changedLines(r.repo), 0, 'a branch that only adds the kit has nothing to review line by line')
   r.git('add', '.')
   r.git('commit', '-m', 'kit')

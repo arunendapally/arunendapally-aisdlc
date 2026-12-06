@@ -6,7 +6,7 @@
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { STAGES, root, readState, readStdin, featureDir } from '../lib.mjs'
+import { STAGES, root, readState, readStdin, featureDir, detectChecks } from '../lib.mjs'
 
 const input = readStdin()
 if (input.tool_name !== 'AskUserQuestion' || input.agent_id) process.exit(0)
@@ -17,7 +17,17 @@ const questions = input.tool_input?.questions ?? []
 const answers = { ...(input.tool_input?.answers ?? {}), ...(input.tool_response?.answers ?? {}) }
 const text = typeof input.tool_response === 'string' ? input.tool_response : JSON.stringify(input.tool_response ?? '')
 for (const m of text.matchAll(/\\?"((?:[^"\\]|\\.)+?)\\?"=\\?"((?:[^"\\]|\\.)*?)\\?"/g)) answers[m[1]] ??= m[2]
-const answer = q => answers[q.question]?.trim()
+// A message sent instead of a click comes back as a bracketed placeholder: that is no answer (#76).
+const answer = q => {
+  const a = answers[q.question]?.trim()
+  return a && !/^\[[\s\S]*\]$/.test(a) && !/^user did not answer/i.test(a) ? a : undefined
+}
+// A clicked option is kept with its description, which says what the label means (#76).
+const withDescription = q => {
+  const a = answer(q)
+  const d = (q.options ?? []).find(o => o.label === a)?.description?.trim()
+  return a && d ? `${a} (${d})` : a
+}
 
 const said = []
 // Each answer is recorded where its feature's work lives, not in the session's folder (unattended-runs R9).
@@ -51,11 +61,21 @@ for (const q of questions) {
   else record(`sdlc settle ${conflict[1]} ${conflict[2]} ${choice}`, conflict[1])
 }
 
+// The gate or proof command (#76): Approve records the command the repo itself proposes, recomputed here,
+// never one an agent wrote into the question; Other records what the person typed.
+for (const q of questions) {
+  const m = q.question?.match(/\[check (gate|proof)\]$/)
+  if (!m || !answer(q)) continue
+  const command = answer(q) === 'Approve' ? detectChecks(dir)?.[`${m[1]}Command`] : answer(q)
+  if (command) record(`sdlc ${m[1]}-command ${plain(command)}`)
+  else said.push(`No ${m[1]} check is proposed for this repo; nothing was recorded.`)
+}
+
 const intent = questions.filter(q => /\[intent [a-z0-9-]+\]$/.test(q.question ?? ''))
 if (intent.length) {
   const feature = intent[0].question.match(/\[intent ([a-z0-9-]+)\]$/)[1]
   const part = header => intent.find(q => q.header?.toLowerCase() === header)
-  const parts = [['change', 'change'], ['smallest', 'smallest'], ['drop if', 'drop if']].map(([h, label]) => [label, part(h) && answer(part(h))])
+  const parts = [['change', 'change'], ['smallest', 'smallest'], ['drop if', 'drop if']].map(([h, label]) => [label, part(h) && withDescription(part(h))])
   if (parts.every(([, a]) => a)) record(`sdlc intent ${feature} ${parts.map(([label, a]) => `${label}: ${plain(a)}`).join('; ')}`, feature)
   else said.push(`The intent for ${feature} needs all three answers; nothing was recorded.`)
 }
