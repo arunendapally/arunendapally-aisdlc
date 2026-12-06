@@ -67,7 +67,8 @@ for (const q of questions) {
   const m = q.question?.match(/\[check (gate|proof)\]$/)
   if (!m || !answer(q)) continue
   const command = answer(q) === 'Approve' ? detectChecks(dir)?.[`${m[1]}Command`] : answer(q)
-  if (command) record(`sdlc ${m[1]}-command ${plain(command)}`)
+  // A command keeps its ";" (plain() would turn it into ","): only line breaks go.
+  if (command) record(`sdlc ${m[1]}-command ${command.replace(/\s*\n\s*/g, ' ')}`)
   else said.push(`No ${m[1]} check is proposed for this repo; nothing was recorded.`)
 }
 
