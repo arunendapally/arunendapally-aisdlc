@@ -11,7 +11,7 @@ import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
-import { STAGES, git, loadConfig, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc } from './lib.mjs'
+import { STAGES, git, loadConfig, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc, stageSpec } from './lib.mjs'
 import { matrix } from './testmatrix.mjs'
 import { parseLedger } from './review.mjs'
 
@@ -118,7 +118,15 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
       .filter(s => s.isDirectory() && !s.name.startsWith('.') && s.name !== 'node_modules').map(s => path.join(e.name, s.name, 'node_modules'))])]
     .filter(m => fs.existsSync(path.join(dir, m)))
   const linked = []
+  // Without a per-test report, one run over every file credits each criterion with any file's failure,
+  // even a file the runner never collected (#76): then each file runs on its own, and a criterion is
+  // credited only with its own files.
+  const perFile = !opts.files && !cfg.proofCommand.includes('{report}') && files.length > 1
   try {
+    if (perFile) {
+      const silent = files.filter(f => { const g = runIn(dir, [f], cfg, report); return g.status !== 0 || judgeProof(['x'], { ...g, status: 1 })[0].why })
+      if (silent.length) return { ok: false, problems: [`${silent.join(', ')} did not pass on this branch when run on its own with the proof command, so the runner may not collect it (for example an e2e file outside vitest's include): fix the command, or leave that level to its own run with proofSkipLevels`] }
+    }
     const green = runIn(dir, files, cfg, report)
     if (green.status !== 0) return { ok: false, problems: [`the traced tests do not pass on this branch, so there is no green run to prove: ${green.output.trim().split('\n').slice(-3).join(' ')}. If the gate passes these tests, the proof command itself may be broken: run it by hand with these files to see why (${files.join(' ')})`] }
     git(`worktree add --detach "${tree}" ${base}`, dir)
@@ -135,8 +143,14 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
       fs.mkdirSync(path.dirname(path.join(tree, f)), { recursive: true })
       fs.copyFileSync(path.join(dir, f), path.join(tree, f))
     }
-    const red = runIn(tree, files, cfg, report)
-    const verdicts = judgeProof(acs, opts.files ? { ...red, cases: null } : red)
+    const red = perFile ? null : runIn(tree, files, cfg, report)
+    const own = perFile && Object.fromEntries(files.map(f => [f, runIn(tree, [f], cfg, report)]))
+    const verdicts = perFile
+      ? acs.map(ac => {
+        const mine = traced.rows.find(r => r.ac === ac).tests.map(t => t.replace(/ \(\w+\)$/, '')).filter(f => own[f]).map(f => judgeProof([ac], own[f])[0])
+        return mine.find(v => v.red) ?? mine[0]
+      })
+      : judgeProof(acs, opts.files ? { ...red, cases: null } : red)
     const problems = verdicts.filter(v => !v.red).map(v => `${v.ac}: ${v.why}`)
     const hashes = Object.fromEntries(files.map(f => [f, sha256(fs.readFileSync(path.join(dir, f), 'utf8'))]))
     // A base with no code (finding F-9): every test fails there for want of the code, which proves less.
@@ -144,7 +158,7 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
     // What "sdlc init-repo" writes is not product code either (finding V2).
     const scaffold = scaffoldFiles()
     const greenfield = listed.length > 0 && !listed.some(f => !matches(f, cfg.prLineExcludes) && !scaffold.has(f))
-    return { ok: !problems.length, problems, base: base.slice(0, 7), files: hashes, acs, ...(untested.length ? { untested } : {}), ...(due.length ? { due } : {}), ...(skipped.length ? { skipped, skipLevels: skip } : {}), perTest: Boolean(red.cases) && !opts.files, ...(greenfield ? { greenfield } : {}), at: new Date().toISOString() }
+    return { ok: !problems.length, problems, base: base.slice(0, 7), files: hashes, acs, ...(untested.length ? { untested } : {}), ...(due.length ? { due } : {}), ...(skipped.length ? { skipped, skipLevels: skip } : {}), perTest: Boolean(red?.cases) && !opts.files, ...(greenfield ? { greenfield } : {}), at: new Date().toISOString() }
   } finally {
     // Unlink the shared folder first, so removing the worktree cannot reach through it.
     for (const shared of linked) fs.unlinkSync(shared)
@@ -266,7 +280,7 @@ export function advanceFeature(dir, state) {
   state.stage = next
   state.stages[state.stage] = { enteredAt: now }
   writeState(dir, state)
-  return `${state.feature} is now at ${STAGES[state.stage].name}.`
+  return `${state.feature} is now at ${STAGES[state.stage].name}. ${requestChecks(state)}`
 }
 
 // The risk tier of a change (ADR-0005), set by what it touches, never by who wrote it. The pre-review's
@@ -322,4 +336,11 @@ export function unreviewedChanges(dir, state, cfg = loadConfig(dir)) {
   return git(`diff --name-only ${state.reviewedSha} HEAD`, dir).split('\n')
     .filter(f => f && !f.startsWith(`${cfg.specsDir}/`) && !f.startsWith('.ai-sdlc/'))
     .filter(f => !(f in reviewed) || contentHashes(dir, [f])[f] !== reviewed[f])
+}
+
+// What the stage's request will check, said when the stage starts rather than found at the request (#76).
+export function requestChecks(state) {
+  const spec = stageSpec(state)
+  const docs = Object.entries(spec.docs ?? {}).map(([d, h]) => `; ${d}: ${h.join(', ')}`).join('')
+  return `Its request checks ${spec.artefact}: ${spec.headings.join(', ')}${docs}; its Definition of done checklist, if it has one, ticked ("- [x]" or "- N/A: <reason>")${state.stage === 1 ? '; each question asked answered "A: ..." or marked unanswered' : ''}.`
 }

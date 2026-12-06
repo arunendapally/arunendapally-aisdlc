@@ -85,8 +85,9 @@ if (isPaused(dir) && !READ_ONLY.includes(tool)) {
   deny('Agents are paused by a human (.ai-sdlc/PAUSED). Stop and wait for "sdlc resume".', 'paused')
 }
 // A session refused denialCap times by one rule is held: it hands back instead of trying another way.
+// The question tool stays open while held (#76): it is the one channel meant to reach the person.
 const held = Object.entries(readDenials()[session] ?? {}).find(([, n]) => n >= cfg.denialCap)
-if (held && !READ_ONLY.includes(tool)) {
+if (held && !READ_ONLY.includes(tool) && tool !== 'AskUserQuestion') {
   deny(`This session was refused ${held[1]} times by the "${held[0]}" guard and is waiting for the user. Tell them what you need, then stop.`, 'held')
 }
 
@@ -94,8 +95,8 @@ if (tool.startsWith('mcp__') && new RegExp(cfg.mcpDenyPattern, 'i').test(tool) &
   deny(`${tool} looks like it merges, deploys or changes settings. That is a human action; add it to mcpAllow in .ai-sdlc/config.json only if it is safe.`, 'mcp')
 }
 // A gate or intent question is the person's to answer: one that arrives already answered is the agent's.
-if (tool === 'AskUserQuestion' && ti.answers && Object.keys(ti.answers).length && (ti.questions ?? []).some(q => /\[(gate|intent|conflict) [a-z0-9-]+[^\]]*\]$/.test(q.question ?? ''))) {
-  deny('A gate, intent or conflict question is answered by the person, never filled in by an agent. Ask it without answers.', 'answer-for-person')
+if (tool === 'AskUserQuestion' && ti.answers && Object.keys(ti.answers).length && (ti.questions ?? []).some(q => /\[(gate|intent|conflict|check) [a-z0-9-]+[^\]]*\]$/.test(q.question ?? ''))) {
+  deny('A gate, intent, conflict or check question is answered by the person, never filled in by an agent. Ask it without answers.', 'answer-for-person')
 }
 // A tool that runs a command elsewhere (a terminal, a remote shell) runs it all the same.
 if (tool.startsWith('mcp__') && typeof ti.command === 'string' && !cfg.mcpAllow.includes(tool)) {
@@ -200,7 +201,8 @@ const treeDeletes = t => {
   const operands = w.filter(a => !a.startsWith('-'))
   if (toolName(w[0] ?? '') === 'rsync' && w.some(a => /^--del/.test(a))) return [[operands.length > 2 ? operands.at(-1) : '', false]]
   if (toolName(w[0] ?? '') === 'robocopy' && w.some(a => /^\/(mir|purge)$/i.test(a))) return [[w.filter(a => !a.startsWith('/'))[2] ?? '', false]]
-  if (toolName(w[0] ?? '') === 'git' && w.includes('worktree') && w.includes('remove')) return [[operands[operands.indexOf('remove') + 1] ?? '', false]]
+  // Without --force git removes only a clean worktree, so that one is judged in the repo a cd enters (#76).
+  if (toolName(w[0] ?? '') === 'git' && w.includes('worktree') && w.includes('remove')) return [[operands[operands.indexOf('remove') + 1] ?? '', false, !w.some(a => /^(-f|--force)$/.test(a))]]
   if (toolName(w[0] ?? '') === 'git' && w.includes('clean')) return [[w.includes('-C') ? w[w.indexOf('-C') + 1] ?? '' : '.', true]]
   const at = w.findIndex(a => DELETERS.includes(toolName(a)))
   if (at === -1) return []
@@ -267,7 +269,9 @@ if (tool === 'Bash' || tool === 'PowerShell') {
   // script block "{cmd}", rg's --pre and --hostname-bin, less +!cmd. So a read is an allowlist, not a list
   // of tricks: outside quotes only names, paths, globs and options, and none of the options that run a
   // program or write a file (git takes any unique prefix of --output).
-  const bare = t => t.replace(/(^|[ \t])([12&]?>[ \t]*\/dev\/null|2>&1)(?=[ \t]|$)/g, ' ').replace(/'[^']*'|"[^"$`\\]*"/g, '')
+  // A backslash in double quotes (grep "a\|b") is text too, unless it escapes a quote, $ or a backtick:
+  // PowerShell reads those differently from sh (#76).
+  const bare = t => t.replace(/(^|[ \t])([12&]?>[ \t]*\/dev\/null|2>&1)(?=[ \t]|$)/g, ' ').replace(/'[^']*'|"(?:[^"$`\\]|\\[^"$`])*"/g, '')
   const runsCode = t => !/^[\w\s./\\:=,@%+*?~^-]*$/.test(bare(t)) || /\s--(pre|hostname-bin|ou[a-z-]*)\b/.test(t) || /^less\b.*\s\+/i.test(t)
   const readOnly = p => !p.unsure && !p.heredocs.length && noWrite(p.text) && !runsCode(p.text) &&
     (READS.test(p.text) || /^git\s+(status|diff|log|show)(?=\s|$)/.test(p.text) || SED_PRINT.test(p.text))
@@ -296,7 +300,8 @@ if (tool === 'Bash' || tool === 'PowerShell') {
   if (SECRET.test(c)) deny('The command contains what looks like a secret. Use the secret store and reference it by name.', 'secret')
   if (/--no-verify\b/.test(c)) deny('--no-verify skips the checks. Fix the failure instead.', 'no-verify')
   // A repo with no commits has no main to protect yet: its first commit starts it.
-  if (onProtected && /\bgit\s+(commit|merge|rebase|cherry-pick|reset)\b/.test(c) && git('rev-parse --verify -q HEAD', at) !== '') deny(`You are on ${branch}. Work on a feature branch in its own worktree.`, 'commit-protected')
+  // git merge-base is a read, and a command made only of reads commits nothing (#76).
+  if (onProtected && !allReads && /\bgit\s+(commit|merge|rebase|cherry-pick|reset)(?![\w-])/.test(c) && git('rev-parse --verify -q HEAD', at) !== '') deny(`You are on ${branch}. Work on a feature branch in its own worktree.`, 'commit-protected')
   // A person may let agents run a command the guard would hand back: "bashAllow" patterns in the config.
   const allowed = (cfg.bashAllow ?? []).map(a => new RegExp(a, 'i'))
   const human = allReads ? '' : allowed.length ? parts.filter(p => !allowed.some(a => a.test(p.text))).map(code).join('\n') : scan
@@ -336,12 +341,12 @@ if (tool === 'Bash' || tool === 'PowerShell') {
       const hit = locked.find(f => program.includes(f.toLowerCase()))
       if (hit) testLock(hit)
     }
-    for (const [t, rootOk] of treeDeletes(p.text)) {
+    for (const [t, rootOk, cleanWorktree] of treeDeletes(p.text)) {
       // Judged against the session's repo, never one a cd points at: deleting cannot be undone. Its root and
       // its history are the person's too. Where the command may have moved (a later cd, pushd, a subshell),
       // the guard cannot tell where the path is.
       const where = knownBase(c.slice(0, Math.max(0, c.indexOf(p.text))) + p.text) ? whereIs(t, cwdNow) : null
-      const r = where && path.relative(dir, where).replace(/\\/g, '/')
+      const r = where && path.relative(cleanWorktree ? at : dir, where).replace(/\\/g, '/')
       const own = where && !r.startsWith('..') && !path.isAbsolute(r) && (r !== '' || rootOk) && !/^\.git(\/|$)/.test(r)
       if (!own) deny(`"${c.slice(0, 60)}" deletes ${t || 'what it is fed'}, ${where ? 'which is this repo itself, its history or a folder outside it' : 'a path the guard cannot resolve'} (${dir}). Agents delete trees only inside the repo they work in.`, 'delete-outside')
     }

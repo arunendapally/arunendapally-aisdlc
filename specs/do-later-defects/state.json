@@ -1,0 +1,127 @@
+{
+  "feature": "do-later-defects",
+  "lane": "bug",
+  "stage": 5,
+  "branch": "bug/do-later-defects",
+  "createdAt": "2026-12-04T15:08:22.459Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-04T15:08:22.459Z",
+      "leftAt": "2026-12-06T17:33:43.920Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-06T17:33:43.920Z",
+      "leftAt": "2026-12-06T17:46:20.440Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: checks (repro red, gate green, small diff)",
+      "requestedAt": "2026-12-06T17:33:43.607Z",
+      "approvedAt": "2026-12-06T17:33:43.607Z",
+      "auto": true,
+      "fingerprint": "39deaeb45bc43cf7"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: checks (gate green, review clean)",
+      "requestedAt": "2026-12-06T17:46:20.013Z",
+      "approvedAt": "2026-12-06T17:46:20.013Z",
+      "auto": true,
+      "fingerprint": "5e214ab0437b2fdb"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-06T17:46:20.440Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 385,
+      "at": "2026-12-06T17:32:55.940Z",
+      "tree": "f819673565ee4fc3",
+      "runs": 1,
+      "runtime": "v24.19.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 385,
+      "at": "2026-12-06T17:46:16.709Z",
+      "tree": "c8e01c5ecfdc1495",
+      "runs": 1,
+      "runtime": "v24.19.0"
+    }
+  },
+  "baseline": 385,
+  "baselineRuntime": "v24.19.0",
+  "proofBase": "ca9682bfd643fd88478130c40d82cd30063182f7",
+  "reproRedAt": "2026-12-04T15:18:59.235Z",
+  "sizeChecked": 176,
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "ca9682b",
+    "files": {
+      "tests/do-later-defects.test.mjs": "0e76ade3915b9a32"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-06T17:33:39.071Z"
+  },
+  "lock": {
+    "files": {
+      "tests/do-later-defects.test.mjs": "0e76ade3915b9a32"
+    },
+    "at": "2026-12-06T17:33:39.071Z"
+  },
+  "lastPacketHead": "4076cc0",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3"
+  ],
+  "riskTier": "medium",
+  "reviewedSha": "4076cc0e9324a431d1a4d8dba1b95a57d9379cad",
+  "reviewedFiles": [
+    "changelog.d/do-later-defects.md",
+    "commands/bug.md",
+    "commands/start.md",
+    "commands/task.md",
+    "commands/verify.md",
+    "scripts/hooks/answers.mjs",
+    "scripts/hooks/pre-tool.mjs",
+    "scripts/hooks/user-prompt.mjs",
+    "scripts/lib.mjs",
+    "scripts/loop.mjs",
+    "scripts/sdlc.mjs",
+    "specs/do-later-defects/bug.md",
+    "specs/do-later-defects/review-packet.md",
+    "specs/do-later-defects/review.md",
+    "specs/do-later-defects/state.json",
+    "tests/definition-of-done.test.mjs",
+    "tests/do-later-defects.test.mjs",
+    "tests/hooks.test.mjs",
+    "tests/smooth.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/do-later-defects.md": "9c9de86484caba60",
+    "commands/bug.md": "e150d70d1bc82460",
+    "commands/start.md": "eed81e9793d174d2",
+    "commands/task.md": "1a5e13434d9ae392",
+    "commands/verify.md": "13213ffc31278933",
+    "scripts/hooks/answers.mjs": "16ee818d4646f6c4",
+    "scripts/hooks/pre-tool.mjs": "f23d5d69fcbdefed",
+    "scripts/hooks/user-prompt.mjs": "f0e31e7a82aa9f87",
+    "scripts/lib.mjs": "1ae4645c70afb7a3",
+    "scripts/loop.mjs": "5cb763afb08d8b7a",
+    "scripts/sdlc.mjs": "6656acaedda30be8",
+    "tests/definition-of-done.test.mjs": "d4a8725b9e3c8dec",
+    "tests/do-later-defects.test.mjs": "0e76ade3915b9a32",
+    "tests/hooks.test.mjs": "f7b120b53be83b43",
+    "tests/smooth.test.mjs": "634844e192bb2766"
+  },
+  "closedAt": "2026-12-06T17:46:20.440Z"
+}

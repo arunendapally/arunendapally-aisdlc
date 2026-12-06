@@ -356,7 +356,7 @@ test('stop hook blocks secrets on added lines only; house style is checked on wr
 
 test('init-repo adds the kit without overwriting', () => {
   fs.writeFileSync(path.join(repo, 'CONSTITUTION.md'), 'mine\n')
-  assert.equal(sdlc('init-repo').status, 0)
+  assert.equal(sdlc('init-repo', '--ci').status, 0)
   assert.equal(fs.readFileSync(path.join(repo, 'CONSTITUTION.md'), 'utf8'), 'mine\n')
   for (const f of ['.ai-sdlc/config.json', '.github/workflows/ai-sdlc-gate.yml', '.claude/rules/ai-sdlc.md', 'standards/traps.md', 'docs/architecture/workspace.dsl']) {
     assert.ok(fs.existsSync(path.join(repo, f)), f)
