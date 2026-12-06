@@ -1,0 +1,30 @@
+{
+  "feature": "do-later-defects",
+  "lane": "bug",
+  "stage": 4,
+  "branch": "bug/do-later-defects",
+  "createdAt": "2026-12-04T15:08:22.459Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-04T15:08:22.459Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-04T15:19:00.408Z",
+  "gateRuns": {
+    "4": {
+      "ok": false,
+      "count": 12,
+      "at": "2026-12-04T15:18:59.235Z",
+      "tree": "9c4a44eba1580eac",
+      "runs": 1,
+      "runtime": "v24.19.0"
+    }
+  },
+  "baseline": 12,
+  "baselineRuntime": "v24.19.0",
+  "proofBase": "ca9682bfd643fd88478130c40d82cd30063182f7",
+  "reproRedAt": "2026-12-04T15:18:59.235Z"
+}
