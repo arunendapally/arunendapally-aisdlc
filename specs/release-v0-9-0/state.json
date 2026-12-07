@@ -1,0 +1,86 @@
+{
+  "feature": "release-v0-9-0",
+  "lane": "task",
+  "stage": 5,
+  "branch": "task/release-v0-9-0",
+  "createdAt": "2026-12-06T17:49:08.211Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-06T17:49:08.211Z",
+      "leftAt": "2026-12-07T04:17:16.363Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-07T04:17:16.363Z",
+      "leftAt": "2026-12-07T04:24:04.204Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: checks (gate green, small diff)",
+      "requestedAt": "2026-12-07T04:17:16.057Z",
+      "approvedAt": "2026-12-07T04:17:16.057Z",
+      "auto": true,
+      "fingerprint": "6e293a6daccee4bc"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: checks (gate green, review clean)",
+      "requestedAt": "2026-12-07T04:24:03.391Z",
+      "approvedAt": "2026-12-07T04:24:03.391Z",
+      "auto": true,
+      "fingerprint": "6e293a6daccee4bc"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-07T04:24:04.204Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 385,
+      "at": "2026-12-07T04:17:08.377Z",
+      "tree": "d26041161166fd9e",
+      "runs": 1,
+      "runtime": "v24.19.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 385,
+      "at": "2026-12-07T04:23:59.246Z",
+      "tree": "d26041161166fd9e",
+      "runs": 1,
+      "runtime": "v24.19.0"
+    }
+  },
+  "baseline": 385,
+  "baselineRuntime": "v24.19.0",
+  "proofBase": "5788660632b6b5847e84e2227f4c033b1be2f3c6",
+  "sizeChecked": 2,
+  "lastPacketHead": "9a5ce43",
+  "ledgerIds": [],
+  "riskTier": "medium",
+  "reviewedSha": "9a5ce433aefdbcdad4ae19c3db28ca0ab8414467",
+  "reviewedFiles": [
+    ".claude-plugin/plugin.json",
+    "CHANGELOG.md",
+    "changelog.d/amend-drops-gate-runs.md",
+    "changelog.d/c4-model-page.md",
+    "changelog.d/codeql-alerts.md",
+    "changelog.d/do-later-defects.md",
+    "changelog.d/guard-follows-cd-into-worktree.md",
+    "changelog.d/pr-checklist-before-pr.md",
+    "changelog.d/repo-setup.md",
+    "docs/releases/v0.9.0.md",
+    "specs/release-v0-9-0/review-packet.md",
+    "specs/release-v0-9-0/review.md",
+    "specs/release-v0-9-0/state.json",
+    "specs/release-v0-9-0/task.md"
+  ],
+  "reviewedHashes": {
+    ".claude-plugin/plugin.json": "1abf72c3f0b738bd",
+    "CHANGELOG.md": "81dc3bcb32a6fe4e",
+    "docs/releases/v0.9.0.md": "2e532935997346c2"
+  },
+  "closedAt": "2026-12-07T04:24:04.204Z"
+}
