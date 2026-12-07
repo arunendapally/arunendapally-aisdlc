@@ -4,7 +4,7 @@ ai-sdlc has three layers. Only the first is tied to Claude Code. This page says 
 
 | Layer | What it is | Runs where |
 |---|---|---|
-| Hooks and the autopilot mod | `hooks/hooks.json`, `scripts/hooks/*.mjs`, `mods/ai-sdlc-autopilot` | Claude Code only |
+| Hooks and the autopilot mod | `hooks/hooks.json`, `scripts/hooks/*.mjs`, the `ai-sdlc-autopilot` repo | Claude Code only |
 | The CLI | `node scripts/sdlc.mjs ...`: gates, gate runs, proof, review packet, test matrix, status | Any shell, any agent, any person |
 | CI and GitHub | `templates/repo/.github/`: workflows, scripts, the ruleset, CODEOWNERS | GitHub, whoever wrote the code |
 

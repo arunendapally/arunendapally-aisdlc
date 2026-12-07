@@ -12,7 +12,7 @@
     },
     {
       "name": "ai-sdlc-autopilot",
-      "source": "./mods/ai-sdlc-autopilot",
+      "source": { "source": "github", "repo": "arunendapally/ai-sdlc-autopilot" },
       "description": "Gate board pane, stage rules and knowledge in every turn, a test-and-fix loop, a state tool for the model, and review-deadline nudges."
     }
   ]

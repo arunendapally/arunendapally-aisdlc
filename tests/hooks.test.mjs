@@ -371,15 +371,6 @@ test('session start reports features and the pause flag', () => {
   assert.match(out, /PAUSED/)
 })
 
-test('the mod keeps the same review deadlines and never-promoted gates as the plugin', async () => {
-  const { DEFAULT_CONFIG } = await import('../scripts/lib.mjs')
-  const mod = fs.readFileSync(path.join(plugin, 'mods', 'ai-sdlc-autopilot', 'hooks', 'register.tsx'), 'utf8')
-  const sla = Function(`return ${mod.match(/const SLA: Record<string, number> = (\{[^}]*\})/)[1]}`)()
-  const never = Function(`return ${mod.match(/const NEVER_TRUST = (\[[^\]]*\])/)[1]}`)()
-  assert.deepEqual(sla, DEFAULT_CONFIG.reviewSlaHours)
-  assert.deepEqual(never, DEFAULT_CONFIG.neverTrust)
-})
-
 // F-4 of the calculator run: a session sitting in one repo that writes or commits in another is
 // judged by the repo it acts in, with that repo's config, state, branch and pause flag.
 test('a write into another repo is judged by that repo', () => {
