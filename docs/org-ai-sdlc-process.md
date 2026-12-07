@@ -1,6 +1,6 @@
 # How we run the AI SDLC: humans and agents, one process
 
-*October 2026. Agreed by the CTO agent with its expert agents, reviewed twice by the security and tech-lead agents. Packaged as the `ai-sdlc` Claude Code plugin and the `ai-sdlc-autopilot` mod in this repo, so every team runs it the same way.*
+*October 2026. Agreed by the CTO agent with its expert agents, reviewed twice by the security and tech-lead agents. Packaged as the `ai-sdlc` Claude Code plugin and the `ai-sdlc-autopilot` mod (its own repo, listed in this marketplace), so every team runs it the same way.*
 
 **Goal:** humans and autonomous agents build our software in a way that is simple, integrated, fast, high quality and secure, and agents need less steering every month.
 
@@ -313,7 +313,7 @@ Then, in a product repo: `/ai-sdlc:start <what you want>`. The first `/ai-sdlc:s
 - `npm test`: 102 tests in throwaway git repos, covering the default path, the lanes end to end, each of the real failures, review convergence and approvals, every guard, every lane end to end, the gate chain, review deadlines, PR size, pre-review, kinds, the trust ledger, the knowledge base, the CI scripts, the retro miner, escape charging, both eval runners, and every bypass the two reviews found.
 - `npm run eval:agents`: 7 of 8 pass, including all four seeded-bug review evals. The CTO routed an outage to a human-declared hotfix and a schema change to the data kind with a DBA; the pre-reviewer scored risk and flagged the untested branch. The product owner's short brief left out the outcome metric its definition requires. The eval stays strict: that gap is the first input for a retro.
 - `npm run eval`: 24 golden tasks, all passing, saved as the baseline; each of the four real failures in `evals/failures.json` is caught by at least one. The plugin's own CI (`.github/workflows/evals.yml`) runs the tests and the golden evals on every PR.
-- `claude plugin test mods/ai-sdlc-autopilot`: 7 tests of the mod against the engine's test kit: the fix loop (red, green, cap, no-change stop, pause), the system-prompt section, the board's buttons on two surfaces, and the model tool.
+- `claude plugin test .` in the ai-sdlc-autopilot repo: 7 tests of the mod against the engine's test kit: the fix loop (red, green, cap, no-change stop, pause), the system-prompt section, the board's buttons on two surfaces, and the model tool.
 - Guards were mutation-tested: broken on purpose, the matching test failed, then restored. One mutation survived at first (promotion before the threshold); a test was added and it now fails as it should.
 
 ## Not verified
