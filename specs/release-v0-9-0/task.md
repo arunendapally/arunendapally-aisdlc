@@ -10,21 +10,28 @@
 
 <!-- One sentence. CI requires this heading until it knows the task lane. Example:
 Bump lodash 4.17.20 to 4.17.21 to close CVE-2021-23337. -->
+Prepare the v0.9.0 release: the version is 0.9.0, the 7 changelog fragments are folded into a dated 0.9.0 section, and the release notes cover PRs #69 to #78.
 
 ## Change
 
 <!-- One line per file or group. Example:
 package.json, package-lock.json: lodash 4.17.20 to 4.17.21 (patch) -->
+.claude-plugin/plugin.json: version 0.8.0 to 0.9.0
+CHANGELOG.md: the 7 fragments folded by `sdlc changelog` sit under `## [0.9.0] - 2026-12-07`
+changelog.d/: the 7 folded fragments removed
+docs/releases/v0.9.0.md: release notes for PRs #69, #70, #72, #73, #74, #75 and #78
 
 ## Why
 
 <!-- The reason and its link. "Cleanup" is not a reason: say what it prevents or unblocks. Example:
 CVE-2021-23337 (command injection in template): Dependabot alert #14 -->
+Installed copies are cached by version, so the seven fixes merged since v0.8.0 (including the do-later field-report fixes, #78 for issue #76) never reach a user while plugin.json says 0.8.0. MINOR because #75 adds a skill (c4-model-page).
 
 ## Behaviour change
 
 <!-- "None, because" with its evidence. Anything else means this is not a task. Example:
 None, because all 140 existing tests pass unchanged and no test file is in the diff. -->
+None in this diff, because it changes only the version number and documents; the behaviour it releases was reviewed and merged in #69 to #78.
 
 ## Test results
 
