@@ -40,6 +40,9 @@ None in this diff, because it changes only the version number and documents; the
 Suite: 140 passed, 0 failed, 0 skipped (baseline 140)
 Gate: types, lint and secret scan clean (sdlc gate <slug>)
 Removed, skipped or quarantined: none -->
+Suite: 385 passed, 0 failed, 0 skipped (baseline 385), via `sdlc gate release-v0-9-0` (npm test and npm run eval)
+Gate: green on this commit
+Removed, skipped or quarantined: none
 
 ## Pre-review
 
@@ -61,9 +64,17 @@ Open findings: open blocker, major and minor rows in specs/<feature>/review.md. 
 Look here first: two or three file:line places that need human judgement, each with the question to decide. Never a place you already proved.
 Lenses run: the lenses that ran, by name. An empty ledger is valid; this line says what was looked at.
 Revert: the one step that undoes this (git revert of the merge, a flag off), and whether data must be backed out first. -->
+Risk: medium, because .claude-plugin/plugin.json is code, not a document
+Open findings: 0
+Look here first: docs/releases/v0.9.0.md:3 (does the #78 summary say what a user upgrading needs to know?)
+Lenses run: tech-lead self-review (small change)
+Revert: git revert of the merge commit; no data to back out
+Checked mechanically: plugin.json is the only file that declares the version; CHANGELOG.md has an empty [Unreleased] above a dated [0.9.0] holding the 7 folded fragments; changelog.d/ holds no fragments; the notes name every PR merged since v0.8.0 (`git log v0.8.0..origin/main`)
+Could not check: the marketplace update on a fresh install
 
 ## Not verified
 
 <!-- What nobody checked, and why, one line each. The gate prints this section to the approver. Example:
 lodash in the browser bundle: only the Node tests ran.
      Or: None, because no behaviour changed and every changed line is covered by the suite above. -->
+`claude plugin update` picking up 0.9.0 on a fresh machine: the tag and release are made after merge.
