@@ -320,6 +320,10 @@ if (tool === 'Bash' || tool === 'PowerShell') {
   // Sending output to /dev/null, or stderr to stdout, writes no file (finding G1 of the unit-converter
   // run). Exact bytes only: ASCII space or tab around it, lower case. Process substitution runs code.
   const plain = t => noWrite(t.replace(/<<-?\s*'\w+'/g, ''))
+  // Outside a repo that runs ai-sdlc (a config or a feature), naming a guardrail file is judged only when the
+  // segment can write: a path it names may still be another repo's state (/doctor item 4).
+  const sdlcRepo = fs.existsSync(configFile(at)) || listFeatures(at).length > 0
+  const mayWrite = p => sdlcRepo || p.unsure || p.heredocs.length > 0 || !plain(p.text) || shellWrites(p.text).length > 0 || inlineProgram(p) || /\s-(exec|execdir|ok|okdir|delete|fprint\w*)(\s|$)/.test(p.text)
   const exempt = p => {
     if (p.unsure || !quotedOnly(p)) return false
     const t = p.text
@@ -351,7 +355,7 @@ if (tool === 'Bash' || tool === 'PowerShell') {
       if (!own) deny(`"${c.slice(0, 60)}" deletes ${t || 'what it is fed'}, ${where ? 'which is this repo itself, its history or a folder outside it' : 'a path the guard cannot resolve'} (${dir}). Agents delete trees only inside the repo they work in.`, 'delete-outside')
     }
     if (target && (matches(target, cfg.denyPaths) || matches(target, cfg.askPaths))) deny(`${target} is a guardrail, CI or ownership file: a shell write to it is never allowed. Use the Write tool, which asks a human.`, 'guardrail-command')
-    if (guardrail.test(code(p)) && !exempt(p)) deny('Commands may not touch feature state, guardrails, settings, CI or ownership files. To read a feature\'s state, run "sdlc status <feature> --json" or use the Read tool. Otherwise use sdlc.mjs, or ask a human.', 'guardrail-command')
+    if (guardrail.test(code(p)) && !exempt(p) && mayWrite(p)) deny('Commands may not touch feature state, guardrails, settings, CI or ownership files. To read a feature\'s state, run "sdlc status <feature> --json" or use the Read tool. Otherwise use sdlc.mjs, or ask a human.', 'guardrail-command')
   }
   const single = !/[;&|`$<>]/.test(c.replace(/^node\s+"[^"]*"/, 'node x'))
   // A whole-file dump of a large file is the same mistake as a full Read.
