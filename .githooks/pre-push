@@ -1,0 +1,3 @@
+#!/bin/sh
+# Run CodeQL locally before a push. Turn it on once per clone: git config core.hooksPath .githooks
+exec node scripts/codeql-scan.mjs
