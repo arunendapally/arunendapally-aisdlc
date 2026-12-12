@@ -1,0 +1,83 @@
+{
+  "feature": "codeql-local",
+  "lane": "task",
+  "stage": 5,
+  "branch": "task/codeql-local",
+  "createdAt": "2026-12-12T15:56:44.396Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-12T15:56:44.396Z",
+      "leftAt": "2026-12-12T16:08:22.324Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-12T16:08:22.324Z",
+      "leftAt": "2026-12-12T16:14:05.041Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: checks (gate green, small diff)",
+      "requestedAt": "2026-12-12T16:08:22.029Z",
+      "approvedAt": "2026-12-12T16:08:22.029Z",
+      "auto": true,
+      "fingerprint": "5b4893d2b68f64b9"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: checks (gate green, review clean)",
+      "requestedAt": "2026-12-12T16:14:04.480Z",
+      "approvedAt": "2026-12-12T16:14:04.480Z",
+      "auto": true,
+      "fingerprint": "5b4893d2b68f64b9"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-12T16:14:05.041Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 393,
+      "at": "2026-12-12T16:08:01.686Z",
+      "tree": "e7b0dce7615dbc0b",
+      "runs": 1,
+      "runtime": "v24.19.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 393,
+      "at": "2026-12-12T16:14:02.363Z",
+      "tree": "e7b0dce7615dbc0b",
+      "runs": 1,
+      "runtime": "v24.19.0"
+    }
+  },
+  "baseline": 393,
+  "baselineRuntime": "v24.19.0",
+  "proofBase": "aa761f2b98f6dd6b414e21e8acd574293226455e",
+  "sizeChecked": 59,
+  "lastPacketHead": "e3ac56c",
+  "ledgerIds": [],
+  "riskTier": "medium",
+  "reviewedSha": "e3ac56c83ad5c5e4eb2cdeff4287548c584aeb86",
+  "reviewedFiles": [
+    ".githooks/pre-push",
+    "changelog.d/codeql-local.md",
+    "package.json",
+    "scripts/codeql-scan.mjs",
+    "tests/codeql-scan.test.mjs",
+    "specs/codeql-local/review-packet.md",
+    "specs/codeql-local/review.md",
+    "specs/codeql-local/state.json",
+    "specs/codeql-local/task.md"
+  ],
+  "reviewedHashes": {
+    ".githooks/pre-push": "b4f2a2abeefa5505",
+    "changelog.d/codeql-local.md": "190f6aec0328aafb",
+    "package.json": "aace4310a435ddcd",
+    "scripts/codeql-scan.mjs": "0f3fad319185b290",
+    "tests/codeql-scan.test.mjs": "cca51ca70c041147"
+  },
+  "closedAt": "2026-12-12T16:14:05.041Z"
+}
