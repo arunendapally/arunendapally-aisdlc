@@ -27,3 +27,4 @@
 
 | ID | Severity | Location | Checklist | Finding | Status | Source |
 |---|---|---|---|---|---|---|
+| F1 | major | scripts/hooks/pre-tool.mjs:325 | 11 | Skipping guardrail-command in a repo with no feature also let a shell write from there reach another repo, for example echo {} > ../other/specs/demo/state.json. Now only segments that cannot write skip it; tests/doctor-fixes-writes.test.mjs pins it. | fixed: 46fc250 | pre-review |

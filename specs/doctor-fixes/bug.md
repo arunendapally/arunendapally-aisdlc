@@ -26,40 +26,29 @@ Trap: a guard written for ai-sdlc repos applied to every folder the plugin is in
 
 ## Fix
 
-scripts/hooks/pre-tool.mjs: the two guardrail-command checks run only when the targeted repo has an ai-sdlc config or a feature (4 lines). Every other guard is unchanged in every repo.
+scripts/hooks/pre-tool.mjs: in a repo with no ai-sdlc config or feature, a segment that only reads may name a guardrail file; one that can write (redirect, cp/mv/tee/sed -i, find -exec or -delete, an inline program, a heredoc) is still refused (5 lines). Every other guard is unchanged in every repo.
 hooks/hooks.json: a timeout on every hook (30s, Stop and SubagentStop 60s); the PreToolUse matcher lists Bash, PowerShell, Read, the write tools, AskUserQuestion, WebFetch, WebSearch, Agent, Task, Skill and mcp__.* (Glob, Grep, ToolSearch and TodoWrite are read-only to it already).
 agents/{product-owner,ux-designer,sre,dba,performance-engineer,design-reviewer}.md: model opus to sonnet; docs/org-ai-sdlc-process.md agent table to match.
 
 ## Test results
 
-Repro: tests/doctor-fixes.test.mjs red on the base (sdlc gate, 386 passing), 5 of 5 green on this commit
-Suite: 389 passing, 0 failed (baseline 389) (sdlc gate doctor-fixes)
+Repro: tests/doctor-fixes.test.mjs red on the base, green here (sdlc proof doctor-fixes, against a2e2f92)
+Edge: tests/doctor-fixes-writes.test.mjs, writes from a non-ai-sdlc repo still refused (pre-review F1)
+Suite: 390 passing, 0 failed (baseline 390) (sdlc gate doctor-fixes)
 Gate: green, PR size 20 of 200 code lines
 Removed, skipped or quarantined: none
 
 ## Pre-review
 
-<!-- Written by the pre-reviewer agent before any human looks. Keep each line prefix exactly as shown: the gate reads them. Example:
-Risk: medium, because it changes code (src/stock/events.ts) and touches no high-risk path
+Risk: high, because hooks/hooks.json and agents/ change how the plugin guards and which model runs
 Open findings: 0
-Look here first: src/stock/events.ts:31 (one UPDATE over every saved row: is the item index enough at 3 M rows?)
-Lenses run: correctness, data, tests
+Look here first: hooks/hooks.json:10 (the PreToolUse matcher: does any tool the hold must stop fall outside the list?); scripts/hooks/pre-tool.mjs:325 (is "only reads skip the guard outside ai-sdlc repos" the right line?)
+Lenses run: correctness, security, tests, simplicity
 Revert: git revert of the merge commit; no data to back out
-Checked mechanically: checklist 1 to 9, 13 to 16; the repro fails on the base; no secrets
-Could not check: the UPDATE time at production volume
-
-Risk: never below the floor the change sets; the gate refuses a lower label.
-  low     only *.md, *.txt, docs/ and specs/ files (a file on a high path stays high)
-  medium  any other change, behind a flag or not, including copy inside code files
-  high    auth, payments or migrations folders, infra/, terraform/, .github/, CODEOWNERS, .claude/agents/, .claude/hooks/, .mcp.json,
-          a .sql or Prisma schema that drops, renames or alters, and any path in the repo's highRiskPaths or askPaths
-Open findings: open blocker, major and minor rows in specs/<feature>/review.md. Must be 0; open nits may stay, named: "Open findings: 0 (nits left open: F5)".
-Look here first: two or three file:line places that need human judgement, each with the question to decide. Never a place you already proved.
-Lenses run: the lenses that ran, by name. An empty ledger is valid; this line says what was looked at.
-Revert: the one step that undoes this (git revert of the merge, a flag off), and whether data must be backed out first. -->
+Checked mechanically: the repro fails on the base (sdlc proof); suite 390 green; no secrets; changelog fragment present
+Could not check: the hook timeouts and matcher inside a live Claude Code session
 
 ## Not verified
 
-<!-- What nobody checked, and why, one line each. The gate prints this section to the approver. Example:
-The UPDATE time on 3 M saved rows: ran on 10 k rows only.
-     Or: None, because the repro and every changed line are covered by the suite above. -->
+Hook timeouts and the narrowed matcher in a live Claude Code session: only the hooks.json shape is tested.
+Whether sonnet is good enough for the six advisory agents: no eval compares their output.
