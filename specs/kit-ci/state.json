@@ -1,0 +1,103 @@
+{
+  "feature": "kit-ci",
+  "lane": "bug",
+  "stage": 5,
+  "branch": "bug/kit-ci",
+  "createdAt": "2026-12-12T14:46:23.289Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-12T14:46:23.289Z",
+      "leftAt": "2026-12-12T15:00:08.381Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-12T15:00:08.381Z",
+      "leftAt": "2026-12-12T15:08:11.032Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: checks (repro red, gate green, small diff)",
+      "requestedAt": "2026-12-12T15:00:07.802Z",
+      "approvedAt": "2026-12-12T15:00:07.802Z",
+      "auto": true,
+      "fingerprint": "92fd5e8db45cea2d"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: checks (gate green, review clean)",
+      "requestedAt": "2026-12-12T15:08:10.417Z",
+      "approvedAt": "2026-12-12T15:08:10.417Z",
+      "auto": true,
+      "fingerprint": "92fd5e8db45cea2d"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-12T15:16:18.351Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 389,
+      "at": "2026-12-12T14:59:54.775Z",
+      "tree": "f912ae38038f230e",
+      "runs": 1,
+      "runtime": "v24.19.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 389,
+      "at": "2026-12-12T15:16:17.956Z",
+      "tree": "48f1df53273fcd68",
+      "runs": 1,
+      "runtime": "v24.19.0"
+    }
+  },
+  "baseline": 389,
+  "baselineRuntime": "v24.19.0",
+  "proofBase": "a2e2f92accef2a33409a4ebe1451edefc79004c8",
+  "reproRedAt": "2026-12-12T14:52:30.798Z",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "a2e2f92",
+    "files": {
+      "tests/kit-ci.test.mjs": "dcad998251833672"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-12T14:53:19.116Z"
+  },
+  "lock": {
+    "files": {
+      "tests/kit-ci.test.mjs": "dcad998251833672"
+    },
+    "at": "2026-12-12T14:53:19.116Z"
+  },
+  "sizeChecked": 63,
+  "lastPacketHead": "a2e2f92",
+  "ledgerIds": [],
+  "riskTier": "high",
+  "reviewedSha": "a2e2f92accef2a33409a4ebe1451edefc79004c8",
+  "reviewedFiles": [
+    "scripts/sdlc.mjs",
+    "templates/repo/.github/workflows/ai-sdlc-gate.yml",
+    "templates/repo/.github/workflows/test-levels.yml",
+    "changelog.d/kit-ci.md",
+    "specs/kit-ci/bug.md",
+    "specs/kit-ci/review-packet.md",
+    "specs/kit-ci/review.md",
+    "specs/kit-ci/state.json",
+    "tests/kit-ci.test.mjs"
+  ],
+  "reviewedHashes": {
+    "scripts/sdlc.mjs": "a7a0f2b41df35438",
+    "templates/repo/.github/workflows/ai-sdlc-gate.yml": "4121bfa599e6d87b",
+    "templates/repo/.github/workflows/test-levels.yml": "6231810c6b621555",
+    "changelog.d/kit-ci.md": "ff9cd0090a1491bf",
+    "tests/kit-ci.test.mjs": "dcad998251833672"
+  },
+  "closedAt": "2026-12-12T15:08:11.032Z"
+}

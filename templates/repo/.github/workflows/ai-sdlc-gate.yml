@@ -4,6 +4,7 @@
 name: ai-sdlc
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
   pull_request_review:
     types: [submitted, dismissed]
 permissions:
@@ -45,7 +46,9 @@ jobs:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: node .github/scripts/check-gates.mjs
 
+  # gitleaks and dependency-review fail on a review event; a skipped job reports success.
   secrets:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -56,6 +59,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   dependencies:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -70,4 +74,4 @@ jobs:
       # Replace with your stack: types, lint, whole suite, end-to-end, accessibility, mutation on changed guards.
       - name: Full gate
         run: |
-          if [ -f package.json ]; then npm ci && npm run gate --if-present && npm test --if-present; else echo "Add your gate here" && exit 1; fi
+          if [ -f package.json ]; then { if [ -f package-lock.json ]; then npm ci; else npm install; fi; } && npm run gate --if-present && npm test --if-present; else echo "Add your gate here" && exit 1; fi

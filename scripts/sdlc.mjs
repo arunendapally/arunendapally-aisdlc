@@ -1314,6 +1314,14 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     }
     walk(path.join(plugin, 'templates', 'repo'), '', '')
     console.log(copied.length ? `Added:\n- ${copied.join('\n- ')}` : 'Nothing to add: every file already exists.')
+    // GitHub ignores owners it cannot resolve, so placeholder teams own nothing (repo-setup F6): name the
+    // GitHub owner of origin, or say the placeholders are still there.
+    if (copied.includes('.github/CODEOWNERS')) {
+      const owner = git('remote get-url origin', dir).match(/github\.com[:/]([\w.-]+)\//)?.[1]
+      const file = path.join(dir, '.github', 'CODEOWNERS')
+      if (owner) fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/@your-org\/[\w-]+(\s+@your-org\/[\w-]+)*/g, `@${owner}`))
+      else console.log('.github/CODEOWNERS names placeholder teams (@your-org/...): replace them with real owners, or GitHub enforces no code owner.')
+    }
     if (!ci) console.log('No CI files added (.github workflows, rulesets, CODEOWNERS): a team repo whose CI should enforce the gates runs "sdlc init-repo --ci".')
     if (ownConstitution) console.log(`Kept this repo's constitution, ${ownConstitution}: no CONSTITUTION.md added.`)
     // The checks, from what the repo already is (unattended-runs R3): written only into a config this run
