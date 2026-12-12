@@ -34,13 +34,10 @@ test('bug lane: repro red, then green, passes Build on checks; Verify passes on 
   assert.match(build.out, /passed on checks.*now at Verify/)
   assert.equal(r.state('demo').stage, 5)
 
-  const early = r.sdlc('request', 'demo')
-  assert.notEqual(early.status, 0)
-  assert.match(early.out, /Test results/)
-  r.fill('specs/demo/bug.md', [...BUG_BUILD, '## Test results', '## Not verified', '## Review honesty'], CLEAN_PRE)
-  r.sdlc('gate', 'demo')
+  // ADR-0009: empty sections warn in the bug lane; the PR review reads them.
   r.sdlc('review', 'demo')
   const verify = r.sdlc('request', 'demo')
+  assert.match(verify.out, /Test results/)
   assert.equal(verify.status, 0, verify.out)
   assert.match(verify.out, /Verify passed on checks.*demo is complete/)
   assert.ok(r.state('demo').closedAt)

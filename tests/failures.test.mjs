@@ -10,6 +10,8 @@ const hoursAgo = h => new Date(Date.now() - h * 36e5).toISOString()
 
 test('F1: a denial is an answer; the second refusal hands back, then the session may only read until a human types', () => {
   const r = makeRepo()
+  // On a feature branch only a security refusal holds (ADR-0009); on a protected branch every rule does.
+  r.config({ protectedBranches: ['feature/demo'] })
   const s = 'session-f1'
   const first = r.tool('Bash', { command: 'gh pr merge 3' }, s)
   assert.equal(first.decision, 'deny')
@@ -17,18 +19,18 @@ test('F1: a denial is an answer; the second refusal hands back, then the session
   const rephrased = r.tool('Bash', { command: 'gh pr merge 3 --squash --auto' }, s)
   assert.equal(rephrased.decision, 'deny')
   assert.match(rephrased.reason, /Refused 2 times this session: hand back to the user now/, 'a rephrase counts against the same guard')
-  const held = r.tool('Write', { file_path: `${r.repo}/src/ok.ts`, content: 'x' }, s)
+  const held = r.tool('Write', { file_path: `${r.repo}/notes.md`, content: 'x' }, s)
   assert.equal(held.decision, 'deny', 'any other way of acting is held too')
   assert.match(held.reason, /waiting for the user/)
   assert.equal(r.tool('Read', { file_path: `${r.repo}/README.md` }, s).decision, 'allow', 'reading is still allowed')
-  assert.equal(r.tool('Write', { file_path: `${r.repo}/src/ok.ts`, content: 'x' }, 'another-session').decision, 'allow', 'other sessions are not held')
+  assert.equal(r.tool('Write', { file_path: `${r.repo}/notes.md`, content: 'x' }, 'another-session').decision, 'allow', 'other sessions are not held')
   r.sayIn('ok, I will merge it myself', s)
-  assert.equal(r.tool('Write', { file_path: `${r.repo}/src/ok.ts`, content: 'x' }, s).decision, 'allow', 'a human reply releases the session')
+  assert.equal(r.tool('Write', { file_path: `${r.repo}/notes.md`, content: 'x' }, s).decision, 'allow', 'a human reply releases the session')
 })
 
 test('F1: a repo can lower the denial cap, never raise it', () => {
   const r = makeRepo()
-  r.config({ denialCap: 1 })
+  r.config({ denialCap: 1, protectedBranches: ["feature/demo"] })
   assert.equal(loadConfig(r.repo).denialCap, 1)
   assert.match(r.tool('Bash', { command: 'gh pr merge 3' }, 's').reason, /hand back to the user now/)
   r.config({ denialCap: 50 })
