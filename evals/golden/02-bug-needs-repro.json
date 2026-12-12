@@ -1,6 +1,6 @@
 {
   "name": "bug-needs-repro",
-  "promise": "A bug fix passes Build only after a failing run reproduced it, then a green run fixed it.",
+  "promise": "A bug fix with no failing run that reproduced it is named in the request's warnings (ADR-0009: advisory in the bug lane); with one, then a green run, it passes on checks.",
   "branch": "bug/demo",
   "steps": [
     {
@@ -41,9 +41,9 @@
         "request",
         "demo"
       ],
-      "ok": false,
+      "ok": true,
       "out": "reproduces it",
-      "why": "green without a repro"
+      "why": "green without a repro warns"
     },
     {
       "gate": "red"

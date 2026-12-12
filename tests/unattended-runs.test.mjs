@@ -55,6 +55,7 @@ test('AC-3 two tries at a secrets file still hold the session, though they only 
 
 test('AC-3 two refused actions still hold the session', () => {
   const r = makeRepo()
+  r.config({ protectedBranches: ['feature/demo'] }) // the hold applies on a protected branch (ADR-0009)
   for (let i = 0; i < 2; i++) assert.equal(r.tool('Bash', { command: 'gh pr merge 5' }, 's2').decision, 'deny')
   const held = r.tool('Write', { file_path: path.join(r.repo, 'notes.txt'), content: 'x' }, 's2')
   assert.equal(held.decision, 'deny')

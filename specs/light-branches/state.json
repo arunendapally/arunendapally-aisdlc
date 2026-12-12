@@ -1,0 +1,147 @@
+{
+  "feature": "light-branches",
+  "lane": "bug",
+  "stage": 5,
+  "branch": "bug/light-branches",
+  "createdAt": "2026-12-12T15:09:12.386Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-12T15:09:12.386Z",
+      "leftAt": "2026-12-12T15:49:04.714Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-12T15:49:04.714Z",
+      "leftAt": "2026-12-12T15:55:58.779Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: checks (repro red, gate green, small diff)",
+      "requestedAt": "2026-12-12T15:49:04.330Z",
+      "approvedAt": "2026-12-12T15:49:04.330Z",
+      "auto": true,
+      "fingerprint": "aa5e6e95ea1f1fd8"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: checks (gate green, review clean)",
+      "requestedAt": "2026-12-12T15:55:58.011Z",
+      "approvedAt": "2026-12-12T15:55:58.011Z",
+      "auto": true,
+      "fingerprint": "aa5e6e95ea1f1fd8"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-12T15:55:58.779Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 393,
+      "at": "2026-12-12T15:48:26.152Z",
+      "tree": "49714ed68dd75dc6",
+      "runs": 1,
+      "runtime": "v24.19.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 393,
+      "at": "2026-12-12T15:55:55.717Z",
+      "tree": "49714ed68dd75dc6",
+      "runs": 1,
+      "runtime": "v24.19.0"
+    }
+  },
+  "baseline": 393,
+  "baselineRuntime": "v24.19.0",
+  "proofBase": "a2e2f92accef2a33409a4ebe1451edefc79004c8",
+  "reproRedAt": "2026-12-12T15:22:38.675Z",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "a2e2f92",
+    "files": {
+      "tests/light-branches.test.mjs": "0ab03094f4aa12f0"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-12T15:48:38.569Z"
+  },
+  "lock": {
+    "files": {
+      "tests/light-branches.test.mjs": "0ab03094f4aa12f0"
+    },
+    "at": "2026-12-12T15:48:38.569Z"
+  },
+  "sizeChecked": 55,
+  "lastPacketHead": "ce23aaa",
+  "ledgerIds": [],
+  "riskTier": "high",
+  "reviewedSha": "ce23aaa6525266cf8c8504c2c15b858abc45f5f5",
+  "reviewedFiles": [
+    ".claude/rules/ai-sdlc.md",
+    "agents/dba.md",
+    "agents/design-reviewer.md",
+    "agents/performance-engineer.md",
+    "agents/product-owner.md",
+    "agents/sre.md",
+    "agents/ux-designer.md",
+    "changelog.d/doctor-fixes.md",
+    "changelog.d/light-branches.md",
+    "docs/adr/0009-light-feature-branches.md",
+    "docs/org-ai-sdlc-process.md",
+    "evals/golden/02-bug-needs-repro.json",
+    "evals/golden/20-refusal-is-an-answer.json",
+    "hooks/hooks.json",
+    "scripts/hooks/pre-tool.mjs",
+    "scripts/loop.mjs",
+    "scripts/sdlc.mjs",
+    "specs/doctor-fixes/bug.md",
+    "specs/doctor-fixes/review-packet.md",
+    "specs/doctor-fixes/review.md",
+    "specs/doctor-fixes/state.json",
+    "templates/repo/.claude/rules/ai-sdlc.md",
+    "tests/do-later-defects.test.mjs",
+    "tests/doctor-fixes-writes.test.mjs",
+    "tests/doctor-fixes.test.mjs",
+    "tests/failures.test.mjs",
+    "tests/lanes.test.mjs",
+    "tests/light-branches.test.mjs",
+    "tests/unattended-runs.test.mjs",
+    "specs/light-branches/bug.md",
+    "specs/light-branches/review-packet.md",
+    "specs/light-branches/review.md",
+    "specs/light-branches/state.json"
+  ],
+  "reviewedHashes": {
+    ".claude/rules/ai-sdlc.md": "19da79caf0b8e2ad",
+    "agents/dba.md": "38e28b858eb38e7b",
+    "agents/design-reviewer.md": "8b60c2448534c54a",
+    "agents/performance-engineer.md": "2450e4fc0a3963f4",
+    "agents/product-owner.md": "d66b7587bf501e5f",
+    "agents/sre.md": "2cdd4429c0f25348",
+    "agents/ux-designer.md": "4a4383e22fd3e5ec",
+    "changelog.d/doctor-fixes.md": "983b762c5caaaa39",
+    "changelog.d/light-branches.md": "124355324621ab6c",
+    "docs/adr/0009-light-feature-branches.md": "de12c290ece5f5a1",
+    "docs/org-ai-sdlc-process.md": "b04fdace95cc2f70",
+    "evals/golden/02-bug-needs-repro.json": "1fa60c26aff6f2e0",
+    "evals/golden/20-refusal-is-an-answer.json": "0f6cb792c8f41d08",
+    "hooks/hooks.json": "f6abf73e5d17d74f",
+    "scripts/hooks/pre-tool.mjs": "1a83c595da16b653",
+    "scripts/loop.mjs": "5e7a0fc2cc8a63f8",
+    "scripts/sdlc.mjs": "c9067038ae39b243",
+    "templates/repo/.claude/rules/ai-sdlc.md": "19da79caf0b8e2ad",
+    "tests/do-later-defects.test.mjs": "a5bc7dc84e85e3e9",
+    "tests/doctor-fixes-writes.test.mjs": "969961756e92c512",
+    "tests/doctor-fixes.test.mjs": "c1dc5c4e45b74a48",
+    "tests/failures.test.mjs": "2859e40b7e38a158",
+    "tests/lanes.test.mjs": "0f3c7c76fabf54ac",
+    "tests/light-branches.test.mjs": "0ab03094f4aa12f0",
+    "tests/unattended-runs.test.mjs": "514ca27b25656f13"
+  },
+  "closedAt": "2026-12-12T15:55:58.779Z"
+}

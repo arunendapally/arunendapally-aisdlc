@@ -520,11 +520,13 @@ const commands = {
       keptBy = branchAutoBlock(dir, state, cfg, risky)
       if (!keptBy) spec = { ...spec, isAuto: true, owner: 'feature branch' }
     }
-    const missing = missingHeadings(dir, state)
+    // The bug and task lanes' evidence warns instead of refusing (ADR-0009): the PR review is the check.
+    const advisory = ['bug', 'task'].includes(state.lane)
+    const warnings = advisory ? missingHeadings(dir, state) : []
+    const missing = advisory ? [] : missingHeadings(dir, state)
     // R2: the stage's definition of done, when its document has one, has no item left open.
     const doneFile = path.join(dir, cfg.specsDir, feature, spec.artefact)
     if ([1, 3, 4, 5].includes(state.stage) && fs.existsSync(doneFile)) missing.push(...openDoneItems(fs.readFileSync(doneFile, 'utf8'), spec.artefact))
-    const warnings = []
     // A spec or design approved before comes back as the next revision, and says what changed and why.
     const revision = state.revisions?.[state.stage] ?? 0
     if ([1, 3].includes(state.stage) && revision) {
@@ -624,8 +626,8 @@ const commands = {
     if (state.lane === 'bug' && state.stage === 4) {
       // With a proofCommand, the repro test itself must fail on the base code; otherwise any red gate run counts.
       if (cfg.proofCommand) {
-        if (!state.proof?.ok) missing.push(`the repro is not proved: sdlc proof ${feature} --files <repro test> (it must pass here and fail on the base code)`)
-      } else if (!state.reproRedAt) missing.push('no failing gate run before the fix: a bug fix starts with a test that reproduces it')
+        if (!state.proof?.ok) warnings.push(`the repro is not proved: sdlc proof ${feature} --files <repro test> (it must pass here and fail on the base code)`)
+      } else if (!state.reproRedAt) warnings.push('no failing gate run before the fix: a bug fix starts with a test that reproduces it')
       const forbidden = changedFiles(dir, cfg).filter(f => matches(f.file, cfg.bugForbidPaths)).map(f => f.file)
       if (forbidden.length) missing.push(`a bug fix may not change ${forbidden.join(', ')}. Open a feature instead`)
     }

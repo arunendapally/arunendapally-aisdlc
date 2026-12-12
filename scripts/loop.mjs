@@ -174,7 +174,8 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
 // a person settled as "change the test".
 export function lockedFiles(state) {
   const p = state.lock
-  if (!p?.files || state.closedAt) return []
+  // The bug and task lanes lock nothing (ADR-0009): their PR review is the check.
+  if (!p?.files || state.closedAt || ['bug', 'task'].includes(state.lane)) return []
   const g = state.gates?.[1]
   if (g?.status === 'approved' && !g.auto && !String(g.by ?? '').startsWith('checks:') && g.approvedAt > p.at) return []
   const freed = Object.values(state.conflicts ?? {}).filter(c => c.decision === 'change' && c.settledAt > p.at).flatMap(c => c.files)

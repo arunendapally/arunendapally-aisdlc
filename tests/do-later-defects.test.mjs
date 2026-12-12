@@ -105,6 +105,7 @@ test('#76 defect 5: git worktree remove after a cd is judged in the repo the cd 
 
 test('#76 defect 5: a held session can still ask the person a question', () => {
   const r = makeRepo()
+  r.config({ protectedBranches: ['feature/demo'] }) // the hold applies on a protected branch (ADR-0009)
   for (let i = 0; i < 2; i++) assert.equal(r.tool('Bash', { command: 'gh pr merge 5' }, 's1').decision, 'deny')
   assert.match(r.tool('Write', { file_path: path.join(r.repo, 'notes.txt'), content: 'x' }, 's1').reason, /waiting for the user/)
   assert.equal(r.tool('AskUserQuestion', { questions: [{ question: 'Merge it yourself?', header: 'Merge', options: [] }] }, 's1').decision, 'allow')

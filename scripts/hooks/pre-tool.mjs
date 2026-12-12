@@ -61,7 +61,9 @@ const decide = (permissionDecision, reason, rule) => {
   }
   audit(dir, { event: 'pre-tool', tool, decision: permissionDecision, reason, rule, session })
   let text = `${reason} (guard: ${rule})${INSTEAD[rule] ? ` ${INSTEAD[rule]}` : ''}`
-  if (permissionDecision === 'deny' && (rule === 'read-slices' || (!counts && !ALWAYS_COUNTED.includes(rule)))) text = `${text} ${ANSWER}`
+  // On a feature branch only a security refusal holds the session (ADR-0009): the PR review is the gate.
+  const feature = () => !cfg.protectedBranches.includes(git('rev-parse --abbrev-ref HEAD', dir))
+  if (permissionDecision === 'deny' && (rule === 'read-slices' || ((!counts || feature()) && !ALWAYS_COUNTED.includes(rule)))) text = `${text} ${ANSWER}`
   else if (permissionDecision === 'deny' && rule !== 'held') {
     const all = readDenials()
     const mine = all[session] ?? {}
@@ -316,7 +318,8 @@ if (tool === 'Bash' || tool === 'PowerShell') {
   // A segment may name a guardrail file only to read it, to stage, commit or read git history (no file
   // content changes), or to run the state CLI. Redirects, $( ) and backticks make any of them a write.
   // settings.json only as a name of its own: .NET's appsettings.json is not Claude's settings.
-  const guardrail = /(state\.json|\.ai-sdlc|PAUSED|BUDGET_FROZEN|(^|[^\w.-])settings(\.local)?\.json|\.github[\\/]workflows|CODEOWNERS)/i
+  // Paths, not words: PAUSED and BUDGET_FROZEN live under .ai-sdlc (ADR-0009).
+  const guardrail = /(state\.json|\.ai-sdlc|(^|[^\w.-])settings(\.local)?\.json|\.github[\\/]workflows|CODEOWNERS)/i
   // Sending output to /dev/null, or stderr to stdout, writes no file (finding G1 of the unit-converter
   // run). Exact bytes only: ASCII space or tab around it, lower case. Process substitution runs code.
   const plain = t => noWrite(t.replace(/<<-?\s*'\w+'/g, ''))
