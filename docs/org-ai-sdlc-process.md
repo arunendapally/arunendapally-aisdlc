@@ -17,17 +17,17 @@ The CTO agent convenes the experts, triages work, settles disagreements in writi
 | Role | Agent | Model | Leads |
 |---|---|---|---|
 | CTO | `cto` | opus | triage, the process, cross-area decisions, slicing and flow |
-| Product owner | `product-owner` | opus | Plan: asks first, then writes the PRD |
-| UI/UX designer | `ux-designer` | opus | journeys, placement, screens, accessibility |
+| Product owner | `product-owner` | sonnet | Plan: asks first, then writes the PRD |
+| UI/UX designer | `ux-designer` | sonnet | journeys, placement, screens, accessibility |
 | Architect | `architect` | opus | facts, Design, ADRs, contracts, the C4 model, learning tasks |
-| Design reviewer | `design-reviewer` | opus | cross-questioning each ADR with another discipline |
+| Design reviewer | `design-reviewer` | sonnet | cross-questioning each ADR with another discipline |
 | Tech lead | `tech-lead` | opus | Build, Verify, bugs, tasks |
 | Builder | `builder` | sonnet | implementing batches |
 | Pre-reviewer | `pre-reviewer` | opus | reviewing every PR before a human does, with expert lenses |
 | QA engineer | `qa-engineer` | sonnet | the acceptance criteria and the tests that prove them, with data setup and teardown |
-| Performance engineer | `performance-engineer` | opus | budgets, benchmarks before and after |
-| DBA | `dba` | opus | data impact, migrations, rehearsal |
-| SRE | `sre` | opus | SLOs, release safety, probes, incidents, environments, cost |
+| Performance engineer | `performance-engineer` | sonnet | budgets, benchmarks before and after |
+| DBA | `dba` | sonnet | data impact, migrations, rehearsal |
+| SRE | `sre` | sonnet | SLOs, release safety, probes, incidents, environments, cost |
 | Safe AI SDLC | `safe-ai-sdlc-expert` | opus | threat model, security findings, governance |
 | Agentic AI | `agentic-ai-expert` | opus | orchestration, agent definitions, models, tools, evals |
 

@@ -263,6 +263,10 @@ const goBack = (state, [back, name, what], cfg = loadConfig(dir)) => {
   return `${what[0].toUpperCase()}${what.slice(1)} has changed since ${name} was approved, so ${feature} goes back to ${name}. ${next} Tests already written stay.`
 }
 
+// The gates waiting on a person, oldest first (agile change 3): the human queue is the constraint.
+const gateQueue = () => listFeatures(dir).filter(s => !s.closedAt && s.gates[s.stage]?.status === 'waiting')
+  .sort((a, b) => Date.parse(a.gates[a.stage].requestedAt) - Date.parse(b.gates[b.stage].requestedAt))
+
 const commands = {
   // Create a feature at stage 1, in the light lane unless --full. Starting full is always allowed
   // (it only adds the Design gate); only a human moves a feature from full to light ("sdlc lane").
@@ -270,6 +274,10 @@ const commands = {
     if (!feature || !/^[a-z0-9][a-z0-9-]*$/.test(feature)) fail('Usage: sdlc init <feature-slug> [--full] [--kind a,b] [--branch <name>] [--capability <capability>]')
     if (readState(dir, feature)) fail(`Feature "${feature}" already exists.`)
     if (isFrozen(dir)) fail('The error budget is spent, so new features wait until a human unfreezes it. Bug, hotfix and reliability tasks stay open (sdlc bug, sdlc task).')
+    // An optional WIP limit a person sets: new features wait while that many gates wait on a person.
+    const wip = loadConfig(dir).wipLimit
+    const queued = wip ? gateQueue().length : 0
+    if (wip && queued >= wip) fail(`${queued} gate${queued === 1 ? ' waits' : 's wait'} on a person (wipLimit ${wip}): clear the queue before starting a feature (sdlc status lists it). Bugs and tasks stay open.`)
     // A slice of a big capability (issue #28) names it, so status can show the capability's slices.
     const capability = flag('capability')
     const slices = capability && `${loadConfig(dir).specsDir}/${capability}/slices.md`
@@ -959,6 +967,8 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     const overdue = overdueGates(dir)
     const noPostmortem = overduePostmortems(dir).map(s => s.feature)
     const lateOutcomes = overdueOutcomes(dir).map(s => s.feature)
+    const queue = gateQueue()
+    console.log(`Gate queue: ${queue.length} waiting on a person${queue.length ? `, oldest ${queue[0].feature} for ${hours(queue[0].gates[queue[0].stage].requestedAt)}h` : ''}`)
     for (const s of features) {
       if (s.closedAt) {
         const noProof = loadConfig(dir).proofCommand && !s.proof?.ok ? '; the test proof has not passed' : ''
