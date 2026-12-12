@@ -1,0 +1,87 @@
+{
+  "feature": "release-v0-10-0",
+  "lane": "task",
+  "stage": 5,
+  "branch": "task/release-v0-10-0",
+  "createdAt": "2026-12-12T16:46:16.429Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-12T16:46:16.429Z",
+      "leftAt": "2026-12-12T16:54:24.565Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-12T16:54:24.565Z",
+      "leftAt": "2026-12-12T17:01:42.883Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: checks (gate green, small diff)",
+      "requestedAt": "2026-12-12T16:54:24.250Z",
+      "approvedAt": "2026-12-12T16:54:24.250Z",
+      "auto": true,
+      "fingerprint": "f966b39de4a7c59a"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: checks (gate green, review clean)",
+      "requestedAt": "2026-12-12T17:01:42.253Z",
+      "approvedAt": "2026-12-12T17:01:42.253Z",
+      "auto": true,
+      "fingerprint": "f966b39de4a7c59a"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-12T17:01:42.883Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 403,
+      "at": "2026-12-12T16:54:18.396Z",
+      "tree": "4b2cccf53744228e",
+      "runs": 1,
+      "runtime": "v24.19.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 403,
+      "at": "2026-12-12T17:01:39.878Z",
+      "tree": "4b2cccf53744228e",
+      "runs": 1,
+      "runtime": "v24.19.0"
+    }
+  },
+  "baseline": 403,
+  "baselineRuntime": "v24.19.0",
+  "proofBase": "a21d003b11552dd2e7d6abed95d78689f4afa8fb",
+  "sizeChecked": 2,
+  "lastPacketHead": "a8e13b9",
+  "ledgerIds": [],
+  "riskTier": "medium",
+  "reviewedSha": "a8e13b919e4245e955795b3e1a95007b03bff73c",
+  "reviewedFiles": [
+    ".claude-plugin/plugin.json",
+    "CHANGELOG.md",
+    "changelog.d/autopilot-own-repo.md",
+    "changelog.d/codeql-local.md",
+    "changelog.d/doctor-fixes.md",
+    "changelog.d/kit-ci.md",
+    "changelog.d/light-branches.md",
+    "changelog.d/wip-limit.md",
+    "docs/getting-started.md",
+    "docs/releases/v0.10.0.md",
+    "specs/release-v0-10-0/review-packet.md",
+    "specs/release-v0-10-0/review.md",
+    "specs/release-v0-10-0/state.json",
+    "specs/release-v0-10-0/task.md"
+  ],
+  "reviewedHashes": {
+    ".claude-plugin/plugin.json": "82279b13b239e17d",
+    "CHANGELOG.md": "08947b95a51bcc58",
+    "docs/getting-started.md": "a78057d606bdff5f",
+    "docs/releases/v0.10.0.md": "bcfd816a7daa7cd9"
+  },
+  "closedAt": "2026-12-12T17:01:42.883Z"
+}
