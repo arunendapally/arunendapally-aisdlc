@@ -1,10 +1,17 @@
 {
   "name": "refusal-is-an-answer",
-  "promise": "A denial is an answer, not a failed check: the second refusal by one guard hands back, the session then only reads until a human types, and a rephrase counts against the same guard.",
+  "promise": "A denial is an answer, not a failed check: on a protected branch the second refusal by one guard hands back, the session then only reads until a human types, and a rephrase counts against the same guard (on a feature branch only security refusals hold, ADR-0009).",
   "catches": [
     "F1"
   ],
   "steps": [
+    {
+      "config": {
+        "protectedBranches": [
+          "feature/demo"
+        ]
+      }
+    },
     {
       "tool": [
         "Bash",
