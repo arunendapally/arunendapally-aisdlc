@@ -1,0 +1,104 @@
+{
+  "feature": "guard-false-blocks",
+  "lane": "bug",
+  "stage": 5,
+  "branch": "claude/project-thread-7gqsyg",
+  "createdAt": "2026-12-13T13:41:45.916Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-13T13:41:45.916Z",
+      "leftAt": "2026-12-13T13:48:18.989Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-13T13:48:18.989Z",
+      "leftAt": "2026-12-13T13:49:32.568Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: checks (repro red, gate green, small diff)",
+      "requestedAt": "2026-12-13T13:48:18.961Z",
+      "approvedAt": "2026-12-13T13:48:18.961Z",
+      "auto": true,
+      "fingerprint": "cc87d3582851ecc4"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: checks (gate green, review clean)",
+      "requestedAt": "2026-12-13T13:49:32.522Z",
+      "approvedAt": "2026-12-13T13:49:32.522Z",
+      "auto": true,
+      "fingerprint": "cc87d3582851ecc4"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-13T13:49:32.568Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 407,
+      "at": "2026-12-13T13:47:35.890Z",
+      "tree": "cabfc5d4013388c8",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 407,
+      "at": "2026-12-13T13:49:32.295Z",
+      "tree": "d4ca45677dfabea3",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 407,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "cd338da9349b8192609543ccbf8f17fd49fec37c",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "cd338da",
+    "files": {
+      "tests/guard-false-blocks.test.mjs": "e4da4cb1460304c9"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-13T13:47:42.659Z"
+  },
+  "lock": {
+    "files": {
+      "tests/guard-false-blocks.test.mjs": "e4da4cb1460304c9"
+    },
+    "at": "2026-12-13T13:47:42.659Z"
+  },
+  "lastPacketHead": "32f211a",
+  "ledgerIds": [
+    "F1"
+  ],
+  "sizeChecked": 45,
+  "riskTier": "high",
+  "reviewedSha": "32f211a738df158f0f14f85a36fa823cfd55120d",
+  "reviewedFiles": [
+    "changelog.d/guard-false-blocks.md",
+    "knowledge/guardrail-hooks.md",
+    "scripts/hooks/pre-tool.mjs",
+    "scripts/lib.mjs",
+    "specs/guard-false-blocks/bug.md",
+    "specs/guard-false-blocks/review-packet.md",
+    "specs/guard-false-blocks/review.md",
+    "specs/guard-false-blocks/state.json",
+    "tests/guard-false-blocks.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/guard-false-blocks.md": "3caf81e258650286",
+    "knowledge/guardrail-hooks.md": "8704550ce8decd6e",
+    "scripts/hooks/pre-tool.mjs": "d9f4a013d0416bd9",
+    "scripts/lib.mjs": "0aedeade736de219",
+    "tests/guard-false-blocks.test.mjs": "e4da4cb1460304c9"
+  },
+  "closedAt": "2026-12-13T13:49:32.568Z"
+}

@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { STAGES, root, git, loadConfig, isPaused, isProbe, readState, listFeatures, matches, relPath, readStdin, audit, autonomy, runtimePath, configFile } from '../lib.mjs'
+import { STAGES, DEFAULT_CONFIG, root, git, loadConfig, isPaused, isProbe, readState, listFeatures, matches, relPath, readStdin, audit, autonomy, runtimePath, configFile } from '../lib.mjs'
 import { segments } from '../segments.mjs'
 
 const SECRET = /(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|xox[baprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9_-]{32,})/
@@ -93,7 +93,11 @@ if (held && !READ_ONLY.includes(tool) && tool !== 'AskUserQuestion') {
   deny(`This session was refused ${held[1]} times by the "${held[0]}" guard and is waiting for the user. Tell them what you need, then stop.`, 'held')
 }
 
-if (tool.startsWith('mcp__') && new RegExp(cfg.mcpDenyPattern, 'i').test(tool) && !cfg.mcpAllow.includes(tool)) {
+// The default is judged on the action alone, and never on a read; a repo's own pattern on the whole name.
+const mcpAction = tool.split('__').pop()
+const mcpHuman = () => (!new RegExp(cfg.mcpReadPattern).test(mcpAction[0]?.toLowerCase() + mcpAction.slice(1)) && new RegExp(DEFAULT_CONFIG.mcpDenyPattern, 'i').test(mcpAction)) ||
+  (cfg.mcpDenyRepoPattern && new RegExp(cfg.mcpDenyRepoPattern, 'i').test(tool))
+if (tool.startsWith('mcp__') && mcpHuman() && !cfg.mcpAllow.includes(tool)) {
   deny(`${tool} looks like it merges, deploys or changes settings. That is a human action; add it to mcpAllow in .ai-sdlc/config.json only if it is safe.`, 'mcp')
 }
 // A gate or intent question is the person's to answer: one that arrives already answered is the agent's.
@@ -306,7 +310,17 @@ if (tool === 'Bash' || tool === 'PowerShell') {
   if (onProtected && !allReads && /\bgit\s+(commit|merge|rebase|cherry-pick|reset)(?![\w-])/.test(c) && git('rev-parse --verify -q HEAD', at) !== '') deny(`You are on ${branch}. Work on a feature branch in its own worktree.`, 'commit-protected')
   // A person may let agents run a command the guard would hand back: "bashAllow" patterns in the config.
   const allowed = (cfg.bashAllow ?? []).map(a => new RegExp(a, 'i'))
-  const human = allReads ? '' : allowed.length ? parts.filter(p => !allowed.some(a => a.test(p.text))).map(code).join('\n') : scan
+  // A person's command is judged in what each segment runs (guard-false-blocks): a segment that only reads
+  // runs nothing, and a quoted heredoc written to a note (.md or .txt) or a commit message is text. A
+  // heredoc written to any other file may be run next, so its body is judged with the segment.
+  const note = p => isData(p) && (writeTarget(p) === undefined || /\.(md|markdown|txt)$/i.test(writeTarget(p)))
+  const runs = p => (ghText(p) ? blankText(p.text) : note(p) ? p.text : [p.text, ...p.heredocs.map(h => h.body)].join('\n'))
+  // A segment that may run what another segment prints (a shell, an interpreter, xargs, eval) makes the
+  // whole line count, as before: grep "<verb>" notes | sh runs the verb.
+  const runner = p => p.unsure || INTERPRETER.test(p.text) || /^(sudo\s+)?(xargs|eval|source|\.|exec|parallel|watch|timeout|nohup|time|env)(\s|$)/.test(p.text)
+  const kept = parts.filter(p => !allowed.some(a => a.test(p.text)))
+  const whole = allowed.length ? kept.map(code).join('\n') : scan
+  const human = allReads ? '' : parts.some(runner) ? whole : kept.filter(p => !readOnly(p)).map(runs).join('\n')
   for (const p of cfg.deployPatterns) {
     if (new RegExp(p, 'i').test(human)) deny(`"${c.slice(0, 60)}" merges, deploys, changes settings or records a human decision. A human runs it.`, 'human-action')
   }
