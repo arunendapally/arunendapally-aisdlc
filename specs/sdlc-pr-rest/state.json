@@ -1,0 +1,98 @@
+{
+  "feature": "sdlc-pr-rest",
+  "lane": "bug",
+  "stage": 5,
+  "branch": "claude/project-thread-7gqsyg",
+  "createdAt": "2026-12-13T14:54:04.519Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-13T14:54:04.519Z",
+      "leftAt": "2026-12-13T14:55:38.353Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-13T14:55:38.353Z",
+      "leftAt": "2026-12-13T14:56:41.909Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: checks (repro red, gate green, small diff)",
+      "requestedAt": "2026-12-13T14:55:38.329Z",
+      "approvedAt": "2026-12-13T14:55:38.329Z",
+      "auto": true,
+      "fingerprint": "4b10711cfad53508"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: checks (gate green, review clean)",
+      "requestedAt": "2026-12-13T14:56:41.861Z",
+      "approvedAt": "2026-12-13T14:56:41.861Z",
+      "auto": true,
+      "fingerprint": "4b10711cfad53508"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-13T14:56:41.909Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 409,
+      "at": "2026-12-13T14:55:31.609Z",
+      "tree": "bed3f51c5c0135f1",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 409,
+      "at": "2026-12-13T14:56:41.594Z",
+      "tree": "0db03227ef5c45d9",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 409,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "a0022343f60f5bac79ed41470b4a9b2eb6a074cd",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "a002234",
+    "files": {
+      "tests/sdlc-pr-rest.test.mjs": "3f036f0e8cca2279"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-13T14:55:37.976Z"
+  },
+  "lock": {
+    "files": {
+      "tests/sdlc-pr-rest.test.mjs": "3f036f0e8cca2279"
+    },
+    "at": "2026-12-13T14:55:37.976Z"
+  },
+  "lastPacketHead": "8346ec3",
+  "ledgerIds": [],
+  "sizeChecked": 27,
+  "riskTier": "medium",
+  "reviewedSha": "8346ec321c13c64147c3570864cb493ee9625cf2",
+  "reviewedFiles": [
+    "changelog.d/sdlc-pr-rest.md",
+    "scripts/sdlc.mjs",
+    "specs/sdlc-pr-rest/bug.md",
+    "specs/sdlc-pr-rest/review-packet.md",
+    "specs/sdlc-pr-rest/review.md",
+    "specs/sdlc-pr-rest/state.json",
+    "tests/sdlc-pr-rest.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/sdlc-pr-rest.md": "e2283933bb225495",
+    "scripts/sdlc.mjs": "9090a95cccee16d5",
+    "tests/sdlc-pr-rest.test.mjs": "3f036f0e8cca2279"
+  },
+  "closedAt": "2026-12-13T14:56:41.909Z"
+}
