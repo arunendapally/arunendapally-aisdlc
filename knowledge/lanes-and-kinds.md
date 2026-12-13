@@ -1,0 +1,73 @@
+---
+type: component
+title: Lanes, stages and kinds
+description: Which stages each lane runs (full, light, bug, task, hotfix), what each kind adds, and why every lane now ends at Verify with a raised PR.
+sources:
+  - resource: scripts/lib.mjs
+  - resource: scripts/sdlc.mjs
+  - resource: commands/start.md
+  - resource: docs/adr/0003-simple-default-path.md
+  - resource: docs/adr/0008-the-plugin-stops-at-a-raised-pr.md
+  - resource: tests/lanes.test.mjs
+generated: { by: ai-sdlc/architect, at: 2026-12-13T10:40:00Z }
+verified:
+  - { by: ai-sdlc/architect, at: 2026-12-13T10:40:00Z }
+verified_commit: 9f61e03
+confidence: Established
+---
+
+## What it is
+
+A lane is the path a piece of work takes through the stages; a kind is a label that adds sections and owners to whatever lane the work runs in. Both are data in scripts/lib.mjs (STAGES at :10, LANES at :29, KINDS at :53), read by `stageSpec` (scripts/lib.mjs:81) to tell the CLI and hooks which document, headings and owner a stage has. The CTO agent picks them at /ai-sdlc:start (commands/start.md).
+
+## How it works
+
+Stages keep their old numbers; there is no stage 2 any more, and stage 6 (Release) survives only so a feature an older plugin left there can complete (scripts/lib.mjs:8, scripts/sdlc.mjs:490).
+
+| Stage | Name | Artefact | Default owner |
+|---|---|---|---|
+| 1 | Define | prd.md (+ acceptance.feature) | product lead |
+| 3 | Design | design.md | architect + product lead |
+| 4 | Build | tasks.md | checks (gate green, small diff) |
+| 5 | Verify | pr.md | checks (gate green, review clean) |
+
+| Lane | Stages | One document | Branch prefix | PR line limit |
+|---|---|---|---|---|
+| full | 1, 3, 4, 5 | no | feature/ | 400 |
+| light | 1, 4, 5 (design is "## Approach" in tasks.md) | no | feature/ | 300 |
+| bug | 4, 5 | bug.md | bug/ | 200 |
+| task | 4, 5 | task.md | task/ | 200 |
+| hotfix | 4, 5 | hotfix.md | hotfix/ | 100 |
+
+Lanes from scripts/lib.mjs:29-51; line limits from `maxPrLines` in DEFAULT_CONFIG (scripts/lib.mjs:108).
+
+1. The CLI's init command creates a light-lane feature at Define unless `--full` is given (scripts/sdlc.mjs:286). It is refused while the error budget is frozen, or while `wipLimit` gates wait on a person (scripts/sdlc.mjs:276-280).
+2. The bug and task commands start at Build in their one-document lanes. A hotfix is declared only by a person: hotfix is one of the human verbs the CLI refuses an agent (deployPatterns, scripts/lib.mjs:108).
+3. Kinds (`--kind a,b`, or the kind command): brownfield adds "## Current system" and characterisation tests; perf adds a budget and before and after benchmarks; api adds "## API changes"; data moves its sections into db-design.md, owned by the DBA at Design (scripts/lib.mjs:53-70).
+4. Each stage passes through its gate (see [[gates]]); `advanceFeature` (scripts/loop.mjs:263) moves to the lane's next stage via `nextStage` (scripts/lib.mjs:682). After Verify the feature is closed at a raised PR.
+
+## Rules that must hold
+
+- A feature starts light; one approval covers the PRD and its acceptance criteria. Guarded by: evals/golden/18-light-by-default.json.
+- A destructive migration, a high-risk path, or a task naming a second repo cannot pass Build in the light lane. Guarded by: tests/lanes.test.mjs "the light lane refuses destructive migrations and high-risk paths: those need the full lane" and "issue #27: a task in a second repo moves light-lane work up to the full lane"; evals/golden/19-risk-leaves-the-light-lane.json.
+- A schema change outside a data feature is refused until it is marked data. Guarded by: tests/lanes.test.mjs "a change to the schema must be marked as data work; an additive one stays in the light lane".
+- A bug fix touches no dependencies, schema, CI or infra and stays small. Guarded by: tests/lanes.test.mjs "bug lane: no repro, no pass; too big, no pass; schema work is refused"; evals/golden/03-bug-stays-small.json.
+- Only a person lightens a lane; moving to full during Build goes back to Design. Guarded by: tests/hooks.test.mjs "only a human lightens the lane; moving to full during Build goes back to Design".
+- Only a person declares a hotfix. Guarded by: tests/lanes.test.mjs "hotfix: only a human declares it; Build and Verify pass on checks, and a postmortem is due"; evals/golden/04-hotfix-is-human-declared.json.
+
+## Gotchas
+
+- Symptom: a bug or task request prints WARNING lines instead of refusing. Cause: in those lanes missing evidence is advisory, because the PR review is the check (ADR-0009, scripts/sdlc.mjs:524). Do: still fill the sections; the reviewer sees the gaps.
+- Symptom: under autonomy a light feature jumps to full at Design by itself. Cause: with autonomy the move to full only adds checks, so the script makes it without a person (scripts/sdlc.mjs:551-560). Without autonomy the request is refused and a person moves it.
+- Symptom: a data feature started long ago has no db-design.md. Cause: features without `state.dataDoc` keep the legacy section homes so their approvals hold (scripts/lib.mjs:85-86). Do: leave them.
+
+## Related
+
+- [[gates]]: who or what passes each stage.
+- [[plugin-structure]]: where these files sit.
+- docs/adr/0003-simple-default-path.md: why there is one spec gate and Build runs on checks.
+- docs/adr/0009-light-feature-branches.md: why bug and task evidence only warns.
+
+## Open questions
+
+- `outcomeWindowDays` opens an outcome follow-up after release, but ADR-0008 removed Release. Does any lane still open one? Who might know: Arun; start at scripts/loop.mjs:217 (outcomeFollowUp).
