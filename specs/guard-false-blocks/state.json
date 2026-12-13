@@ -1,0 +1,50 @@
+{
+  "feature": "guard-false-blocks",
+  "lane": "bug",
+  "stage": 4,
+  "branch": "claude/project-thread-7gqsyg",
+  "createdAt": "2026-12-13T13:41:45.916Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-13T13:41:45.916Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-13T13:48:02.451Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 407,
+      "at": "2026-12-13T13:47:35.890Z",
+      "tree": "cabfc5d4013388c8",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 407,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "cd338da9349b8192609543ccbf8f17fd49fec37c",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "cd338da",
+    "files": {
+      "tests/guard-false-blocks.test.mjs": "e4da4cb1460304c9"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-13T13:47:42.659Z"
+  },
+  "lock": {
+    "files": {
+      "tests/guard-false-blocks.test.mjs": "e4da4cb1460304c9"
+    },
+    "at": "2026-12-13T13:47:42.659Z"
+  },
+  "lastPacketHead": "cd338da",
+  "ledgerIds": []
+}

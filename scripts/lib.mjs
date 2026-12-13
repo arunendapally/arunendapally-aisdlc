@@ -105,6 +105,17 @@ export function stageSpec(state, stage = state.stage, trusted = []) {
   }
 }
 
+// gh api writes, however the method is spelled: an explicit -X or --method other than GET, or fields or an
+// input file with no method, which gh sends as POST (guard-false-blocks). A GraphQL query that is not a
+// mutation only reads. Raising a PR, assigning it, labelling it and asking for review are the plugin's own
+// last step (ADR-0008), so a POST to those endpoints passes; merging, closing and editing do not.
+const GH_API = 'gh\\s+api\\b(?!\\s+graphql\\b(?!.*\\bmutation\\b))'
+const GH_RAISE = '\\s/?repos/[\\w.-]+/[\\w.-]+/(pulls|pulls/\\d+/requested_reviewers|issues/\\d+/(assignees|labels))(?![\\w/])'
+const GH_API_WRITES = [
+  `${GH_API}(?!(?=.*(-X|--method)[\\s=]*POST\\b)(?=.*${GH_RAISE})).*(-X|--method)[\\s=]*(?!GET\\b)[A-Z]+`,
+  `${GH_API}(?!.*(-X|--method)[\\s=]*[A-Z])(?!.*${GH_RAISE}).*\\s(-f|-F|--field|--raw-field|--input)(?=[\\s=])`,
+]
+
 export const DEFAULT_CONFIG = {
   specsDir: 'specs',
   bannedText: ['\u2014'],
@@ -114,7 +125,7 @@ export const DEFAULT_CONFIG = {
   highRiskPaths: ['**/auth/**', '**/payments/**', '**/migrations/**', 'infra/**', 'terraform/**'],
   deployPatterns: ['vercel\\b.*(--prod|--target[= ]production|\\bpromote\\b|\\balias\\b)', 'terraform\\s+apply', 'netlify\\s+deploy\\b.*--prod', 'fly(ctl)?\\s+deploy\\b',
     'firebase\\s+deploy\\b', 'wrangler\\s+(deploy|publish)\\b', '(npm|pnpm|yarn)\\s+(run\\s+)?deploy\\b', 'kubectl\\s+(apply|delete|rollout)', 'helm\\s+(install|upgrade)', 'npm\\s+publish',
-    'gh\\s+pr\\s+merge', 'gh\\s+release\\s+create', 'gh\\s+(ruleset|secret|repo\\s+edit)\\b', 'gh\\s+api\\b.*(-X|--method)\\s*(?!GET\\b)[A-Z]+', 'git\\s+config\\b.*\\balias\\.',
+    'gh\\s+pr\\s+merge', 'gh\\s+release\\s+create', 'gh\\s+(ruleset|secret|repo\\s+edit)\\b', ...GH_API_WRITES, 'git\\s+config\\b.*\\balias\\.',
     '\\bsdlc\\s+(settle|approve|reject|lane|hotfix|intent|autonomy|trust|distrust|resume|unfreeze|close|gate-command|proof-command)\\b',
     // The same verbs through the CLI's terminal path, and the hook fed a prompt by hand, are a person's alone.
     '\\bsdlc\\.mjs["\']?\\s+(settle|approve|reject|lane|hotfix|intent|autonomy|distrust|resume|unfreeze|close|gate-command|proof-command)\\b', 'hooks[\\\\/]user-prompt\\.mjs'],
@@ -129,11 +140,16 @@ export const DEFAULT_CONFIG = {
   // The runtime the gate's tests run on, recorded with each run (set it to "python --version" and so on).
   runtimeCommand: 'node --version',
   testCountPattern: '(\\d+)\\s+(?:tests?\\s+)?pass(?:ed|ing)?|pass(?:ed)?[:\\s]+(\\d+)',
-  // MCP tools whose names look like they merge, deploy or change settings are denied unless listed in mcpAllow.
+  // MCP tools whose action looks like it merges, deploys or changes settings are denied unless listed in mcpAllow.
+  // The action is the part of the name after the server's (mcp__server__action), so a server's name never
+  // decides it, and an action that starts by reading (mcpReadPattern) is never a human action
+  // (guard-false-blocks): get_project_settings reads settings, it does not change them.
   mcpDenyPattern: '(merge|deploy|promote|rollback|release|publish|delete|apply|push|ruleset|protection|secret|setting|permission)',
+  mcpReadPattern: '^(get|list|read|search|find|fetch|describe|query|view|count|show|preview)([_-]|[A-Z]|$)',
   // MCP tools that act in a browser (navigate, click, type, run script, upload) ask a person unless listed
   // in mcpAllow: pages are content anyone can fill, and a browser can send data anywhere.
-  mcpAskPattern: '^(navigate|computer|click|type|form_input|fill.*|javascript.*|evaluate.*|file_upload|upload.*|browser_batch)$',
+  // Computer use (computer_left_click, computer_type and the rest) controls the whole desktop, so it asks too.
+  mcpAskPattern: '^(navigate|computer(_\\w+)?|click|type|form_input|fill.*|javascript.*|evaluate.*|file_upload|upload.*|browser_batch)$',
   mcpAllow: [],
   // Shell commands a person lets agents run that the guard would otherwise hand back (regexes, per segment).
   bashAllow: [],
@@ -258,6 +274,9 @@ export function loadConfig(dir) {
   for (const key of [...ADDITIVE, 'neverTrust']) cfg[key] = [...new Set([...DEFAULT_CONFIG[key], ...(own[key] ?? [])])]
   // A repo can widen the MCP patterns, never narrow them: its pattern is added to the default.
   for (const key of ['mcpDenyPattern', 'mcpAskPattern']) cfg[key] = own[key] ? `(?:${DEFAULT_CONFIG[key]})|(?:${own[key]})` : DEFAULT_CONFIG[key]
+  // A repo's own deny pattern is judged on the whole tool name, so it can still deny a whole server.
+  cfg.mcpDenyRepoPattern = own.mcpDenyPattern ?? null
+  cfg.mcpReadPattern = DEFAULT_CONFIG.mcpReadPattern
   cfg.denialCap = Math.max(1, Math.min(DEFAULT_CONFIG.denialCap, Number(own.denialCap) || DEFAULT_CONFIG.denialCap))
   for (const key of ['maxPrLines', 'reviewSlaHours', 'outcomeWindowDays']) cfg[key] = { ...DEFAULT_CONFIG[key], ...(own[key] ?? {}) }
   return cfg

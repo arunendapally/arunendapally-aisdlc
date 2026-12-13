@@ -35,7 +35,7 @@ hooks/hooks.json wires six Claude Code events to scripts in scripts/hooks/. They
 ## How it works
 
 1. pre-tool.mjs reads the tool call, loads the merged config (scripts/lib.mjs:254) and decides allow, ask or deny through `decide` (scripts/hooks/pre-tool.mjs:57).
-2. Order of checks: a human pause (.ai-sdlc/PAUSED) denies everything (:87, :149); a held session may only read (:91-93); MCP tools whose names look like merge, deploy or settings are denied and browser-acting tools ask (:97, :109); an agent filling in a gate question's answers is denied (:101).
+2. Order of checks: a human pause (.ai-sdlc/PAUSED) denies everything (:87, :149); a held session may only read (:91-93); MCP tools whose action (the name after the server's) looks like merge, deploy or settings are denied unless the action starts with a read verb (`mcpReadPattern`), and browser-acting and computer-use tools ask (guard-false-blocks); an agent filling in a gate question's answers is denied (:101).
 3. Bash is split into segments by scripts/segments.mjs and each segment is judged on what it targets: push or commit on a protected branch, force push, `--no-verify`, secrets, `curl | sh`, secrets files, deletes outside the repo, writes to guardrail paths, production commands that are not read-only probes, and any `deployPatterns` match, which includes the human verbs of the CLI (scripts/lib.mjs:108-125, scripts/hooks/pre-tool.mjs:299-375).
 4. Write and Edit: denyPaths and every specs/*/state.json are denied; secrets, banned text (house style) and `.only` tests are denied; skipped tests, askPaths, highRiskPaths and deploys written into scripts ask a person; code before Build, a PRD before the person's intent, and out-of-scope bug edits are denied (scripts/hooks/pre-tool.mjs:387-422).
 5. Every decision is audited to .ai-sdlc/audit.jsonl. A denial says "This is a final answer, not an error". Denials are counted per session and rule; at `denialCap` (2) the session is held to reading until a person types (:57-80). On a feature branch only security refusals (secret, secrets-file, production) count toward the hold (ADR-0009, :52, :66).
@@ -54,8 +54,8 @@ hooks/hooks.json wires six Claude Code events to scripts in scripts/hooks/. They
 
 ## Gotchas
 
-- Symptom: a shell command that only writes documentation is refused as human-action. Cause: `deployPatterns` matches the text of a human verb (the CLI name followed by approve, hotfix and so on) anywhere in a segment, including a heredoc body; seen while writing these pages. Do: write documents with the Write tool, which runs the file checks, not the shell checks.
-- Symptom: a grep over scripts/hooks/user-prompt.mjs is refused as human-action, while a plain `sed -n` read of it passes. Cause: `deployPatterns` includes the path of that hook, so feeding it a prompt by hand is a person's act; a pure read passes [unconfirmed: which part of the grep made it not count as a read].
+- Symptom: a command naming a human verb or the prompt hook's path is refused as human-action. Cause: since guard-false-blocks `deployPatterns` skips segments that only read and quoted heredocs written to .md or .txt files or commit messages, but when any segment can run what another prints (a shell, an interpreter, xargs, eval) the whole line is judged, as before. Do: split the reads from the `node` or `bash` call, or write documents with the Write tool.
+- Symptom: `gh api` with `-f`, `-F` or `--input` and no method is refused. Cause: gh sends those as POST, so they are writes like `-X POST`. Raising a PR, assigning it, labelling it and requesting review pass (ADR-0008); merging, closing and editing do not.
 - Symptom: a session refuses everything but reads. Cause: it hit denialCap on one guard. Do: hand back to the person; their next message clears it.
 
 ## Related
@@ -66,4 +66,4 @@ hooks/hooks.json wires six Claude Code events to scripts in scripts/hooks/. They
 
 ## Open questions
 
-- Should `deployPatterns` skip heredoc bodies written to Markdown files, since they are data, not commands? Who might know: Arun; a retro item.
+- Should the MCP guard move to an explicit list of tool names instead of a name pattern? Who might know: Arun; see the plugin review of 2026-12-13.
