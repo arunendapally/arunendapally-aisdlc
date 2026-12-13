@@ -4,6 +4,11 @@ All notable changes to this repository. The format follows [Keep a Changelog](ht
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-13
+
+- **Fixed: the guard blocks by name and text, not by what a call does** (guard-false-blocks). An MCP tool is judged on its action, the part after the server's name, and an action that starts with a read verb (`get_project_settings`, `get_file_permissions`) is never a human action; a repo's own `mcpDenyPattern` still applies to the whole name. Computer-use tools (`computer_left_click`, `computer_type`) ask a person, like browser actions. `gh api` with fields or `--input` and no method is a POST and is caught like `-X POST`; raising a PR, assigning it, labelling it and requesting review pass (ADR-0008). A segment that only reads, and a quoted heredoc written to a .md or .txt file or a commit message, no longer trips the human-verb patterns, unless another segment can run what it prints. Tests in `tests/guard-false-blocks.test.mjs`.
+- **Fixed: `sdlc pr` opens PRs from cloud and Claude project sessions** (sdlc-pr-rest). It pushes the branch, then opens the PR and adds its lane label through the GitHub REST API (`gh api`), since those sessions refuse `gh pr` and `gh label`, which use GraphQL. `sdlc bug --issue` reads the issue the same way. A bug or task PR takes its title from its Fix or Change section instead of repeating the slug. Tests in `tests/sdlc-pr-rest.test.mjs`.
+
 ## [0.10.0] - 2026-12-12
 
 - **Changed: the autopilot mod lives in its own repo** (autopilot-own-repo). `ai-sdlc-autopilot` moved to arunendapally/ai-sdlc-autopilot, and this marketplace lists it from there, so `claude plugin install ai-sdlc-autopilot@arunendapally-aisdlc` still works. claude.ai skipped ai-sdlc while the mod's plugin.json sat inside the plugin root. The test that matched the mod's review deadlines and never-promoted gates to the plugin's defaults is gone with it.

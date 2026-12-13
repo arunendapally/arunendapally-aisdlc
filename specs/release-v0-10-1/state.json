@@ -1,0 +1,81 @@
+{
+  "feature": "release-v0-10-1",
+  "lane": "task",
+  "stage": 5,
+  "branch": "claude/project-thread-7gqsyg",
+  "createdAt": "2026-12-13T14:58:36.501Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-13T14:58:36.501Z",
+      "leftAt": "2026-12-13T15:00:03.907Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-13T15:00:03.907Z",
+      "leftAt": "2026-12-13T15:01:09.482Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: checks (gate green, small diff)",
+      "requestedAt": "2026-12-13T15:00:03.881Z",
+      "approvedAt": "2026-12-13T15:00:03.881Z",
+      "auto": true,
+      "fingerprint": "6de76c6eb33afbbf"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: checks (gate green, review clean)",
+      "requestedAt": "2026-12-13T15:01:09.435Z",
+      "approvedAt": "2026-12-13T15:01:09.435Z",
+      "auto": true,
+      "fingerprint": "6de76c6eb33afbbf"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-13T15:01:09.482Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 409,
+      "at": "2026-12-13T14:59:57.316Z",
+      "tree": "772780ce38e20fb3",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 409,
+      "at": "2026-12-13T15:01:09.148Z",
+      "tree": "6c4172a5f3dbd1af",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 409,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "d84448929409f67eede8cb379a2e90d17d63c6d0",
+  "lastPacketHead": "4676536",
+  "ledgerIds": [],
+  "sizeChecked": 2,
+  "riskTier": "medium",
+  "reviewedSha": "4676536ff57590c7ba04a6d90f1a4ee87ec68c8a",
+  "reviewedFiles": [
+    ".claude-plugin/plugin.json",
+    "CHANGELOG.md",
+    "changelog.d/guard-false-blocks.md",
+    "changelog.d/sdlc-pr-rest.md",
+    "docs/releases/v0.10.1.md",
+    "specs/release-v0-10-1/review-packet.md",
+    "specs/release-v0-10-1/review.md",
+    "specs/release-v0-10-1/state.json",
+    "specs/release-v0-10-1/task.md"
+  ],
+  "reviewedHashes": {
+    ".claude-plugin/plugin.json": "5268dad0794c232d",
+    "CHANGELOG.md": "f4445486da1460df",
+    "docs/releases/v0.10.1.md": "897f473d674cd4c9"
+  },
+  "closedAt": "2026-12-13T15:01:09.482Z"
+}
