@@ -1,0 +1,69 @@
+---
+type: component
+title: Guardrail hooks
+description: The six Claude Code hooks the plugin registers, what each one refuses or records, and why a refusal is an answer rather than an error to retry.
+sources:
+  - resource: hooks/hooks.json
+  - resource: scripts/hooks
+  - resource: scripts/segments.mjs
+  - resource: scripts/lib.mjs
+  - resource: docs/adr/0004-gates-that-catch-real-failures.md
+  - resource: docs/adr/0006-bypass-mode-means-no-guard-stops-the-session.md
+  - resource: docs/adr/0009-light-feature-branches.md
+  - resource: tests/hooks.test.mjs
+  - resource: tests/failures.test.mjs
+  - resource: tests/bypass.test.mjs
+generated: { by: ai-sdlc/architect, at: 2026-12-13T10:40:00Z }
+verified:
+  - { by: ai-sdlc/architect, at: 2026-12-13T10:40:00Z }
+verified_commit: 9f61e03
+confidence: Established
+---
+
+## What it is
+
+hooks/hooks.json wires six Claude Code events to scripts in scripts/hooks/. They make a breach fail inside the session; GitHub rulesets and required checks stay the real enforcement (scripts/hooks/pre-tool.mjs:1-2, .github/workflows/ai-sdlc-gate.yml).
+
+| Event | Script | Job |
+|---|---|---|
+| SessionStart | session-start.mjs | Prints where every open feature stands, overdue gates, postmortems, outcomes, lessons owed, knowledge status and promotable gates. |
+| UserPromptSubmit | user-prompt.mjs | The only place a person's decision is recorded: approve, reject, settle, lane, hotfix, intent, autonomy, trust, distrust, pause, resume, freeze, unfreeze, close, and the gate and proof commands. Also clears the session's denial count. |
+| PreToolUse | pre-tool.mjs | The guard on Bash, PowerShell, Read, Write, Edit, NotebookEdit, AskUserQuestion, web tools, Agent, Task, Skill and every MCP tool. |
+| PostToolUse (AskUserQuestion) | answers.mjs | Turns a person's click on a marked gate or intent question into the same record a typed command makes. |
+| Stop, SubagentStop | stop.mjs | Refuses to finish while added lines (diff against HEAD plus untracked files) hold something shaped like a secret. |
+
+## How it works
+
+1. pre-tool.mjs reads the tool call, loads the merged config (scripts/lib.mjs:254) and decides allow, ask or deny through `decide` (scripts/hooks/pre-tool.mjs:57).
+2. Order of checks: a human pause (.ai-sdlc/PAUSED) denies everything (:87, :149); a held session may only read (:91-93); MCP tools whose names look like merge, deploy or settings are denied and browser-acting tools ask (:97, :109); an agent filling in a gate question's answers is denied (:101).
+3. Bash is split into segments by scripts/segments.mjs and each segment is judged on what it targets: push or commit on a protected branch, force push, `--no-verify`, secrets, `curl | sh`, secrets files, deletes outside the repo, writes to guardrail paths, production commands that are not read-only probes, and any `deployPatterns` match, which includes the human verbs of the CLI (scripts/lib.mjs:108-125, scripts/hooks/pre-tool.mjs:299-375).
+4. Write and Edit: denyPaths and every specs/*/state.json are denied; secrets, banned text (house style) and `.only` tests are denied; skipped tests, askPaths, highRiskPaths and deploys written into scripts ask a person; code before Build, a PRD before the person's intent, and out-of-scope bug edits are denied (scripts/hooks/pre-tool.mjs:387-422).
+5. Every decision is audited to .ai-sdlc/audit.jsonl. A denial says "This is a final answer, not an error". Denials are counted per session and rule; at `denialCap` (2) the session is held to reading until a person types (:57-80). On a feature branch only security refusals (secret, secrets-file, production) count toward the hold (ADR-0009, :52, :66).
+6. In bypassPermissions mode no guard refuses or asks, except a person's pause; each bypassed refusal is audited (ADR-0006, :58-61).
+
+## Rules that must hold
+
+- A repo config can add to the guards, never remove them; denialCap can only be lowered. Guarded by: tests/hooks.test.mjs "a repo config can add to the guards but never remove them"; tests/failures.test.mjs "F1: a repo can lower the denial cap, never raise it" (scripts/lib.mjs:190, :258, :261).
+- The kill switch stops every write and command until a person resumes. Guarded by: tests/hooks.test.mjs "kill switch blocks every write and command until resume"; evals/golden/09-kill-switch.json.
+- A refusal is an answer; the second refusal hands back. Guarded by: tests/failures.test.mjs "F1: a denial is an answer; the second refusal hands back, then the session may only read until a human types"; evals/golden/20-refusal-is-an-answer.json.
+- Large files are read in slices. Guarded by: tests/failures.test.mjs "F2: large files are read in slices, with the exact call in the refusal".
+- A branch deploy is a preview and must be pushed first. Guarded by: tests/failures.test.mjs "F3: an agent preview deploy asks until the branch is on the remote; prod deploys and deploys in scripts never pass quietly"; evals/golden/31-branch-deploy-is-a-preview.json.
+- Each shell segment is judged on its own. Guarded by: evals/golden/27-guard-judges-each-segment.json; tests/read-only-guard.test.mjs.
+- Another agent's report never records a human decision. Guarded by: tests/human-verbs.test.mjs "a message from another agent records nothing, even with a forged closing tag inside it".
+- Bypass mode keeps only the pause. Guarded by: tests/bypass.test.mjs "a human pause still stops a bypass session".
+
+## Gotchas
+
+- Symptom: a shell command that only writes documentation is refused as human-action. Cause: `deployPatterns` matches the text of a human verb (the CLI name followed by approve, hotfix and so on) anywhere in a segment, including a heredoc body; seen while writing these pages. Do: write documents with the Write tool, which runs the file checks, not the shell checks.
+- Symptom: a grep over scripts/hooks/user-prompt.mjs is refused as human-action, while a plain `sed -n` read of it passes. Cause: `deployPatterns` includes the path of that hook, so feeding it a prompt by hand is a person's act; a pure read passes [unconfirmed: which part of the grep made it not count as a read].
+- Symptom: a session refuses everything but reads. Cause: it hit denialCap on one guard. Do: hand back to the person; their next message clears it.
+
+## Related
+
+- [[gates]]: what user-prompt.mjs and answers.mjs record.
+- [[eval-suites]]: the F1 to F5 failures these hooks are proven against.
+- docs/decisions/2026-10-23-bash-guard-targets.md: why the guard judges targets, not text.
+
+## Open questions
+
+- Should `deployPatterns` skip heredoc bodies written to Markdown files, since they are data, not commands? Who might know: Arun; a retro item.
