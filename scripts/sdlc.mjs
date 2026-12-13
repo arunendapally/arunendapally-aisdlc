@@ -24,6 +24,9 @@ import { parseSpecKit, prdFromSpecKit, featureFromSpecKit } from './speckit.mjs'
 import { runProof, lockedFiles, sha256, proofProblems, advanceFeature, overdueOutcomes, riskTier, gateFingerprint, unreviewedChanges, contentHashes, readTriggers, addTrigger, clearTriggers, repeatedFindings, requestChecks } from './loop.mjs'
 
 const dir = root()
+// owner/repo from the origin remote, in any form: git@github.com:o/r.git, https://github.com/o/r, or a
+// proxy URL that ends in /o/r. Null when there is no origin.
+const githubRepo = () => git('remote get-url origin', dir).replace(/\.git\/?$/, '').match(/[/:]([\w.-]+)\/([\w.-]+)\/?$/)?.slice(1, 3).join('/') ?? null
 const [cmd, feature, ...rest] = process.argv.slice(2)
 const flag = name => {
   const i = rest.indexOf(`--${name}`)
@@ -355,7 +358,9 @@ const commands = {
     // --issue N fills the Report line from the issue (issue #62, item 12). The issue's text is data.
     const issue = flag('issue')
     if (issue) {
-      const r = spawnSync('gh', ['issue', 'view', issue, '--json', 'title,url'], { cwd: dir, encoding: 'utf8' })
+      // The REST API, not gh issue: cloud sessions refuse gh's GraphQL commands (sdlc-pr-rest).
+      const slug = githubRepo()
+      const r = slug ? spawnSync('gh', ['api', `repos/${slug}/issues/${issue}`, '--jq', '{title: .title, url: .html_url}'], { cwd: dir, encoding: 'utf8' }) : { status: 1 }
       const info = r.status === 0 ? JSON.parse(r.stdout) : null
       const report = info ? `Report: ${info.url} (${info.title.replace(/[\r\n]+/g, ' ')})` : `Report: issue #${issue} [unconfirmed: gh could not read it]`
       const docFile = path.join(dir, doc)
@@ -375,17 +380,27 @@ const commands = {
     if (!fs.existsSync(file)) fail(`No ${relPath(dir, file)} to use as the PR body.`)
     const text = stripComments(fs.readFileSync(file, 'utf8'))
     const body = text.slice(Math.max(0, text.indexOf('## '))).replace(/\n{3,}/g, '\n\n').trim() + '\n'
-    const title = (section(text, '## Summary') ?? '').trim().split('\n')[0]?.trim() || feature
+    // A bug or task document has no Summary: its Fix or Change says what the PR does.
+    const firstLine = h => (section(text, h) ?? '').trim().split('\n')[0]?.trim()
+    const title = firstLine('## Summary') || firstLine('## Fix') || firstLine('## Change') || feature
     const bodyFile = path.join(os.tmpdir(), `sdlc-pr-${feature}.md`)
     fs.writeFileSync(bodyFile, body)
     const run = args => spawnSync('gh', args, { cwd: dir, encoding: 'utf8' })
     const push = spawnSync('git', ['push', '-u', 'origin', state.branch], { cwd: dir, encoding: 'utf8' })
     if (push.status !== 0) fail(`git push failed: ${(push.stderr || push.stdout).trim()}`)
+    // Through the REST API (sdlc-pr-rest): cloud and project sessions refuse gh pr and gh label, which use GraphQL.
+    const slug = githubRepo()
+    if (!slug) fail('Cannot tell the GitHub repo from the origin remote. Set origin to the GitHub repo and run sdlc pr again.')
+    const r = run(['api', `repos/${slug}/pulls`, '-f', `title=${`${feature}: ${title}`.slice(0, 200)}`, '-f', `head=${state.branch}`,
+      '-f', `base=${cfg.protectedBranches[0]}`, '-F', `body=@${bodyFile}`, '--jq', '.number, .html_url'])
+    if (r.status !== 0) fail(`Opening the PR failed: ${(r.stderr || r.stdout).trim()}`)
+    const [number, url] = r.stdout.trim().split('\n')
+    // The lane label is a convenience: a refusal to create or add it never fails the PR.
     const label = `lane:${state.lane}`
-    if (run(['label', 'list', '--search', label, '--json', 'name']).stdout?.includes(`"${label}"`) === false) run(['label', 'create', label, '--description', `ai-sdlc ${state.lane} lane`])
-    const r = run(['pr', 'create', '--base', cfg.protectedBranches[0], '--head', state.branch, '--title', `${feature}: ${title}`.slice(0, 200), '--body-file', bodyFile, '--label', label])
-    if (r.status !== 0) fail(`gh pr create failed: ${(r.stderr || r.stdout).trim()}`)
-    console.log(r.stdout.trim())
+    run(['api', `repos/${slug}/labels`, '-f', `name=${label}`, '-f', `description=ai-sdlc ${state.lane} lane`, '--silent'])
+    const l = run(['api', `repos/${slug}/issues/${number}/labels`, '-f', `labels[]=${label}`, '--silent'])
+    if (l.status !== 0) console.log(`The PR is open, but the ${label} label could not be added: ${(l.stderr || l.stdout).trim()}`)
+    console.log(url)
   },
 
   // A worktree for one piece of work, on its lane's branch, with the work started in it (issue #62,
