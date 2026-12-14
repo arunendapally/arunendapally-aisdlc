@@ -12,5 +12,37 @@
   "gates": {},
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-14T04:14:58.601Z"
+  "updatedAt": "2026-12-14T04:16:33.344Z",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "8d0ed12",
+    "files": {
+      "tests/guard-hint.test.mjs": "27ddb22685b72465"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-14T04:15:20.306Z"
+  },
+  "lock": {
+    "files": {
+      "tests/guard-hint.test.mjs": "27ddb22685b72465"
+    },
+    "at": "2026-12-14T04:15:20.306Z"
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 410,
+      "at": "2026-12-14T04:16:33.306Z",
+      "tree": "82004202c9112a9c",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 410,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "8d0ed12cda097bc88c89a27f6d3d3c3df1ebd2df"
 }

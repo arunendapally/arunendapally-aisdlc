@@ -22,8 +22,8 @@ Left alone: what the guard refuses.
 
 ## Test results
 
-Repro: see "sdlc proof" below
-Suite: see "sdlc gate" below
+Repro: tests/guard-hint.test.mjs red on the base (8d0ed12), green on this commit ("sdlc proof" passed)
+Suite: 410 passed, 0 failed, 0 skipped (sdlc gate guard-hint; PR size 2 of 200 code lines)
 Removed, skipped or quarantined: none
 
 ## Pre-review
