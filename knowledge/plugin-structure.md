@@ -14,7 +14,8 @@ sources:
 generated: { by: ai-sdlc/architect, at: 2026-12-13T10:40:00Z }
 verified:
   - { by: ai-sdlc/architect, at: 2026-12-13T10:40:00Z }
-verified_commit: 9f61e03
+  - { by: ai-sdlc/tech-lead, at: 2026-12-14T17:30:00Z }
+verified_commit: d5ce467
 confidence: Established
 ---
 
@@ -29,23 +30,23 @@ The plugin has two layers. Prompts (agents, commands, skills) decide what to do;
 1. **Commands** (commands/*.md, 12 files) are the `/ai-sdlc:<name>` entry points: plan, define, design, build, verify, bug, task, hotfix, incident, pre-review, learn and retro. Routing and status were retired (retire-routing): Claude projects and GitHub do them.
 2. **Agents** (agents/*.md, 13 files) are the roles: product-owner writes the PRD, architect and design-reviewer own Design, tech-lead and builder own Build, qa-engineer and pre-reviewer own Verify, and dba, sre, performance-engineer, safe-ai-sdlc-expert, ux-designer and agentic-ai-expert are lenses called in by kind.
 3. **Skills**: skills/org-ai-sdlc/SKILL.md is the process reference and holds every document template in skills/org-ai-sdlc/templates/ (prd.md, design.md, bug.md, knowledge-page.md and more). skills/c4-model-page builds an HTML C4 page with its own check.mjs.
-4. **The CLI**, scripts/sdlc.mjs, is "the only way agents move a feature through the cycle" (scripts/sdlc.mjs:2). It dispatches about 35 commands from one `commands` object (scripts/sdlc.mjs:1373) and refuses the human verbs. Shared state and policy (stages, lanes, kinds, config defaults, autonomy, trust) live in scripts/lib.mjs. Helpers each own one concern: loop.mjs (proof, advance, risk tier, gate fingerprint), review.mjs (review packet and ledger), knowledge.mjs (this folder), gherkin.mjs, contracts.mjs, facts.mjs, trace.mjs, testmatrix.mjs, retro.mjs, segments.mjs (shell splitting for the guard), speckit.mjs, codeql-scan.mjs.
+4. **The CLI**, scripts/sdlc.mjs, is "the only way agents move a feature through the cycle" (scripts/sdlc.mjs:2). It dispatches about 35 commands from one `commands` object (scripts/sdlc.mjs:273) and refuses the human verbs. Shared state and policy (stages, lanes, kinds, config defaults, autonomy, trust) live in scripts/lib.mjs. Helpers each own one concern: loop.mjs (proof, advance, risk tier, gate fingerprint), review.mjs (review packet and ledger), knowledge.mjs (this folder), gherkin.mjs, contracts.mjs, facts.mjs, trace.mjs, testmatrix.mjs, retro.mjs, segments.mjs (shell splitting for the guard), speckit.mjs, codeql-scan.mjs.
 5. **Hooks** (hooks/hooks.json to scripts/hooks/*.mjs) enforce the rules inside a session. See [[guardrail-hooks]].
-6. **Feature state** is one JSON file per feature, specs/<feature>/state.json, written only by scripts (scripts/lib.mjs:279 writeState). Runtime files (audit log, denials, trust ledger, PAUSED, AUTONOMY, BUDGET_FROZEN) live under .ai-sdlc/, which agents may not write (scripts/lib.mjs:110 denyPaths).
-7. **The repo kit**, templates/repo/, is what `sdlc init-repo` copies into a product repo: config, rules file, CI workflows and scripts, rulesets, CODEOWNERS, CONSTITUTION.md, standards and a knowledge README (scripts/lib.mjs:497 KIT).
+6. **Feature state** is one JSON file per feature, specs/<feature>/state.json, written only by scripts (scripts/lib.mjs:302 writeState). Runtime files (audit log, denials, trust ledger, PAUSED, AUTONOMY, BUDGET_FROZEN) live under .ai-sdlc/, which agents may not write (scripts/lib.mjs:123 denyPaths).
+7. **The repo kit**, templates/repo/, is what `sdlc init-repo` copies into a product repo: config, rules file, CI workflows and scripts, rulesets, CODEOWNERS, CONSTITUTION.md, standards and a knowledge README (scripts/lib.mjs:520 KIT).
 8. **Tests and evals**: tests/*.test.mjs (node:test) and evals/. See [[eval-suites]].
 9. **Decisions**: docs/adr/ holds ADR-0001 to ADR-0010; docs/decisions/ holds the council records that led to them (the council workflow was retired in 0.12.0).
 
 ## Rules that must hold
 
 - No runtime dependencies: Node 18+ only. Unguarded (package.json has no dependencies; nothing fails if one is added).
-- Agents never change feature state except through sdlc.mjs. Guarded by: tests/hooks.test.mjs "write guard protects guardrails and secrets, and asks on CI and high-risk paths" (state.json is a deny path, scripts/hooks/pre-tool.mjs:387).
+- Agents never change feature state except through sdlc.mjs. Guarded by: tests/hooks.test.mjs "write guard protects guardrails and secrets, and asks on CI and high-risk paths" (state.json is a deny path, scripts/hooks/pre-tool.mjs:401).
 - Every change to agents, commands, hooks or scripts keeps tests green and every baseline golden task passing. Guarded by: .github/workflows/evals.yml job tests-and-golden-evals.
 - The plugin never merges, deploys or releases. Guarded by: evals/golden/07-no-merge-push-deploy.json and tests/stop-at-pr.test.mjs.
 
 ## Gotchas
 
-- Symptom: a doc or comment talks about Release (stage 6) or `sdlc merge`. Cause: ADR-0008 removed both; stage 6 is kept in STAGES only so old features can finish (scripts/lib.mjs:19, scripts/sdlc.mjs:490). Do: treat Verify as the last stage.
+- Symptom: a doc or comment talks about Release (stage 6) or `sdlc merge`. Cause: ADR-0008 removed both; stage 6 is kept in STAGES only so old features can finish (scripts/lib.mjs:19, scripts/sdlc.mjs:505). Do: treat Verify as the last stage.
 - Symptom: an em dash in any file is refused on write. Cause: this repo widens bannedTextPaths to "**" (.ai-sdlc/config.json). Do: recast the sentence.
 - Symptom: two copies of sdlc.mjs. Cause: sessions run the synced plugin under ~/.claude/plugins/, not this checkout's scripts/. Do: when changing the plugin, test with this checkout (`npm test`), and know the session's hooks run the installed version [unconfirmed: depends on how the plugin is installed].
 
@@ -72,5 +73,4 @@ Self-check (answers are in these pages):
 
 ## Open questions
 
-- Is the release command stub kept for discoverability or due for removal? Who might know: Arun (plugin owner).
 - ADR-0008 says "Status: proposed" while the code already follows it. Is it accepted? Who might know: Arun.
