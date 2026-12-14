@@ -1,18 +1,40 @@
 {
   "feature": "agent-evals-ci",
   "lane": "task",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-iwj420",
   "createdAt": "2026-12-13T17:34:56.817Z",
   "stages": {
     "4": {
-      "enteredAt": "2026-12-13T17:34:56.817Z"
+      "enteredAt": "2026-12-13T17:34:56.817Z",
+      "leftAt": "2026-12-14T03:48:08.538Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-14T03:48:08.538Z",
+      "leftAt": "2026-12-14T03:49:30.452Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: checks (gate green, small diff)",
+      "requestedAt": "2026-12-14T03:48:08.504Z",
+      "approvedAt": "2026-12-14T03:48:08.504Z",
+      "auto": true,
+      "fingerprint": "c5a1931234e330e5"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: checks (gate green, review clean)",
+      "requestedAt": "2026-12-14T03:49:30.397Z",
+      "approvedAt": "2026-12-14T03:49:30.397Z",
+      "auto": true,
+      "fingerprint": "c5a1931234e330e5"
+    }
+  },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-13T17:37:12.749Z",
+  "updatedAt": "2026-12-14T03:49:30.452Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -21,9 +43,45 @@
       "tree": "c532acab46b9717f",
       "runs": 1,
       "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 410,
+      "at": "2026-12-14T03:49:30.104Z",
+      "tree": "c9cac24932d5e385",
+      "runs": 1,
+      "runtime": "v22.23.5"
     }
   },
   "baseline": 410,
   "baselineRuntime": "v22.23.5",
-  "proofBase": "8d0ed12cda097bc88c89a27f6d3d3c3df1ebd2df"
+  "proofBase": "8d0ed12cda097bc88c89a27f6d3d3c3df1ebd2df",
+  "sizeChecked": 87,
+  "riskTier": "high",
+  "lastPacketHead": "0330c29",
+  "ledgerIds": [],
+  "reviewedSha": "0330c29a9fb510d425eb5b2d25481a27201363e6",
+  "reviewedFiles": [
+    ".github/workflows/agent-evals.yml",
+    "changelog.d/agent-evals-ci.md",
+    "docs/org-ai-sdlc-process.md",
+    "evals/agents-baseline.json",
+    "evals/agents.mjs",
+    "knowledge/eval-suites.md",
+    "specs/agent-evals-ci/state.json",
+    "specs/agent-evals-ci/task.md",
+    "tests/retro.test.mjs",
+    "specs/agent-evals-ci/review-packet.md",
+    "specs/agent-evals-ci/review.md"
+  ],
+  "reviewedHashes": {
+    ".github/workflows/agent-evals.yml": "1c18da0480a66dea",
+    "changelog.d/agent-evals-ci.md": "149ee86bfb0a4906",
+    "docs/org-ai-sdlc-process.md": "794ede9a8707cb84",
+    "evals/agents-baseline.json": "37517e5f3dc66819",
+    "evals/agents.mjs": "9917f5eb83ab5c4d",
+    "knowledge/eval-suites.md": "2bed059ef5dc4f49",
+    "tests/retro.test.mjs": "5da21baf68929369"
+  },
+  "closedAt": "2026-12-14T03:49:30.452Z"
 }
