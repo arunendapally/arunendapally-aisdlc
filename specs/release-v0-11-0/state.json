@@ -12,5 +12,18 @@
   "gates": {},
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-14T04:52:49.582Z"
+  "updatedAt": "2026-12-14T04:54:28.521Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 412,
+      "at": "2026-12-14T04:54:28.471Z",
+      "tree": "0544731a1b34a398",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 412,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "85d4d979e072540ef718c949100a9744cad0624e"
 }

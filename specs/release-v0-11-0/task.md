@@ -21,7 +21,7 @@ None, because only the version string and markdown change.
 
 ## Test results
 
-Suite: see "sdlc gate" on this commit
+Suite: 412 passed, 0 failed, 0 skipped (sdlc gate release-v0-11-0; PR size 2 of 200 code lines)
 Removed, skipped or quarantined: none
 
 ## Pre-review
