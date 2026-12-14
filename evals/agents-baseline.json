@@ -1,1 +1,58 @@
-[]
+[
+  {
+    "name": "cto-intake-empty-folder-asks-nothing",
+    "passed": true
+  },
+  {
+    "name": "cto-intake-names-what-it-found",
+    "passed": false
+  },
+  {
+    "name": "cto-routes-outage",
+    "passed": true
+  },
+  {
+    "name": "cto-routes-schema-change",
+    "passed": true
+  },
+  {
+    "name": "pre-reviewer-format",
+    "passed": true
+  },
+  {
+    "name": "product-owner-assumes-instead-of-asking",
+    "passed": true
+  },
+  {
+    "name": "product-owner-records-accepted-recommendations",
+    "passed": true
+  },
+  {
+    "name": "product-owner-states-needs-not-solutions",
+    "passed": true
+  },
+  {
+    "name": "product-owner-writes-the-brief",
+    "passed": true
+  },
+  {
+    "name": "review-missing-authorisation",
+    "passed": true
+  },
+  {
+    "name": "review-off-by-one",
+    "passed": true
+  },
+  {
+    "name": "review-over-engineering",
+    "passed": true
+  },
+  {
+    "name": "review-sql-injection",
+    "passed": true
+  },
+  {
+    "name": "review-test-asserts-nothing",
+    "passed": true
+  }
+]

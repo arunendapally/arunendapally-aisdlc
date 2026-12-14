@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Agent evals: run real agents on small fixed tasks through `claude -p` with this plugin loaded, and
-// score each answer against what it must and must not say. These cost tokens, so CI runs them weekly, by
-// hand, and on PRs that change an agent, command or skill (the agent-evals workflow):
-//   npm run eval:agents [-- --only <name>] [-- --json] [-- --baseline evals/agents-baseline.json] [-- --save]
+// score each answer against what it must and must not say. They run on demand, on the quota of whoever is
+// signed in to Claude Code (a terminal or a project thread): no API key and no CI secret are needed.
+//   npm run eval:agents:check            (against evals/agents-baseline.json; only a regression fails)
+//   npm run eval:agents [-- --only <name>] [-- --json] [-- --baseline <file>] [-- --save]
 // With --baseline only a regression fails the run: a task that passed in the baseline and fails now.
 // A retro that changes an agent, command or skill must not lower this pass rate.
 import fs from 'node:fs'
