@@ -32,15 +32,15 @@ claude plugin update ai-sdlc@arunendapally-aisdlc
 
 ## 2. Four steps to your first feature
 
-1. **Start the work.** In Claude Code, inside your product repo:
+1. **Start the work.** The first time, in your product repo, run `sdlc init-repo`: it copies the repo kit in (section 6 lists it) and never overwrites a file that already exists. Then open the work in the lane that fits, on its own branch and worktree:
 
    ```
-   /ai-sdlc:start add a saved-for-later list to the basket
+   sdlc worktree light saved-items
    ```
 
-   The first time, this copies the repo kit in (section 6 lists it) and never overwrites a file that already exists. Then it picks the lane and opens a feature branch.
+   In a Claude project, just ask the thread for the work; it opens the worktree for you.
 
-2. **Check your gate command** in `.ai-sdlc/config.json`. In a new repo the first start sets `gateCommand` and `proofCommand` from what the repo holds (a `package.json` test script, `pyproject.toml`, `go.mod`, a .NET project); in a repo that already has a config it proposes them, and you set them in your terminal with `sdlc gate-command <command>` and `sdlc proof-command <command>`. The gate is the one command that runs your types, lint and tests, for example `"gateCommand": "npm run gate"`, or for Node's built-in runner `"node --test \"test/**/*.test.mjs\""` (quoted, so node expands it on every shell; on Node 22, `node --test test/` fails: a folder is read as a module). If your tests do not run on Node, set `runtimeCommand` too (for example `"python --version"`). Run it once by hand before the first feature. Agents cannot edit this file, so you do it. Build refuses to pass without it.
+2. **Check your gate command** in `.ai-sdlc/config.json`. In a new repo `sdlc init-repo` sets `gateCommand` and `proofCommand` from what the repo holds (a `package.json` test script, `pyproject.toml`, `go.mod`, a .NET project); in a repo that already has a config it proposes them, and you set them in your terminal with `sdlc gate-command <command>` and `sdlc proof-command <command>`. The gate is the one command that runs your types, lint and tests, for example `"gateCommand": "npm run gate"`, or for Node's built-in runner `"node --test \"test/**/*.test.mjs\""` (quoted, so node expands it on every shell; on Node 22, `node --test test/` fails: a folder is read as a module). If your tests do not run on Node, set `runtimeCommand` too (for example `"python --version"`). Run it once by hand before the first feature. Agents cannot edit this file, so you do it. Build refuses to pass without it.
 
 3. **Say what it is for.** Before any spec is written, the agent asks you three questions (what changes, the smallest version, what would make you drop it) and you pick or write each answer. You can also type it in the Claude Code prompt (not a terminal):
 
@@ -48,9 +48,9 @@ claude plugin update ai-sdlc@arunendapally-aisdlc
    sdlc intent saved-items change: shoppers can come back to items they liked; smallest: a save button and a saved list; drop if: under 5% of shoppers save anything in two weeks
    ```
 
-   Only you can give it; agents build to it and show it back to you at every approval. A slice of a capability starts with the intent you gave the capability. To run the rest in one request: `/ai-sdlc:run saved-items`.
+   Only you can give it; agents build to it and show it back to you at every approval. A slice of a capability starts with the intent you gave the capability.
 
-4. **Answer, and approve when asked.** The agents ask their questions, write the spec, then build and test. On the feature's own branch the spec passes on its checks; when `gateOwners` names you, or the work is not on its branch, you approve by typing in the prompt, and the approval moves the feature on by itself:
+4. **Review the PR.** The agents ask their questions, write the spec, then build, test and raise the PR. Every gate passes on its checks, and the PR review is where you decide (ADR-0010). Only when the repo sets `"personGates": true` or names you in `gateOwners` do you approve a gate, by typing in the prompt:
 
    ```
    sdlc approve saved-items 1
@@ -66,7 +66,7 @@ You answer the intent, then review the PR: Define and Design pass on their check
 
 | Stage | You run | The agents produce | You decide |
 |---|---|---|---|
-| Start | `/ai-sdlc:start add a saved-items list` | The route and lane, a feature branch and `specs/saved-items/` | Your intent: `sdlc intent saved-items change: ...; smallest: ...; drop if: ...` |
+| Start | `sdlc worktree light saved-items` | The route and lane, a feature branch and `specs/saved-items/` | Your intent: `sdlc intent saved-items change: ...; smallest: ...; drop if: ...` |
 | 1 Define | `/ai-sdlc:define saved-items` | Their questions first (you answer them), then a short `prd.md` and `acceptance.feature`: a Gherkin scenario per requirement | Nothing on its own branch; `sdlc approve saved-items 1` when `gateOwners` names you |
 | 4 Build | `/ai-sdlc:build saved-items` | Tests first, then code from the builder, reviewed by the tech lead. Passes on checks | Nothing: no wait |
 | 5 Verify | `/ai-sdlc:verify saved-items` | The test proof, the review packet, the findings ledger `review.md`, and a PR whose body says what was not verified | Review the PR from "Look here first", add what you find to `review.md` as H rows; merging is your org's process |
@@ -85,12 +85,11 @@ If the feature already has a GitHub Spec Kit `spec.md`, start the Define gate fr
 - **A chore** (dependency bump, refactor, docs): `/ai-sdlc:task bump-express`. Your only gate is the PR review.
 - **Production is down:** you type `sdlc hotfix checkout-500 checkout returns 500 since 10:40`, then `/ai-sdlc:hotfix checkout-500`. It has a one-hour review deadline. A postmortem is due within two days (`/ai-sdlc:incident checkout-500`).
 - **Learn an area:** `/ai-sdlc:learn the payments retry logic` writes source-backed pages in `knowledge/` and a self-check for a person becoming the expert.
-- **A hard decision** (a guard, a gate, anything security-sensitive): ask Claude to run `/ai-sdlc:council` on the question. Experts review in parallel, a sceptic checks each review against the code, and the CTO writes a proposal to `docs/decisions/`. It takes a few minutes and costs a few dollars; it only advises, and you accept the proposal or not.
-- **Not sure:** `/ai-sdlc:start <what you want>` triages it and picks the route.
+- **Not sure:** describe it to Claude; it picks the lane from the table in the `org-ai-sdlc` skill.
 
 ## 5. Day to day
 
-- **Where things stand:** `/ai-sdlc:status` lists each feature, its gate, who it waits on and for how long. With the mod, the band above the prompt shows the same. `/sdlc-board` opens the board, whose Approve button fills the prompt for you to send.
+- **Where things stand:** `sdlc status` lists each feature, its gate, who it waits on and for how long. With the mod, the band above the prompt shows the same. `/sdlc-board` opens the board, whose Approve button fills the prompt for you to send.
 - **Let agents fix their own test failures:** `/sdlc-autopilot`. After each turn that edits files, the gate runs and the next fix starts automatically, up to the retry cap. Then it stops and notifies you.
 - **Stop everything:** type `sdlc pause`; `sdlc resume` to continue.
 - **Retire work that will not ship:** type `sdlc close <feature> <reason>`. It keeps its history and leaves the board. It is refused while a lesson is owed or a postmortem is open.
@@ -101,7 +100,7 @@ If the feature already has a GitHub Spec Kit `spec.md`, start the Define gate fr
 
 ## 6. Set it up for a team
 
-The first `/ai-sdlc:start` copied this kit into your repo:
+`sdlc init-repo` copies this kit into your repo:
 
 | Path | What it is |
 |---|---|

@@ -1,6 +1,6 @@
 # Slices: <capability>
 
-<!-- Plan, the stage before Define, run per capability. Owner: the CTO, in /ai-sdlc:plan, as specs/<capability>/slices.md. Gate: none.
+<!-- Plan, the stage before Define, run per capability. Owner: the product owner, in /ai-sdlc:plan, as specs/<capability>/slices.md. Gate: none.
      Each slice is a feature with its own PRD and lane: "sdlc init <slug> --capability <capability>".
      "sdlc status" prints the first line of Outcome and one line per slice, so keep both to the shapes below. -->
 
