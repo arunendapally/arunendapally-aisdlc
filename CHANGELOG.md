@@ -2,7 +2,12 @@
 
 All notable changes to this repository. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.12.0] - 2026-12-14
+
+- **Clearer CLI edge messages** (cli-edges). A command that needs a feature and gets none prints its usage instead of `No feature "undefined"`; `sdlc tests` on a bug, task or hotfix says the lane has no acceptance criteria instead of failing; the outcome message no longer says features are "released". Test in `tests/cli-edges.test.mjs`.
+- **A mistyped config no longer switches the guards off** (config-fail-closed). When `.ai-sdlc/config.json` does not parse, the defaults hold, agents may only read, `sdlc` commands say which file to fix instead of printing a stack trace, and the session banner says CONFIG BROKEN. Before, the pre-tool hook crashed and Claude Code ran every tool unguarded. Test in `tests/config-fail-closed.test.mjs`.
+- **Council workflow retired, docs match the checks kit** (retire-council-docs). `workflows/council.js` is gone with the CTO agent that chaired it. The getting-started guide and process doc no longer point to `/ai-sdlc:start`, `/ai-sdlc:run`, `/ai-sdlc:status` or the council: work opens with `sdlc init-repo`, then `sdlc worktree <bug|task|light|full> <slug>`, and the PR review is where a person decides.
+- **Knowledge pages re-verified and agent eval baseline saved again** (refresh-knowledge). All five pages in `knowledge/` match the 0.11.0 checks kit, and the agent evals pass 10 of 10.
 
 ## [0.11.0] - 2026-12-14
 
