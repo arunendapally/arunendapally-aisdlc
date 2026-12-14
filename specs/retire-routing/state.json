@@ -1,23 +1,53 @@
 {
   "feature": "retire-routing",
   "lane": "task",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-iwj420-retire-routing",
   "createdAt": "2026-12-14T03:50:41.234Z",
   "stages": {
     "4": {
-      "enteredAt": "2026-12-14T03:50:41.234Z"
+      "enteredAt": "2026-12-14T03:50:41.234Z",
+      "leftAt": "2026-12-14T03:59:39.900Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-14T03:59:39.900Z",
+      "leftAt": "2026-12-14T04:01:00.907Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: checks (gate green, small diff)",
+      "requestedAt": "2026-12-14T03:59:39.862Z",
+      "approvedAt": "2026-12-14T03:59:39.862Z",
+      "auto": true,
+      "fingerprint": "8ca8213fd3eba1b4"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: checks (gate green, review clean)",
+      "requestedAt": "2026-12-14T04:01:00.832Z",
+      "approvedAt": "2026-12-14T04:01:00.832Z",
+      "auto": true,
+      "fingerprint": "8ca8213fd3eba1b4"
+    }
+  },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-14T03:58:16.184Z",
+  "updatedAt": "2026-12-14T04:01:00.907Z",
   "gateRuns": {
     "4": {
       "ok": true,
       "count": 408,
-      "at": "2026-12-14T03:58:16.144Z",
+      "at": "2026-12-14T03:59:39.636Z",
+      "tree": "c385fca27a120086",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 408,
+      "at": "2026-12-14T04:01:00.466Z",
       "tree": "c385fca27a120086",
       "runs": 1,
       "runtime": "v22.23.5"
@@ -26,11 +56,67 @@
   "baseline": 408,
   "baselineRuntime": "v22.23.5",
   "proofBase": "8d0ed12cda097bc88c89a27f6d3d3c3df1ebd2df",
-  "lastRefusal": {
-    "stage": 4,
-    "at": "2026-12-14T03:56:43.431Z",
-    "reasons": [
-      "206 changed lines is over the task lane limit of 200. Split it into smaller PRs, one slice each"
-    ]
-  }
+  "sizeChecked": 69,
+  "riskTier": "medium",
+  "lastPacketHead": "572cbef",
+  "ledgerIds": [],
+  "reviewedSha": "572cbef81087d415b1a3f55a540c87039a7d0260",
+  "reviewedFiles": [
+    ".claude-plugin/plugin.json",
+    "README.md",
+    "agents/cto.md",
+    "commands/bug.md",
+    "commands/incident.md",
+    "commands/plan.md",
+    "commands/release.md",
+    "commands/run.md",
+    "commands/start.md",
+    "commands/status.md",
+    "commands/task.md",
+    "evals/agents/cto-intake-empty-folder-asks-nothing.json",
+    "evals/agents/cto-intake-names-what-it-found.json",
+    "evals/agents/cto-routes-outage.json",
+    "evals/agents/cto-routes-schema-change.json",
+    "knowledge/lanes-and-kinds.md",
+    "knowledge/plugin-structure.md",
+    "scripts/hooks/pre-tool.mjs",
+    "scripts/hooks/session-start.mjs",
+    "scripts/retro.mjs",
+    "scripts/sdlc.mjs",
+    "skills/org-ai-sdlc/SKILL.md",
+    "specs/retire-routing/state.json",
+    "specs/retire-routing/task.md",
+    "templates/repo/.claude/rules/ai-sdlc.md",
+    "tests/failures.test.mjs",
+    "tests/lanes.test.mjs",
+    "tests/loop.test.mjs",
+    "tests/unattended-runs-edges.test.mjs",
+    "tests/unattended-runs.test.mjs",
+    "workflows/council.js",
+    "specs/retire-routing/review-packet.md",
+    "specs/retire-routing/review.md"
+  ],
+  "reviewedHashes": {
+    ".claude-plugin/plugin.json": "0167954f634f769e",
+    "README.md": "3538f7a0c9be667d",
+    "commands/bug.md": "e05800fe2e594c4c",
+    "commands/incident.md": "56f9dd0cceacb553",
+    "commands/plan.md": "bf2b14e0be4d4b77",
+    "commands/task.md": "37a9fbf68d37ad34",
+    "knowledge/lanes-and-kinds.md": "a06534e4763dd101",
+    "knowledge/plugin-structure.md": "caeeb2de0015634f",
+    "scripts/hooks/pre-tool.mjs": "341a0cf9b0d759f8",
+    "scripts/hooks/session-start.mjs": "00c159eeaa299129",
+    "scripts/retro.mjs": "b8a8b36e6c399147",
+    "scripts/sdlc.mjs": "acb39319f8a0a406",
+    "skills/org-ai-sdlc/SKILL.md": "9e20f4c28ed8c4d8",
+    "templates/repo/.claude/rules/ai-sdlc.md": "1cf03f9c0095e933",
+    "tests/failures.test.mjs": "4fea132b63625595",
+    "tests/lanes.test.mjs": "0e3f01d7d40827a4",
+    "tests/loop.test.mjs": "99a23475b04cf785",
+    "tests/unattended-runs-edges.test.mjs": "71526153eea63e77",
+    "tests/unattended-runs.test.mjs": "0be49b49d496c3a1",
+    "workflows/council.js": "ad88ff4874cb621a"
+  },
+  "closedAt": "2026-12-14T04:01:00.907Z"
 }
