@@ -1,0 +1,98 @@
+{
+  "feature": "cli-edges",
+  "lane": "bug",
+  "stage": 5,
+  "branch": "claude/project-thread-iwj420-cli-edges",
+  "createdAt": "2026-12-14T16:48:31.368Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-14T16:48:31.368Z",
+      "leftAt": "2026-12-14T16:50:18.389Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-14T16:50:18.389Z",
+      "leftAt": "2026-12-14T16:51:39.109Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-14T16:50:18.331Z",
+      "approvedAt": "2026-12-14T16:50:18.331Z",
+      "auto": true,
+      "fingerprint": "a0d3aad0873825b5"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-14T16:51:38.991Z",
+      "approvedAt": "2026-12-14T16:51:38.991Z",
+      "auto": true,
+      "fingerprint": "a0d3aad0873825b5"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-14T16:51:39.109Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 414,
+      "at": "2026-12-14T16:50:04.711Z",
+      "tree": "11f8871df9f62ee9",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 414,
+      "at": "2026-12-14T16:51:38.414Z",
+      "tree": "4a26bab56b640412",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 414,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "ceb5bcab25a57d69edbdcdcd5d14c4fcc6e46fb0",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "ceb5bca",
+    "files": {
+      "tests/cli-edges.test.mjs": "e9c9bbf42ed7d2a6"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-14T16:50:06.484Z"
+  },
+  "lock": {
+    "files": {
+      "tests/cli-edges.test.mjs": "e9c9bbf42ed7d2a6"
+    },
+    "at": "2026-12-14T16:50:06.484Z"
+  },
+  "sizeChecked": 11,
+  "riskTier": "medium",
+  "lastPacketHead": "ceb5bca",
+  "ledgerIds": [],
+  "reviewedSha": "ceb5bcab25a57d69edbdcdcd5d14c4fcc6e46fb0",
+  "reviewedFiles": [
+    "scripts/sdlc.mjs",
+    "changelog.d/cli-edges.md",
+    "specs/cli-edges/bug.md",
+    "specs/cli-edges/review-packet.md",
+    "specs/cli-edges/review.md",
+    "specs/cli-edges/state.json",
+    "tests/cli-edges.test.mjs"
+  ],
+  "reviewedHashes": {
+    "scripts/sdlc.mjs": "6bf364a97ce63f3a",
+    "changelog.d/cli-edges.md": "081b1f79410ec00b",
+    "tests/cli-edges.test.mjs": "e9c9bbf42ed7d2a6"
+  },
+  "closedAt": "2026-12-14T16:51:39.109Z"
+}

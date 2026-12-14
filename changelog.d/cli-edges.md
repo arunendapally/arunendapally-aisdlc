@@ -1,0 +1,1 @@
+- **Clearer CLI edge messages** (cli-edges). A command that needs a feature and gets none prints its usage instead of `No feature "undefined"`; `sdlc tests` on a bug, task or hotfix says the lane has no acceptance criteria instead of failing; the outcome message no longer says features are "released". Test in `tests/cli-edges.test.mjs`.
