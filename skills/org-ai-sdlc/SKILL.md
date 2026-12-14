@@ -38,6 +38,7 @@ Build and Verify pass on checks in every lane. Every lane ends at a raised PR (A
 ## Moving work
 
 - `sdlc.mjs request <slug>` runs the stage's checks. A gate that passes on checks moves on by itself; any other waits for its named human owner.
+- **The PR review is the human gate (ADR-0010):** unless the repo sets `personGates: true` or names someone in `gateOwners`, every gate passes on its checks, as under autonomy. Write the person's intent, in their words, as the PRD's `## Intent`. The rest of this section is the person-gate path for repos that opt in.
 - **Feature branch (ADR-0007):** requested on the feature's own branch, Define and Design pass on their checks, since the PR review follows. A person keeps the gate when gateOwners names one, after they sent it back, while the error budget is frozen, and at Design for data work or a risky Security and privacy line; the wait says which. Verify passes on its checks under ADR-0008. The review packet lists every gate passed on checks.
 - A feature starts from the person's intent, in their words: `sdlc ask <slug>` gives its three questions for the question tool (typing `sdlc intent <slug> change: ...; smallest: ...; drop if: ...` also works). The PRD waits for it; never draft, suggest or reword it. A slice started with `init --capability` carries over the intent a person gave the capability.
 - `/ai-sdlc:run <feature or capability>` takes work from the intent to the raised PR in one request; `sdlc.mjs next <capability>` names the slice to work next.

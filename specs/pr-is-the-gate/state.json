@@ -1,0 +1,16 @@
+{
+  "feature": "pr-is-the-gate",
+  "lane": "bug",
+  "stage": 4,
+  "branch": "claude/project-thread-iwj420-pr-is-the-gate",
+  "createdAt": "2026-12-14T04:09:17.712Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-14T04:09:17.712Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-14T04:09:17.712Z"
+}
