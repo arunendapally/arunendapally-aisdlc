@@ -12,7 +12,7 @@
   "gates": {},
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-14T03:56:25.180Z",
+  "updatedAt": "2026-12-14T03:56:43.431Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -25,5 +25,12 @@
   },
   "baseline": 406,
   "baselineRuntime": "v22.23.5",
-  "proofBase": "8d0ed12cda097bc88c89a27f6d3d3c3df1ebd2df"
+  "proofBase": "8d0ed12cda097bc88c89a27f6d3d3c3df1ebd2df",
+  "lastRefusal": {
+    "stage": 4,
+    "at": "2026-12-14T03:56:43.431Z",
+    "reasons": [
+      "206 changed lines is over the task lane limit of 200. Split it into smaller PRs, one slice each"
+    ]
+  }
 }

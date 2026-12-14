@@ -9,7 +9,7 @@ The full process is `docs/org-ai-sdlc-process.md` in the plugin repo. This is th
 
 ## Pick the lane, then open the work
 
-Routing, status and reminders belong to whatever runs the session (a Claude project's coordinator and threads, or the person at the terminal). Read the code and `knowledge/` first, then pick the lane below and open the work with `sdlc.mjs worktree <bug|task|light|full> <slug>`:
+Routing, status and reminders belong to whatever runs the session (a Claude project's coordinator and threads, or the person at the terminal). Read the code and `knowledge/` first, then pick the lane below and open the work with `sdlc.mjs worktree <bug|task|light|full> <slug>`. If two lanes fit, take the one with more checks:
 
 | Work | Command | Lane |
 |---|---|---|
@@ -78,7 +78,7 @@ Climb the ladder before writing code: needed now, standard library, platform, ex
 
 The QA verdict and security results (when the pre-review says `Risk: high`), C4 changes (a new container), screens and accessibility (UI changes), `gateRepeats` and `dataCheckCommand`, extra review lenses, earned trust (`"trust": true`), metrics and the retro.
 
-For a decision that changes a guard, a gate or anything security-sensitive, have the architect and the safe-ai-sdlc-expert review it and write the decision in docs/adr/; a human accepts it in the PR review.
+For a decision that changes a guard, a gate or anything security-sensitive, run the council workflow, `/ai-sdlc:council` (`workflows/council.js`): the experts review in parallel, a sceptic checks each review's cited code, and a chair writes a proposal record. It advises only; a human accepts the proposal.
 
 ## After the PR
 

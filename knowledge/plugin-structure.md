@@ -34,7 +34,7 @@ The plugin has two layers. Prompts (agents, commands, skills) decide what to do;
 6. **Feature state** is one JSON file per feature, specs/<feature>/state.json, written only by scripts (scripts/lib.mjs:279 writeState). Runtime files (audit log, denials, trust ledger, PAUSED, AUTONOMY, BUDGET_FROZEN) live under .ai-sdlc/, which agents may not write (scripts/lib.mjs:110 denyPaths).
 7. **The repo kit**, templates/repo/, is what `sdlc init-repo` copies into a product repo: config, rules file, CI workflows and scripts, rulesets, CODEOWNERS, CONSTITUTION.md, standards and a knowledge README (scripts/lib.mjs:497 KIT).
 8. **Tests and evals**: tests/*.test.mjs (node:test) and evals/. See [[eval-suites]].
-9. **Decisions**: docs/adr/ holds ADR-0001 to ADR-0009; docs/decisions/ holds the council records that led to them (the council workflow was retired with the CTO agent).
+9. **Decisions**: docs/adr/ holds ADR-0001 to ADR-0009; docs/decisions/ holds the council records that led to them ; workflows/council.js scripts the council (experts in parallel, a sceptic, a chair settles) and it only advises.
 
 ## Rules that must hold
 
