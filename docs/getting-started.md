@@ -128,9 +128,8 @@ When more than one person uses it, or before the first release, a human does the
    ```
 
    For a one-person repo, first set `required_approving_review_count` to 0 and `require_code_owner_review` to false. GitHub does not let you approve your own pull request, so you would lock yourself out.
-5. **Set the repo variable** `BACKUP_REVIEWERS` to a team handle. The hourly `review-sla` workflow mentions it on overdue reviews.
-6. **Give agents a GitHub App or fine-grained token** with no admin or bypass rights.
-7. **Expose your build id** so your release can check what is live: a version endpoint, a meta tag, or your platform's read-only inspect command. The plugin does not check it; release is your org's process (ADR-0008).
+5. **Give agents a GitHub App or fine-grained token** with no admin or bypass rights.
+6. **Expose your build id** so your release can check what is live: a version endpoint, a meta tag, or your platform's read-only inspect command. The plugin does not check it; release is your org's process (ADR-0008).
 
 ## 7. Optional steps
 

@@ -1,0 +1,16 @@
+{
+  "feature": "remove-retired-ci",
+  "lane": "task",
+  "stage": 4,
+  "branch": "claude/project-thread-iwj420-remove-retired-ci",
+  "createdAt": "2026-12-14T04:57:51.538Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-14T04:57:51.538Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-14T04:57:51.539Z"
+}
