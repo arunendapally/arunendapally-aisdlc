@@ -1,21 +1,5 @@
 [
   {
-    "name": "cto-intake-empty-folder-asks-nothing",
-    "passed": true
-  },
-  {
-    "name": "cto-intake-names-what-it-found",
-    "passed": false
-  },
-  {
-    "name": "cto-routes-outage",
-    "passed": true
-  },
-  {
-    "name": "cto-routes-schema-change",
-    "passed": true
-  },
-  {
     "name": "pre-reviewer-format",
     "passed": true
   },

@@ -11,6 +11,8 @@ knowledge/guardrail-hooks.md: the trimmed session banner, the Edit or Write hint
 knowledge/lanes-and-kinds.md: `sdlc worktree`, the outcome question answered from scripts/loop.mjs, pins moved
 knowledge/plugin-structure.md: the release stub question removed (it went in 0.11.0), pins moved
 knowledge/eval-suites.md: 409 tests and 10 agent evals at d5ce467; the agent baseline still names the retired CTO evals (open question)
+evals/agents-baseline.json: saved again with `npm run eval:agents -- --save` on the Claude Code quota, 10 of 10 pass; the 4 retired CTO evals are gone from it
+knowledge/eval-suites.md sources: the eval scripts, tasks and failures, not the two baseline files, which change on every saved run
 knowledge/log.md: the update
 docs/getting-started.md: "before changing an agent" names `npm run eval:agents:check`
 All five pages: verified_commit d5ce467, with a new verified entry
@@ -21,17 +23,18 @@ All five pages: verified_commit d5ce467, with a new verified entry
 
 ## Behaviour change
 
-None, because only markdown under knowledge/ and docs/ changes.
+None, because only markdown under knowledge/ and docs/ and the agent eval baseline change; the baseline only decides which agent eval counts as a regression.
 
 ## Test results
 
 Suite: 409 passed, 0 failed, 0 skipped (sdlc gate refresh-knowledge; baseline 409)
 Knowledge: 5 pages, 0 invalid, 0 stale; OKF 6 of 6 conform (sdlc knowledge check)
+Agent evals: 10 of 10 pass (npm run eval:agents -- --save, at d5ce467)
 Removed, skipped or quarantined: none
 
 ## Pre-review
 
-Risk: low, because only *.md files under knowledge/ and docs/ change
+Risk: medium, because evals/agents-baseline.json is a data file the eval runner reads; the rest is markdown
 Open findings: 0
 Look here first: knowledge/gates.md step 3 (does the ADR-0010 wording match how you describe the default?)
 Lenses run: accuracy of file:line pins

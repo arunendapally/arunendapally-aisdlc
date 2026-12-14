@@ -11,7 +11,7 @@
     },
     "5": {
       "enteredAt": "2026-12-14T16:56:35.943Z",
-      "leftAt": "2026-12-14T16:58:04.744Z"
+      "leftAt": "2026-12-14T17:02:36.577Z"
     }
   },
   "gates": {
@@ -26,15 +26,15 @@
     "5": {
       "status": "approved",
       "by": "checks: autonomy granted by the PR review",
-      "requestedAt": "2026-12-14T16:58:04.615Z",
-      "approvedAt": "2026-12-14T16:58:04.615Z",
+      "requestedAt": "2026-12-14T17:02:36.496Z",
+      "approvedAt": "2026-12-14T17:02:36.496Z",
       "auto": true,
-      "fingerprint": "8e119f8e3480d750"
+      "fingerprint": "0522851191c02d54"
     }
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-14T16:58:04.745Z",
+  "updatedAt": "2026-12-14T17:02:36.577Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -47,8 +47,8 @@
     "5": {
       "ok": true,
       "count": 409,
-      "at": "2026-12-14T16:58:03.972Z",
-      "tree": "3df37218978c42d0",
+      "at": "2026-12-14T17:02:36.152Z",
+      "tree": "b29ab458725fd3bd",
       "runs": 1,
       "runtime": "v22.23.5"
     }
@@ -57,12 +57,13 @@
   "baselineRuntime": "v22.23.5",
   "proofBase": "d5ce4678bdc5f4638109470060bb9242e57d9986",
   "sizeChecked": 0,
-  "riskTier": "low",
-  "lastPacketHead": "d5ce467",
+  "riskTier": "medium",
+  "lastPacketHead": "b8cc70e",
   "ledgerIds": [],
-  "reviewedSha": "d5ce4678bdc5f4638109470060bb9242e57d9986",
+  "reviewedSha": "b8cc70eed53a61d95ab5b8228d27d9d457a5e86d",
   "reviewedFiles": [
     "docs/getting-started.md",
+    "evals/agents-baseline.json",
     "knowledge/eval-suites.md",
     "knowledge/gates.md",
     "knowledge/guardrail-hooks.md",
@@ -76,12 +77,14 @@
   ],
   "reviewedHashes": {
     "docs/getting-started.md": "f6a914162f1c3c2e",
-    "knowledge/eval-suites.md": "86782467415e75d1",
+    "evals/agents-baseline.json": "f1199c893ae94473",
+    "knowledge/eval-suites.md": "4e09b90a6137e6d7",
     "knowledge/gates.md": "e055031f69a8f8d6",
     "knowledge/guardrail-hooks.md": "fe24461753d70d98",
     "knowledge/lanes-and-kinds.md": "fb1d08fa1b6e6c85",
     "knowledge/log.md": "9665189269ee1446",
     "knowledge/plugin-structure.md": "4f6ceaf6cce9be71"
   },
-  "closedAt": "2026-12-14T16:58:04.744Z"
+  "reviewRounds": 2,
+  "closedAt": "2026-12-14T17:02:36.577Z"
 }

@@ -3,7 +3,11 @@ type: component
 title: Eval suites and tests
 description: The plugin's three proof layers (unit tests, golden evals, agent evals), what each runs, which run in CI, and how the F1 to F5 failure coverage is checked.
 sources:
-  - resource: evals
+  - resource: evals/run.mjs
+  - resource: evals/agents.mjs
+  - resource: evals/golden
+  - resource: evals/agents
+  - resource: evals/failures.json
   - resource: tests/helpers.mjs
   - resource: tests/failures.test.mjs
   - resource: package.json
@@ -54,4 +58,4 @@ Three suites prove the plugin keeps its promises. Unit tests (tests/*.test.mjs, 
 ## Open questions
 
 - The golden file numbers skip 14 and 22. Were those tasks retired, and why? Who might know: Arun; CHANGELOG.md may say.
-- evals/agents-baseline.json was saved on 2026-12-14 at 13 of 14, before the CTO evals were removed, so it still names them. A regression check ignores names that no longer exist, but the baseline should be saved again.
+- None about the agent evals: evals/agents-baseline.json was saved again on 2026-12-14 at 10 of 10. The two baseline files are not sources of this page, since every saved run changes them.
