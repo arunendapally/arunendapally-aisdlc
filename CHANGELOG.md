@@ -4,6 +4,13 @@ All notable changes to this repository. The format follows [Keep a Changelog](ht
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-14
+
+- **Agent evals check for regressions** (agent-evals-ci). `npm run eval:agents:check` runs the agent evals against `evals/agents-baseline.json` and fails only on a regression (a task that passed and fails now); `--save` records a new baseline. They run on demand on the quota of whoever is signed in to Claude Code, in a terminal or a project thread, with no API key. Test in `tests/retro.test.mjs`.
+- **Fixed: a refused script is pointed at the Edit or Write tool** (guard-hint). A script whose text only names a guardrail path is still judged as writing there, and the refusal now says to make that edit with the Edit or Write tool.
+- **Changed: the PR review is the human gate by default** (pr-is-the-gate, ADR-0010). With no AUTONOMY file, no `personGates: true` and nobody in `gateOwners`, every gate passes on its checks as under autonomy: the PRD carries the person's intent as `## Intent`, risky work still moves to the full lane, and every guard stays. Work can now finish from a Claude project thread, which cannot type a command or click the question tool. Set `personGates: true` or `gateOwners` to keep people at Define and Design. Tests in `tests/pr-is-the-gate.test.mjs`.
+- **Removed: the routing layer Claude projects now provide** (retire-routing). The start, run, status and release commands and the CTO agent are gone; open work with `sdlc worktree <bug|task|light|full> <slug>`, and `sdlc status` still lists features. The session banner keeps the pause and freeze notices, features in flight and knowledge; overdue gates, outcomes, lessons and autonomy promotions show in `sdlc status`.
+
 ## [0.10.1] - 2026-12-13
 
 - **Fixed: the guard blocks by name and text, not by what a call does** (guard-false-blocks). An MCP tool is judged on its action, the part after the server's name, and an action that starts with a read verb (`get_project_settings`, `get_file_permissions`) is never a human action; a repo's own `mcpDenyPattern` still applies to the whole name. Computer-use tools (`computer_left_click`, `computer_type`) ask a person, like browser actions. `gh api` with fields or `--input` and no method is a POST and is caught like `-X POST`; raising a PR, assigning it, labelling it and requesting review pass (ADR-0008). A segment that only reads, and a quoted heredoc written to a .md or .txt file or a commit message, no longer trips the human-verb patterns, unless another segment can run what it prints. Tests in `tests/guard-false-blocks.test.mjs`.
