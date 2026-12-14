@@ -12,11 +12,10 @@
 
 ## 1. Who is in the room
 
-The CTO agent convenes the experts, triages work, settles disagreements in writing, and never writes code. Each expert is a subagent in `agents/`.
+Each expert is a subagent in `agents/`. Routing belongs to whatever runs the session: a Claude project's coordinator and threads, or the person at the terminal.
 
 | Role | Agent | Model | Leads |
 |---|---|---|---|
-| CTO | `cto` | opus | triage, the process, cross-area decisions, slicing and flow |
 | Product owner | `product-owner` | sonnet | Plan: asks first, then writes the PRD |
 | UI/UX designer | `ux-designer` | sonnet | journeys, placement, screens, accessibility |
 | Architect | `architect` | opus | facts, Design, ADRs, contracts, the C4 model, learning tasks |
@@ -37,7 +36,7 @@ The strongest model sits where judgement is scarce (review, architecture, securi
 
 ## 2. Every kind of work has a route
 
-Start anything with `/ai-sdlc:start <what you want>`. The CTO reads the code and the knowledge base, triages in five lines (what, who, how urgent, how big, how risky), and routes:
+Open work in the lane that fits with `sdlc worktree <bug|task|light|full> <slug>`, after reading the code and the knowledge base:
 
 | The work | Route | Human gates |
 |---|---|---|
@@ -207,7 +206,7 @@ Sections 5 to 7 make each repo better. This loop makes the plugin better, for ev
 - **`sdlc retro`** mines one or more repos (`--repos a,b`) over a window (`--since 30`) and ranks proposals: a rejection theme seen twice at the same gate becomes a checklist or command change; an escalating goal, a command change; a gate waiting past its deadline, a pre-review and PR-size change; a guard firing again and again, an agent rule or a narrower guard; an escape, a new Verify check; a trap guarded only by prose, a hook or test. One event is never a pattern.
 - **`/ai-sdlc:retro`** takes at most three proposals, changes the named plugin files on a `retro/<date>` branch, adds an eval for each that fails before the change and passes after, and opens a PR with the before and after numbers. It never loosens a guard, gate, limit or approval rule. A human platform owner merges it.
 - **Golden-task evals** (`evals/golden/`, `npm run eval`) are the promises the process makes, one per file, replayed in throwaway repos: agents cannot approve, a bug needs a repro, bugs stay small, only humans declare hotfixes, no PR without a pre-review, data work is detected, no merge, push or deploy, guardrails hold, the kill switch works, escapes cost trust, knowledge goes stale, code waits for Build, tests prove themselves against the base code, a branch deploy is a preview, the outcome outlives the release, a frozen budget stops new features, an escalation triggers the retro, features start light with one spec approval, and risk leaves the light lane. CI fails on any task that passed in `evals/baseline.json` and fails now.
-- **Agent evals** (`evals/agents/`, `npm run eval:agents`) run real agents through `claude -p` on small fixed tasks and score the answers: the CTO routes an outage to a human-declared hotfix and a schema change to the data kind, the pre-reviewer scores risk and finds the untested branch, the product owner grades its evidence. They run on demand on the signed-in person's Claude Code quota, with no API key: `npm run eval:agents:check` fails only on a regression against evals/agents-baseline.json. Run them before changing an agent, command or skill, and in every retro.
+- **Agent evals** (`evals/agents/`, `npm run eval:agents`) run real agents through `claude -p` on small fixed tasks and score the answers: the pre-reviewer scores risk and finds the untested branch, the product owner grades its evidence. They run on demand on the signed-in person's Claude Code quota, with no API key: `npm run eval:agents:check` fails only on a regression against evals/agents-baseline.json. Run them before changing an agent, command or skill, and in every retro.
 
 ---
 
@@ -300,9 +299,9 @@ claude plugin install ai-sdlc@arunendapally-aisdlc
 claude plugin install ai-sdlc-autopilot@arunendapally-aisdlc
 ```
 
-Then, in a product repo: `/ai-sdlc:start <what you want>`. The first `/ai-sdlc:start` adds the repo kit (constitution, agent rules, config, autonomy levels, knowledge folder, GitHub workflows and templates, ruleset, CODEOWNERS, C4 workspace, standards) without overwriting anything. A human then sets `gateCommand`, `proofCommand` and `gateOwners` in `.ai-sdlc/config.json`, replaces the teams in CODEOWNERS, applies the ruleset, and gives agents a GitHub App or token with no admin or bypass rights.
+Then, in a product repo: `sdlc init-repo` adds the repo kit (constitution, agent rules, config, autonomy levels, knowledge folder, GitHub workflows and templates, ruleset, CODEOWNERS, C4 workspace, standards) without overwriting anything, and `sdlc worktree <bug|task|light|full> <slug>` opens work. A human then sets `gateCommand`, `proofCommand` and `gateOwners` in `.ai-sdlc/config.json`, replaces the teams in CODEOWNERS, applies the ruleset, and gives agents a GitHub App or token with no admin or bypass rights.
 
-**Commands:** `start`, `plan`, `design`, `build`, `verify`, `pre-review`, `release`, `bug`, `hotfix`, `task`, `learn`, `incident`, `retro`, `status` (all `/ai-sdlc:...`), plus the mod's `/sdlc-board` and `/sdlc-autopilot`.
+**Commands:** `plan`, `define`, `design`, `build`, `verify`, `pre-review`, `bug`, `hotfix`, `task`, `learn`, `incident`, `retro` (all `/ai-sdlc:...`), plus the mod's `/sdlc-board` and `/sdlc-autopilot`.
 
 **Typed by humans only:** `sdlc approve | reject <feature> <stage>`, `sdlc close <feature> <reason>`, `sdlc lane <feature> light|full`, `sdlc hotfix <slug> <what is broken>`, `sdlc trust | distrust <lane> <stage>`, `sdlc pause | resume`, `sdlc freeze | unfreeze`.
 
