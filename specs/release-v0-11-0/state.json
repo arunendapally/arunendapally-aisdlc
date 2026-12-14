@@ -1,0 +1,16 @@
+{
+  "feature": "release-v0-11-0",
+  "lane": "task",
+  "stage": 4,
+  "branch": "claude/project-thread-iwj420-release-v0-11-0",
+  "createdAt": "2026-12-14T04:52:49.576Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-14T04:52:49.576Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-14T04:52:49.582Z"
+}
