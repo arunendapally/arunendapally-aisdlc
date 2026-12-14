@@ -16,7 +16,7 @@ const INSTEAD = {
   'commit-protected': 'Instead: git worktree add <path> -b <lane>/<slug>, then work there.',
   'force-push': 'Instead: merge the base branch into yours and push normally.',
   'human-action': 'Instead: give the person the command. A repo can let agents run it by listing a pattern in "bashAllow" in .ai-sdlc/config.json (a person edits that file).',
-  'guardrail-command': 'Instead: read with the Read tool or cat, grep, head or sed -n; stage and commit with git add and git commit; change feature state only through sdlc.mjs.',
+  'guardrail-command': 'Instead: read with the Read tool or cat, grep, head or sed -n; stage and commit with git add and git commit; change feature state only through sdlc.mjs. To edit a file whose text only names one of these paths, use the Edit or Write tool: a script that names a guardrail path is judged as if it writes there.',
   'guardrail-file': 'Instead: change feature state through sdlc.mjs; a person edits guardrail files.',
   production: 'Instead: read-only probes (get, list, describe, logs) are allowed.',
   'bug-scope': 'Instead: a version-only bump of package.json is allowed in the bug lane; anything else in that file is a feature.',
