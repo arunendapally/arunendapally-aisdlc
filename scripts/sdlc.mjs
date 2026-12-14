@@ -980,7 +980,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
       }
       for (const p of roadmapProblems(text)) console.log(`  ROADMAP: ${p}`)
     }
-    if (!features.length) return console.log('No features in flight. Start one with /ai-sdlc:start.')
+    if (!features.length) return console.log('No features in flight. Start one with sdlc worktree <lane> <slug>.')
     const overdue = overdueGates(dir)
     const noPostmortem = overduePostmortems(dir).map(s => s.feature)
     const lateOutcomes = overdueOutcomes(dir).map(s => s.feature)

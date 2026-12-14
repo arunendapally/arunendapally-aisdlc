@@ -80,7 +80,7 @@ test('lesson owed: an escaped bug cannot merge until a trap names it with a guar
   gate.green()
   r.sdlc('gate', 'double-charge')
   assert.match(r.sdlc('request', 'double-charge').out, /a lesson is owed: add a trap to standards\/traps\.md with "- \*\*Source:\*\* double-charge"/)
-  assert.match(r.hook('session-start', {}), /LESSON OWED: double-charge/)
+  assert.match(r.sdlc('status').out, /LESSON OWED: double-charge/)
   r.put('standards/traps.md', '### Retries charged twice\n- **What happened:** x.\n- **Source:** double-charge\n- **Guard now:** reviewers remember to check retries.\n')
   assert.match(r.sdlc('request', 'double-charge').out, /a lesson is owed/, 'a guard in words does not pay it')
   r.put('standards/traps.md', '### Retries charged twice\n- **What happened:** x.\n- **Source:** another-bug\n- **Guard now:** the idempotency test in tests/charge.test.ts.\n')

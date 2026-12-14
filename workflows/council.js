@@ -120,7 +120,7 @@ const checks = await pipeline(heard, review =>
 phase('CTO')
 const ruling = await agent(
   [
-    'You are the CTO. Read agents/cto.md and docs/decisions/2026-10-22-code-review-at-scale.md for the shape of a decision record.',
+    'You chair the council. Read docs/decisions/2026-10-22-code-review-at-scale.md for the shape of a decision record.',
     `Decision: ${question}`,
     context && `Context:\n${context}`,
     `The experts' reviews, each with a sceptic's verdict on its claims. Drop or rework any recommendation the sceptic found unsupported or wrong, and say so:\n${JSON.stringify(checks, null, 2)}`,

@@ -138,7 +138,7 @@ test('outcome: a full-lane feature closes at Verify (ADR-0008) and leaves a foll
 
   r.setState('demo', { outcome: { ...r.state('demo').outcome, due: hoursAgo(1) } })
   assert.match(r.sdlc('status').out, /OUTCOME OVERDUE/)
-  assert.match(r.hook('session-start', {}), /OUTCOME OVERDUE: demo/)
+  assert.doesNotMatch(r.hook('session-start', {}), /OUTCOME/, 'the banner stays short (retire-routing)')
   assert.match(r.sdlc('outcome', 'demo', 'breach', 'p95 doubled').out, /incident commander, who decides whether to declare a hotfix/)
   assert.equal(r.state('demo').outcome.status, 'open', 'a breach never closes or declares anything by itself')
   assert.match(r.sdlc('outcome', 'demo', 'met').out, /Outcome for demo: met/)

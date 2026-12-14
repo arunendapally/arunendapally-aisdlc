@@ -11,7 +11,6 @@ sources:
   - resource: scripts/sdlc.mjs
   - resource: scripts/lib.mjs
   - resource: templates/repo
-  - resource: workflows/council.js
 generated: { by: ai-sdlc/architect, at: 2026-12-13T10:40:00Z }
 verified:
   - { by: ai-sdlc/architect, at: 2026-12-13T10:40:00Z }
@@ -27,15 +26,15 @@ A Claude Code plugin (`ai-sdlc`, version 0.10.0 in .claude-plugin/plugin.json) t
 
 The plugin has two layers. Prompts (agents, commands, skills) decide what to do; plain Node scripts with no dependencies decide what is allowed (scripts/lib.mjs:1).
 
-1. **Commands** (commands/*.md, 16 files) are the `/ai-sdlc:<name>` entry points: start, run, plan, define, design, build, verify, bug, task, hotfix, incident, pre-review, learn, retro, status, and release (now a stub that says it is out of scope, commands/release.md).
-2. **Agents** (agents/*.md, 14 files) are the roles: cto routes, product-owner writes the PRD, architect and design-reviewer own Design, tech-lead and builder own Build, qa-engineer and pre-reviewer own Verify, and dba, sre, performance-engineer, safe-ai-sdlc-expert, ux-designer and agentic-ai-expert are lenses called in by kind.
+1. **Commands** (commands/*.md, 12 files) are the `/ai-sdlc:<name>` entry points: plan, define, design, build, verify, bug, task, hotfix, incident, pre-review, learn and retro. Routing and status were retired (retire-routing): Claude projects and GitHub do them.
+2. **Agents** (agents/*.md, 13 files) are the roles: product-owner writes the PRD, architect and design-reviewer own Design, tech-lead and builder own Build, qa-engineer and pre-reviewer own Verify, and dba, sre, performance-engineer, safe-ai-sdlc-expert, ux-designer and agentic-ai-expert are lenses called in by kind.
 3. **Skills**: skills/org-ai-sdlc/SKILL.md is the process reference and holds every document template in skills/org-ai-sdlc/templates/ (prd.md, design.md, bug.md, knowledge-page.md and more). skills/c4-model-page builds an HTML C4 page with its own check.mjs.
 4. **The CLI**, scripts/sdlc.mjs, is "the only way agents move a feature through the cycle" (scripts/sdlc.mjs:2). It dispatches about 35 commands from one `commands` object (scripts/sdlc.mjs:1373) and refuses the human verbs. Shared state and policy (stages, lanes, kinds, config defaults, autonomy, trust) live in scripts/lib.mjs. Helpers each own one concern: loop.mjs (proof, advance, risk tier, gate fingerprint), review.mjs (review packet and ledger), knowledge.mjs (this folder), gherkin.mjs, contracts.mjs, facts.mjs, trace.mjs, testmatrix.mjs, retro.mjs, segments.mjs (shell splitting for the guard), speckit.mjs, codeql-scan.mjs.
 5. **Hooks** (hooks/hooks.json to scripts/hooks/*.mjs) enforce the rules inside a session. See [[guardrail-hooks]].
 6. **Feature state** is one JSON file per feature, specs/<feature>/state.json, written only by scripts (scripts/lib.mjs:279 writeState). Runtime files (audit log, denials, trust ledger, PAUSED, AUTONOMY, BUDGET_FROZEN) live under .ai-sdlc/, which agents may not write (scripts/lib.mjs:110 denyPaths).
 7. **The repo kit**, templates/repo/, is what `sdlc init-repo` copies into a product repo: config, rules file, CI workflows and scripts, rulesets, CODEOWNERS, CONSTITUTION.md, standards and a knowledge README (scripts/lib.mjs:497 KIT).
 8. **Tests and evals**: tests/*.test.mjs (node:test) and evals/. See [[eval-suites]].
-9. **Decisions**: docs/adr/ holds ADR-0001 to ADR-0009; docs/decisions/ holds the council records that led to them; workflows/council.js scripts the council (experts in parallel, a sceptic, the CTO settles) and it only advises.
+9. **Decisions**: docs/adr/ holds ADR-0001 to ADR-0009; docs/decisions/ holds the council records that led to them ; workflows/council.js scripts the council (experts in parallel, a sceptic, a chair settles) and it only advises.
 
 ## Rules that must hold
 
