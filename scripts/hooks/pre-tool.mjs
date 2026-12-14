@@ -26,6 +26,14 @@ const INSTEAD = {
 const ANSWER = 'This is a final answer, not an error: do not retry, rephrase, wrap it in a script or reach for another tool. Give the user the command once if one is needed, then stop.'
 
 const input = readStdin()
+// Claude Code runs the tool when this hook crashes, so a crash (a state file with conflict markers, say)
+// would switch every guard off. Fail closed instead: only reads go ahead (config-fail-closed).
+process.on('uncaughtException', e => {
+  if (!['Read', 'Glob', 'Grep'].includes(input.tool_name)) {
+    console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: `[ai-sdlc] The guard failed (${String(e?.message ?? e).split('\n')[0]}), so only reads are allowed. A person fixes the cause. (guard: guard-error)` } }))
+  }
+  process.exit(0)
+})
 let dir = root(input.cwd)
 let cfg = loadConfig(dir)
 const tool = input.tool_name
@@ -83,6 +91,7 @@ const ask = (reason, rule) => decide('ask', reason, rule)
 
 // Paused or held, a session reads only what is local: a URL or a search query can carry data out.
 const READ_ONLY = ['Read', 'Glob', 'Grep', 'ToolSearch', 'TodoWrite']
+if (cfg.configError && !READ_ONLY.includes(tool)) deny(cfg.configError, 'config-broken')
 if (isPaused(dir) && !READ_ONLY.includes(tool)) {
   deny('Agents are paused by a human (.ai-sdlc/PAUSED). Stop and wait for "sdlc resume".', 'paused')
 }
