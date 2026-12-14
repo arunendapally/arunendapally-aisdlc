@@ -109,7 +109,7 @@ Agents write code faster than people can review it, so the process spends human 
 
 - **Small PRs.** `sdlc request` and the `pr-size` CI check refuse a PR over its lane's limit, not counting specs, docs, lock files and snapshots. A big feature ships as one PR per slice. Only a human can add the `size-exception` label.
 - **Agent pre-review.** Before any human looks, the `pre-reviewer` agent reviews the diff against the spec and the checklist, sends findings back until none are open, and writes a `## Pre-review` section: the risk (low, medium, high) with the reason, `Open findings: 0`, and two or three `file:line` places where a human's judgement is needed. Neither the gate nor CI accepts a PR without it. `Risk: high` switches on the QA verdict, the security results and the strict ledger rules.
-- **Review deadlines.** Each lane has a deadline. Past it, `sdlc status` and session start say OVERDUE, the autopilot mod sends a native notification, and the hourly `review-sla` workflow comments once on the PR, mentioning the requested reviewers and the backup team.
+- **Review deadlines.** Each lane has a deadline. Past it, `sdlc status` says OVERDUE and the autopilot mod sends a native notification. In a Claude project, the thread's reminders do the nudging.
 - **Approve only what was checked.** A human can approve a gate only after the agent requested it, because the request is what runs the checks.
 
 ---
@@ -260,7 +260,7 @@ Each gate refuses work that guesses, skips a question or hides risk, so what rea
 | Stage rules in every turn without filling the transcript | mod (`prompt.compose`) | hooks only add text at session start or to a prompt |
 | A board with buttons a person presses | mod (pane, `$.prompt.fill`) | MCP and hooks have no UI beside the chat |
 | Structured state for the model | mod (`$.tool.register`) | no server to run; the tool reads the repo directly |
-| Nudge a human when a review is late | mod (`$.ui.notify`) and the `review-sla` workflow | a native notification, and a PR comment for people not in the session |
+| Nudge a human when a review is late | mod (`$.ui.notify`), or a project thread's reminders | a native notification, or a reminder in the thread |
 
 **Pre-tool hook:** blocks push to main, force push, `--no-verify`, commits on main, merges (including `gh api` writes), deploys, publishing, `terraform apply`, rulesets, secrets, git aliases, `curl | sh`, secrets files, any command touching state, guardrails, settings, CI or CODEOWNERS (reads, `git add` and the state CLI on its own excepted), and production commands that are not read-only probes. It blocks MCP tools whose names merge, deploy, publish or change settings unless allowed. It blocks writes to guardrails, secrets, tfstate, secret-looking content, banned house-style text and `.only` tests; the plan and tasks before the spec is approved; code before Build; and bug-lane edits to dependencies, schema, CI or infra. It asks a human for CI, CODEOWNERS, agent and hook files, high-risk paths, skipped tests, and hotfix edits to dependencies.
 
@@ -300,7 +300,7 @@ claude plugin install ai-sdlc@arunendapally-aisdlc
 claude plugin install ai-sdlc-autopilot@arunendapally-aisdlc
 ```
 
-Then, in a product repo: `/ai-sdlc:start <what you want>`. The first `/ai-sdlc:start` adds the repo kit (constitution, agent rules, config, autonomy levels, knowledge folder, GitHub workflows and templates, ruleset, CODEOWNERS, C4 workspace, standards) without overwriting anything. A human then sets `gateCommand`, `proofCommand` and `gateOwners` in `.ai-sdlc/config.json`, replaces the teams in CODEOWNERS, sets `BACKUP_REVIEWERS`, applies the ruleset, and gives agents a GitHub App or token with no admin or bypass rights.
+Then, in a product repo: `/ai-sdlc:start <what you want>`. The first `/ai-sdlc:start` adds the repo kit (constitution, agent rules, config, autonomy levels, knowledge folder, GitHub workflows and templates, ruleset, CODEOWNERS, C4 workspace, standards) without overwriting anything. A human then sets `gateCommand`, `proofCommand` and `gateOwners` in `.ai-sdlc/config.json`, replaces the teams in CODEOWNERS, applies the ruleset, and gives agents a GitHub App or token with no admin or bypass rights.
 
 **Commands:** `start`, `plan`, `design`, `build`, `verify`, `pre-review`, `release`, `bug`, `hotfix`, `task`, `learn`, `incident`, `retro`, `status` (all `/ai-sdlc:...`), plus the mod's `/sdlc-board` and `/sdlc-autopilot`.
 

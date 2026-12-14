@@ -339,19 +339,3 @@ test('CI: the PR size check counts what reviewers read, and honours a human exce
   assert.equal(verdict({ files: [f('src/a.ts', 300)], lane: 'bug', labels: ['size-exception'] }).ok, true)
 })
 
-test('CI: the review deadline check escalates once, by lane', async () => {
-  const { overdue, comment, MARKER } = await ci('check-review-sla.mjs')
-  const now = Date.parse('2026-10-21T12:00:00Z')
-  const pr = (number, hours, extra = {}) => ({ number, created_at: new Date(now - hours * 36e5).toISOString(), labels: [], requested_reviewers: [{ login: 'alice' }], ...extra })
-  const late = overdue([
-    pr(1, 30),
-    pr(2, 2),
-    pr(3, 2, { body: '## Incident\n\nx' }),
-    pr(4, 30, { draft: true }),
-    pr(5, 30, { approved: true }),
-    pr(6, 30, { escalated: true }),
-  ], now)
-  assert.deepEqual(late.map(o => o.number), [1, 3])
-  assert.match(comment(late[0], '@org/backup'), /@alice @org\/backup/)
-  assert.ok(comment(late[0]).startsWith(MARKER))
-})
