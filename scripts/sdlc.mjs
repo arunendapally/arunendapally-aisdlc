@@ -959,7 +959,8 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     const features = feature ? [need()] : listFeatures(dir)
     if (rest.includes('--json') || feature === '--json') return console.log(JSON.stringify(features, null, 2))
     const granted = autonomy(dir)
-    if (granted) console.log(`AUTONOMY: granted by ${granted.by} on ${granted.at.slice(0, 10)}: "${granted.reason}". Gates pass on their checks.`)
+    if (granted?.byDefault) console.log('Gates pass on their checks; the PR review is where a person decides (ADR-0010).')
+    else if (granted) console.log(`AUTONOMY: granted by ${granted.by} on ${granted.at.slice(0, 10)}: "${granted.reason}". Gates pass on their checks.`)
     // Each capability with its slices (issue #28): a slice that is a feature shows its stage, one not
     // started shows the status written in slices.md.
     const specs = path.join(dir, loadConfig(dir).specsDir)

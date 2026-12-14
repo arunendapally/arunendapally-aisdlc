@@ -1,0 +1,108 @@
+{
+  "feature": "pr-is-the-gate",
+  "lane": "bug",
+  "stage": 5,
+  "branch": "claude/project-thread-iwj420-pr-is-the-gate",
+  "createdAt": "2026-12-14T04:09:17.712Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-14T04:09:17.712Z",
+      "leftAt": "2026-12-14T04:13:03.768Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-14T04:13:03.768Z",
+      "leftAt": "2026-12-14T04:14:24.861Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-14T04:13:03.740Z",
+      "approvedAt": "2026-12-14T04:13:03.740Z",
+      "auto": true,
+      "fingerprint": "21825b1aaeef55ef"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-14T04:14:24.798Z",
+      "approvedAt": "2026-12-14T04:14:24.798Z",
+      "auto": true,
+      "fingerprint": "21825b1aaeef55ef"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-14T04:14:24.861Z",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "8d0ed12",
+    "files": {
+      "tests/pr-is-the-gate.test.mjs": "dc1b2f114ee33020"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-14T04:11:42.894Z"
+  },
+  "lock": {
+    "files": {
+      "tests/pr-is-the-gate.test.mjs": "dc1b2f114ee33020"
+    },
+    "at": "2026-12-14T04:11:42.894Z"
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 411,
+      "at": "2026-12-14T04:13:03.530Z",
+      "tree": "b3c9e6bbd35f46b6",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 411,
+      "at": "2026-12-14T04:14:24.466Z",
+      "tree": "b3c9e6bbd35f46b6",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 411,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "8d0ed12cda097bc88c89a27f6d3d3c3df1ebd2df",
+  "sizeChecked": 13,
+  "riskTier": "medium",
+  "lastPacketHead": "8d0ee3f",
+  "ledgerIds": [],
+  "reviewedSha": "8d0ee3faf640fa2621dc53d4a41e88f5ad174cc7",
+  "reviewedFiles": [
+    "changelog.d/pr-is-the-gate.md",
+    "docs/adr/0010-the-pr-review-is-the-human-gate.md",
+    "scripts/lib.mjs",
+    "scripts/sdlc.mjs",
+    "skills/org-ai-sdlc/SKILL.md",
+    "specs/pr-is-the-gate/bug.md",
+    "specs/pr-is-the-gate/state.json",
+    "templates/repo/.claude/rules/ai-sdlc.md",
+    "tests/branch-autonomy.test.mjs",
+    "tests/pr-is-the-gate.test.mjs",
+    "specs/pr-is-the-gate/review-packet.md",
+    "specs/pr-is-the-gate/review.md"
+  ],
+  "reviewedHashes": {
+    "changelog.d/pr-is-the-gate.md": "14311533eae6b260",
+    "docs/adr/0010-the-pr-review-is-the-human-gate.md": "c847e9cbfdaed86a",
+    "scripts/lib.mjs": "200d82e9734f6701",
+    "scripts/sdlc.mjs": "f23058eee482ae38",
+    "skills/org-ai-sdlc/SKILL.md": "400186ac6625960b",
+    "templates/repo/.claude/rules/ai-sdlc.md": "afe79d1a686eac78",
+    "tests/branch-autonomy.test.mjs": "ec50af782565bfed",
+    "tests/pr-is-the-gate.test.mjs": "dc1b2f114ee33020"
+  },
+  "closedAt": "2026-12-14T04:14:24.861Z"
+}
