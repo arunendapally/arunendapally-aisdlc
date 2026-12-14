@@ -7,9 +7,9 @@ description: Run the organisation's AI SDLC, where teams of humans and autonomou
 
 The full process is `docs/org-ai-sdlc-process.md` in the plugin repo. This is the working summary every agent follows. The default path is short on purpose (ADR-0003): a small mandatory core, and optional steps that only the risk switches on.
 
-## Start anything with `/ai-sdlc:start`
+## Pick the lane, then open the work
 
-The CTO first looks for drafts, requirements, architecture notes and code, and if it finds any asks one question naming them: build on it, or start fresh? Then it triages (what, who, how urgent, how big, how risky) after reading the code and `knowledge/`, and routes:
+Routing, status and reminders belong to whatever runs the session (a Claude project's coordinator and threads, or the person at the terminal). Read the code and `knowledge/` first, then pick the lane below and open the work with `sdlc.mjs worktree <bug|task|light|full> <slug>`. If two lanes fit, take the one with more checks:
 
 | Work | Command | Lane |
 |---|---|---|
@@ -38,9 +38,10 @@ Build and Verify pass on checks in every lane. Every lane ends at a raised PR (A
 ## Moving work
 
 - `sdlc.mjs request <slug>` runs the stage's checks. A gate that passes on checks moves on by itself; any other waits for its named human owner.
+- **The PR review is the human gate (ADR-0010):** unless the repo sets `personGates: true` or names someone in `gateOwners`, every gate passes on its checks, as under autonomy. Write the person's intent, in their words, as the PRD's `## Intent`. The rest of this section is the person-gate path for repos that opt in.
 - **Feature branch (ADR-0007):** requested on the feature's own branch, Define and Design pass on their checks, since the PR review follows. A person keeps the gate when gateOwners names one, after they sent it back, while the error budget is frozen, and at Design for data work or a risky Security and privacy line; the wait says which. Verify passes on its checks under ADR-0008. The review packet lists every gate passed on checks.
 - A feature starts from the person's intent, in their words: `sdlc ask <slug>` gives its three questions for the question tool (typing `sdlc intent <slug> change: ...; smallest: ...; drop if: ...` also works). The PRD waits for it; never draft, suggest or reword it. A slice started with `init --capability` carries over the intent a person gave the capability.
-- `/ai-sdlc:run <feature or capability>` takes work from the intent to the raised PR in one request; `sdlc.mjs next <capability>` names the slice to work next.
+- `sdlc.mjs next <capability>` names the slice to work next.
 - Only a human records a decision by typing `sdlc approve <slug> <stage>`, `sdlc reject <slug> <stage> <reason>` or `sdlc close <slug> <reason>` (retire work that will not ship). The approval moves the feature on. Never claim a gate is passed. Approval needs a request first.
 - **Ask, never make people type commands.** When a gate waits or the intent is missing, run `sdlc.mjs ask <slug>` and put its question to the person with the question tool (AskUserQuestion). Their click is recorded with the same checks as a typed command; never fill in the answer. Typed `sdlc ...` commands remain a fallback.
 - **Autonomy** (optional, per repo): a person types `sdlc autonomy on <why this repo needs no person at its gates>`. Then every `request` passes on its checks, recorded as granted by them; risky work moves itself to the full lane. The plugin never merges: work still ends at a PR. Checks, guards and spec drift work exactly as without it. `sdlc autonomy off` takes it back.
@@ -78,7 +79,7 @@ Climb the ladder before writing code: needed now, standard library, platform, ex
 
 The QA verdict and security results (when the pre-review says `Risk: high`), C4 changes (a new container), screens and accessibility (UI changes), `gateRepeats` and `dataCheckCommand`, extra review lenses, earned trust (`"trust": true`), metrics and the retro.
 
-For a decision that changes a guard, a gate or anything security-sensitive, run the council workflow, `/ai-sdlc:council` (`workflows/council.js`): the experts review in parallel, a sceptic checks each review's cited code, and the CTO writes a proposal record. It advises only; a human accepts the proposal.
+For a decision that changes a guard, a gate or anything security-sensitive, run the council workflow, `/ai-sdlc:council` (`workflows/council.js`): the experts review in parallel, a sceptic checks each review's cited code, and a chair writes a proposal record. It advises only; a human accepts the proposal.
 
 ## After the PR
 

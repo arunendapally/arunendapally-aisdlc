@@ -15,7 +15,7 @@ const PLAN = STAGES[3].headings.map(h => `${h}\n\nNone, because the test needs n
 // A full-lane feature on its own branch with a spec that passes every Define check.
 function ready(cfg = {}) {
   const r = makeRepo()
-  r.config({ gateOwners: {}, ...cfg })
+  r.config({ gateOwners: {}, personGates: true, ...cfg })
   r.sdlc('init', 'demo', '--full')
   r.say(INTENT)
   r.put('specs/demo/prd.md', READY_PRD)
@@ -132,7 +132,7 @@ test('a waiting or rejected gate keeps its person, and a send-back survives drif
   const r = ready({ gateOwners: { 1: ['Test Human'] } })
   r.sdlc('request', 'demo')
   r.say('sdlc reject demo 1 needs a real problem statement')
-  r.config({ gateOwners: {} })
+  r.config({ gateOwners: {}, personGates: true })
   assert.match(r.sdlc('request', 'demo').out, /waiting on: product lead/, 'a rejected gate keeps its person')
   r.say('sdlc approve demo 1')
   r.put('specs/demo/prd.md', READY_PRD.replace('Save an item.', 'Save an item, once.') + '\n## Changes since v1\n\n- Once.\n')

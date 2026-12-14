@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 // Agent evals: run real agents on small fixed tasks through `claude -p` with this plugin loaded, and
-// score each answer against what it must and must not say. These cost tokens, so they are opt-in:
-//   npm run eval:agents [-- --only <name>] [-- --json]
+// score each answer against what it must and must not say. They run on demand, on the quota of whoever is
+// signed in to Claude Code (a terminal or a project thread): no API key and no CI secret are needed.
+//   npm run eval:agents:check            (against evals/agents-baseline.json; only a regression fails)
+//   npm run eval:agents [-- --only <name>] [-- --json] [-- --baseline <file>] [-- --save]
+// With --baseline only a regression fails the run: a task that passed in the baseline and fails now.
 // A retro that changes an agent, command or skill must not lower this pass rate.
 import fs from 'node:fs'
 import os from 'node:os'
@@ -51,6 +54,13 @@ export function runAgentEvals(tasks, run = claudeRunner) {
   return tasks.map(task => score(task, run(task)))
 }
 
+// Regressions: agent tasks that passed in the baseline and fail now. A new task, or one that already
+// failed, never fails the run; it shows in the pass rate until a later --save records it.
+export function agentRegressions(results, baseline) {
+  const before = new Set(baseline.filter(b => b.passed).map(b => b.name))
+  return results.filter(r => !r.passed && before.has(r.name))
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2)
   const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : null
@@ -60,5 +70,16 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     for (const r of results) console.log(`${r.passed ? 'PASS' : 'FAIL'} ${r.name}${r.passed ? '' : `: ${r.failures.join('; ')}`}`)
     console.log(`\n${results.filter(r => r.passed).length}/${results.length} agent tasks pass.`)
   }
-  process.exit(results.every(r => r.passed) ? 0 : 1)
+  const baselineFile = args.includes('--baseline') ? args[args.indexOf('--baseline') + 1] : null
+  let failed = !results.every(r => r.passed)
+  if (baselineFile && fs.existsSync(baselineFile)) {
+    const lost = agentRegressions(results, JSON.parse(fs.readFileSync(baselineFile, 'utf8')))
+    if (lost.length) console.error(`REGRESSION: ${lost.map(l => l.name).join(', ')} passed in the baseline and fail now.`)
+    failed = lost.length > 0
+  }
+  if (args.includes('--save') && !only) {
+    fs.writeFileSync(path.join(here, 'agents-baseline.json'), JSON.stringify(results.map(({ name, passed }) => ({ name, passed })), null, 2) + '\n')
+    console.error('Saved evals/agents-baseline.json')
+  }
+  process.exit(failed ? 1 : 0)
 }

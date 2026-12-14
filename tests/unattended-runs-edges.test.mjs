@@ -56,7 +56,7 @@ test('AC-14 code is not changed on the protected branch before work is started',
   const r = onMain()
   const code = r.tool('Write', { file_path: path.join(r.repo, 'src', 'app.js'), content: 'x' })
   assert.equal(code.decision, 'deny')
-  assert.match(code.reason, /\/ai-sdlc:start/)
+  assert.match(code.reason, /sdlc worktree/)
   assert.equal(r.write('docs/notes.md'), 'allow')
   // Pre-review F18: the shell is no way round it.
   assert.equal(r.bash('echo x > src/app.js'), 'deny')

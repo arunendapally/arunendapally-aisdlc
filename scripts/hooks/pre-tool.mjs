@@ -16,11 +16,11 @@ const INSTEAD = {
   'commit-protected': 'Instead: git worktree add <path> -b <lane>/<slug>, then work there.',
   'force-push': 'Instead: merge the base branch into yours and push normally.',
   'human-action': 'Instead: give the person the command. A repo can let agents run it by listing a pattern in "bashAllow" in .ai-sdlc/config.json (a person edits that file).',
-  'guardrail-command': 'Instead: read with the Read tool or cat, grep, head or sed -n; stage and commit with git add and git commit; change feature state only through sdlc.mjs.',
+  'guardrail-command': 'Instead: read with the Read tool or cat, grep, head or sed -n; stage and commit with git add and git commit; change feature state only through sdlc.mjs. To edit a file whose text only names one of these paths, use the Edit or Write tool: a script that names a guardrail path is judged as if it writes there.',
   'guardrail-file': 'Instead: change feature state through sdlc.mjs; a person edits guardrail files.',
   production: 'Instead: read-only probes (get, list, describe, logs) are allowed.',
   'bug-scope': 'Instead: a version-only bump of package.json is allowed in the bug lane; anything else in that file is a feature.',
-  'start-first': 'Instead: /ai-sdlc:start <what you want> (or sdlc worktree <lane> <slug>), then work in the worktree it opens.',
+  'start-first': 'Instead: sdlc worktree <bug|task|light|full> <slug>, then work in the worktree it opens.',
   'delete-outside': 'Instead: delete inside the repo you work in, or give the person the command.',
 }
 const ANSWER = 'This is a final answer, not an error: do not retry, rephrase, wrap it in a script or reach for another tool. Give the user the command once if one is needed, then stop.'
@@ -242,7 +242,7 @@ const startFirst = (target, base) => {
   if (r.startsWith('..') || path.isAbsolute(r) || isDocPath(r)) return
   const b = path.resolve(home) === path.resolve(at) ? branch : git('rev-parse --abbrev-ref HEAD', home)
   if (!loadConfig(home).protectedBranches.includes(b) || listFeatures(home).some(s => s.branch === b)) return
-  if (fs.existsSync(configFile(home)) && git('rev-parse --verify -q HEAD', home) !== '') deny(`${r} is code on ${b}, where no work is started. Start the work with /ai-sdlc:start <what you want>: it opens a branch in its own worktree, where code can change.`, 'start-first')
+  if (fs.existsSync(configFile(home)) && git('rev-parse --verify -q HEAD', home) !== '') deny(`${r} is code on ${b}, where no work is started. Start the work with sdlc worktree <bug|task|light|full> <slug>: it opens a branch in its own worktree, where code can change.`, 'start-first')
 }
 
 if (tool === 'Bash' || tool === 'PowerShell') {
@@ -429,7 +429,7 @@ if (onProtected) startFirst(file, dir)
 // A bug fix may carry its version bump (issue #62, item 2): an Edit that changes only the "version" line.
 const VERSION = /^\s*"version"\s*:\s*"[^"\n]+",?\s*$/
 const versionOnly = tool === 'Edit' && /package\.json$/.test(rel) && VERSION.test(ti.old_string ?? '') && VERSION.test(ti.new_string ?? '')
-if (feature?.lane === 'bug' && matches(rel, cfg.bugForbidPaths) && !versionOnly) deny(`${rel} is out of scope for a bug fix (dependencies, schema, CI or infrastructure). Open a feature with /ai-sdlc:start instead.`, 'bug-scope')
+if (feature?.lane === 'bug' && matches(rel, cfg.bugForbidPaths) && !versionOnly) deny(`${rel} is out of scope for a bug fix (dependencies, schema, CI or infrastructure). Open a feature with sdlc worktree light <slug> instead.`, 'bug-scope')
 if (feature?.lane === 'hotfix' && matches(rel, cfg.bugForbidPaths)) ask(`${rel} changes dependencies, schema, CI or infrastructure inside a hotfix. The on-call engineer must approve this edit.`, 'hotfix-scope')
 
 if (matches(rel, cfg.askPaths)) ask(`${rel} controls CI, ownership or agents. A human must approve this edit.`, 'ask-path')

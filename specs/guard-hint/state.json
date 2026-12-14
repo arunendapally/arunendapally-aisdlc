@@ -1,0 +1,96 @@
+{
+  "feature": "guard-hint",
+  "lane": "bug",
+  "stage": 5,
+  "branch": "claude/project-thread-iwj420-guard-hint",
+  "createdAt": "2026-12-14T04:14:58.601Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-14T04:14:58.601Z",
+      "leftAt": "2026-12-14T04:17:53.183Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-14T04:17:53.183Z",
+      "leftAt": "2026-12-14T04:19:09.488Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: checks (repro red, gate green, small diff)",
+      "requestedAt": "2026-12-14T04:17:53.150Z",
+      "approvedAt": "2026-12-14T04:17:53.150Z",
+      "auto": true,
+      "fingerprint": "201f4b1f9fd04642"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: checks (gate green, review clean)",
+      "requestedAt": "2026-12-14T04:19:09.428Z",
+      "approvedAt": "2026-12-14T04:19:09.428Z",
+      "auto": true,
+      "fingerprint": "201f4b1f9fd04642"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-14T04:19:09.488Z",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "8d0ed12",
+    "files": {
+      "tests/guard-hint.test.mjs": "27ddb22685b72465"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-14T04:15:20.306Z"
+  },
+  "lock": {
+    "files": {
+      "tests/guard-hint.test.mjs": "27ddb22685b72465"
+    },
+    "at": "2026-12-14T04:15:20.306Z"
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 410,
+      "at": "2026-12-14T04:17:52.944Z",
+      "tree": "82004202c9112a9c",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 410,
+      "at": "2026-12-14T04:19:09.091Z",
+      "tree": "82004202c9112a9c",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 410,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "8d0ed12cda097bc88c89a27f6d3d3c3df1ebd2df",
+  "sizeChecked": 2,
+  "riskTier": "high",
+  "lastPacketHead": "fc0061a",
+  "ledgerIds": [],
+  "reviewedSha": "fc0061a5998b42d1383effd2cb6bbdc277f5ee34",
+  "reviewedFiles": [
+    "scripts/hooks/pre-tool.mjs",
+    "specs/guard-hint/bug.md",
+    "specs/guard-hint/state.json",
+    "tests/guard-hint.test.mjs",
+    "specs/guard-hint/review-packet.md",
+    "specs/guard-hint/review.md"
+  ],
+  "reviewedHashes": {
+    "scripts/hooks/pre-tool.mjs": "bd19354f88d81abb",
+    "tests/guard-hint.test.mjs": "27ddb22685b72465"
+  },
+  "closedAt": "2026-12-14T04:19:09.488Z"
+}

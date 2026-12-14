@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { makeRepo } from './helpers.mjs'
 import { runTask, regressions, loadTasks } from '../evals/run.mjs'
-import { score, runAgentEvals, loadAgentTasks } from '../evals/agents.mjs'
+import { score, runAgentEvals, loadAgentTasks, agentRegressions } from '../evals/agents.mjs'
 import { runtimePath } from '../scripts/lib.mjs'
 
 const hoursAgo = h => new Date(Date.now() - h * 36e5).toISOString()
@@ -136,4 +136,11 @@ test('agent evals: answers are scored against must and must-not rules, and house
   const results = runAgentEvals([{ ...task, name: 'good' }, { ...task, name: 'bad' }], fake)
   assert.deepEqual(results.map(r => r.passed), [true, false])
   assert.ok(loadAgentTasks().every(t => t.name && t.role && t.prompt && t.mustMatch?.length), 'every agent task has a role, a prompt and rules')
+})
+
+test('agent evals: against a baseline only a task that passed before and fails now is a regression', () => {
+  const baseline = [{ name: 'kept', passed: true }, { name: 'lost', passed: true }, { name: 'never', passed: false }]
+  const results = [{ name: 'kept', passed: true }, { name: 'lost', passed: false }, { name: 'never', passed: false }, { name: 'new', passed: false }]
+  assert.deepEqual(agentRegressions(results, baseline).map(r => r.name), ['lost'])
+  assert.deepEqual(agentRegressions(results.filter(r => r.name !== 'lost'), baseline), [], 'old and new failures are not regressions')
 })

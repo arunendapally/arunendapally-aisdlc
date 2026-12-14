@@ -135,6 +135,10 @@ export const DEFAULT_CONFIG = {
   bannedTextPaths: ['**/*.md'],
   // Who may approve each gate, by git user.name. Empty means anyone at the keyboard.
   gateOwners: {},
+  // ADR-0010: by default no gate waits for a person; the PR review is where a person decides, and any
+  // surface (a Claude project thread, a terminal, CI) can reach it. A repo that wants people at Define and
+  // Design sets personGates: true, or names them in gateOwners.
+  personGates: false,
   // The repo's full gate, and how to read the passing test count from its output.
   gateCommand: '',
   // The runtime the gate's tests run on, recorded with each run (set it to "python --version" and so on).
@@ -635,11 +639,15 @@ export function createFeature(dir, { feature, lane = 'full', stage, branch, extr
 
 // A person may grant a repo autonomy ("sdlc autonomy on <reason>"): every gate then passes on its
 // checks, recorded as granted by them. Only a person grants it or takes it back.
+// ADR-0010: a repo that has not asked for person gates runs on its checks, and its PR review decides.
+export const PR_REVIEW = { by: 'the PR review', at: '', reason: 'no person gates in this repo (ADR-0010): the PR review is where a person decides', byDefault: true }
 export function autonomy(dir) {
   try {
     return JSON.parse(fs.readFileSync(path.join(dir, '.ai-sdlc', 'AUTONOMY'), 'utf8'))
   } catch {
-    return null
+    const cfg = loadConfig(dir)
+    // The repo kit's config lists every stage with no one in it: only a named person keeps a gate.
+    return cfg.personGates || Object.values(cfg.gateOwners).some(o => o?.length) ? null : PR_REVIEW
   }
 }
 

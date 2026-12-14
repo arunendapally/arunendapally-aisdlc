@@ -184,12 +184,12 @@ test('pre-review: open findings or no risk score refuse the Verify gate', () => 
   assert.match(r.sdlc('request', 'demo').out, /no "Risk/)
 })
 
-test('review deadlines: an overdue gate is flagged in status and at session start', () => {
+test('review deadlines: an overdue gate is flagged in status, not at session start', () => {
   const r = makeRepo()
   r.sdlc('init', 'demo', '--full')
   r.setState('demo', { gates: { 1: { status: 'waiting', requestedAt: hoursAgo(30) } } })
   assert.match(r.sdlc('status').out, /OVERDUE \(deadline 24h\)/)
-  assert.match(r.hook('session-start', {}), /OVERDUE: demo Define/)
+  assert.doesNotMatch(r.hook('session-start', {}), /OVERDUE/, 'the banner stays short (retire-routing)')
   r.setState('demo', { gates: { 1: { status: 'waiting', requestedAt: hoursAgo(2) } } })
   assert.doesNotMatch(r.sdlc('status').out, /OVERDUE/)
 })
