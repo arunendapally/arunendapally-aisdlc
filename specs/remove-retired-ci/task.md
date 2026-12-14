@@ -20,7 +20,7 @@ None for the plugin's commands and hooks: only CI files, one test of a deleted s
 
 ## Test results
 
-Suite: see "sdlc gate" on this commit
+Suite: 411 passed, 0 failed, 0 skipped (sdlc gate remove-retired-ci; 412 on main, less the removed test)
 Removed, skipped or quarantined: tests/lanes.test.mjs "the review deadline check escalates once, by lane", with the script it tested
 
 ## Pre-review

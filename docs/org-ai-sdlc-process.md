@@ -300,7 +300,7 @@ claude plugin install ai-sdlc@arunendapally-aisdlc
 claude plugin install ai-sdlc-autopilot@arunendapally-aisdlc
 ```
 
-Then, in a product repo: `/ai-sdlc:start <what you want>`. The first `/ai-sdlc:start` adds the repo kit (constitution, agent rules, config, autonomy levels, knowledge folder, GitHub workflows and templates, ruleset, CODEOWNERS, C4 workspace, standards) without overwriting anything. A human then sets `gateCommand`, `proofCommand` and `gateOwners` in `.ai-sdlc/config.json`, replaces the teams in CODEOWNERS, sets `BACKUP_REVIEWERS`, applies the ruleset, and gives agents a GitHub App or token with no admin or bypass rights.
+Then, in a product repo: `/ai-sdlc:start <what you want>`. The first `/ai-sdlc:start` adds the repo kit (constitution, agent rules, config, autonomy levels, knowledge folder, GitHub workflows and templates, ruleset, CODEOWNERS, C4 workspace, standards) without overwriting anything. A human then sets `gateCommand`, `proofCommand` and `gateOwners` in `.ai-sdlc/config.json`, replaces the teams in CODEOWNERS, applies the ruleset, and gives agents a GitHub App or token with no admin or bypass rights.
 
 **Commands:** `start`, `plan`, `design`, `build`, `verify`, `pre-review`, `release`, `bug`, `hotfix`, `task`, `learn`, `incident`, `retro`, `status` (all `/ai-sdlc:...`), plus the mod's `/sdlc-board` and `/sdlc-autopilot`.
 
