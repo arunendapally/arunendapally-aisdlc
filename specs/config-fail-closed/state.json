@@ -1,0 +1,104 @@
+{
+  "feature": "config-fail-closed",
+  "lane": "bug",
+  "stage": 5,
+  "branch": "claude/project-thread-iwj420-config-fail-closed",
+  "createdAt": "2026-12-14T16:40:10.905Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-14T16:40:10.905Z",
+      "leftAt": "2026-12-14T16:42:38.189Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-14T16:42:38.189Z",
+      "leftAt": "2026-12-14T16:44:06.911Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-14T16:42:38.110Z",
+      "approvedAt": "2026-12-14T16:42:38.110Z",
+      "auto": true,
+      "fingerprint": "fb6d219dd8c9e4ae"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-14T16:44:06.772Z",
+      "approvedAt": "2026-12-14T16:44:06.772Z",
+      "auto": true,
+      "fingerprint": "fb6d219dd8c9e4ae"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-14T16:44:06.911Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 412,
+      "at": "2026-12-14T16:42:20.082Z",
+      "tree": "d7f1d93ae0c68789",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 412,
+      "at": "2026-12-14T16:44:06.062Z",
+      "tree": "923e3f5cda26868c",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 412,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "ceb5bcab25a57d69edbdcdcd5d14c4fcc6e46fb0",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "ceb5bca",
+    "files": {
+      "tests/config-fail-closed.test.mjs": "d6858f9d82d8b39a"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-14T16:42:24.695Z"
+  },
+  "lock": {
+    "files": {
+      "tests/config-fail-closed.test.mjs": "d6858f9d82d8b39a"
+    },
+    "at": "2026-12-14T16:42:24.695Z"
+  },
+  "sizeChecked": 15,
+  "riskTier": "high",
+  "lastPacketHead": "ceb5bca",
+  "ledgerIds": [],
+  "reviewedSha": "ceb5bcab25a57d69edbdcdcd5d14c4fcc6e46fb0",
+  "reviewedFiles": [
+    "scripts/hooks/pre-tool.mjs",
+    "scripts/hooks/session-start.mjs",
+    "scripts/lib.mjs",
+    "scripts/sdlc.mjs",
+    "changelog.d/config-fail-closed.md",
+    "specs/config-fail-closed/bug.md",
+    "specs/config-fail-closed/review-packet.md",
+    "specs/config-fail-closed/review.md",
+    "specs/config-fail-closed/state.json",
+    "tests/config-fail-closed.test.mjs"
+  ],
+  "reviewedHashes": {
+    "scripts/hooks/pre-tool.mjs": "bdfeed742840e8ee",
+    "scripts/hooks/session-start.mjs": "1f788be562eee11c",
+    "scripts/lib.mjs": "fe294e538795a390",
+    "scripts/sdlc.mjs": "d874de0f549fb65f",
+    "changelog.d/config-fail-closed.md": "376e36a6ebc7864f",
+    "tests/config-fail-closed.test.mjs": "d6858f9d82d8b39a"
+  },
+  "closedAt": "2026-12-14T16:44:06.911Z"
+}

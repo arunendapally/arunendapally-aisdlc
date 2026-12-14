@@ -83,6 +83,7 @@ const ask = (reason, rule) => decide('ask', reason, rule)
 
 // Paused or held, a session reads only what is local: a URL or a search query can carry data out.
 const READ_ONLY = ['Read', 'Glob', 'Grep', 'ToolSearch', 'TodoWrite']
+if (cfg.configError && !READ_ONLY.includes(tool)) deny(cfg.configError, 'config-broken')
 if (isPaused(dir) && !READ_ONLY.includes(tool)) {
   deny('Agents are paused by a human (.ai-sdlc/PAUSED). Stop and wait for "sdlc resume".', 'paused')
 }

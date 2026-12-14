@@ -273,8 +273,12 @@ export function configFile(dir) {
 
 export function loadConfig(dir) {
   const file = configFile(dir)
-  const own = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}
-  const cfg = { ...DEFAULT_CONFIG, ...own }
+  // A config that does not parse must not switch the guards off (config-fail-closed): the defaults hold,
+  // and configError tells the hooks to allow only reads until a person fixes the file.
+  let own = {}, configError = null
+  try { own = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {} }
+  catch (e) { configError = `${relPath(dir, file)} does not parse (${e.message}). A person fixes it; until then agents may only read.` }
+  const cfg = { ...DEFAULT_CONFIG, ...own, configError }
   for (const key of [...ADDITIVE, 'neverTrust']) cfg[key] = [...new Set([...DEFAULT_CONFIG[key], ...(own[key] ?? [])])]
   // A repo can widen the MCP patterns, never narrow them: its pattern is added to the default.
   for (const key of ['mcpDenyPattern', 'mcpAskPattern']) cfg[key] = own[key] ? `(?:${DEFAULT_CONFIG[key]})|(?:${own[key]})` : DEFAULT_CONFIG[key]
