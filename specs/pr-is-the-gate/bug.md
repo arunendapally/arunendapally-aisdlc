@@ -26,8 +26,8 @@ changelog.d/pr-is-the-gate.md: changelog fragment.
 
 ## Test results
 
-Repro: tests/pr-is-the-gate.test.mjs, see "sdlc proof" below
-Suite: 411 passed, 0 failed, 0 skipped
+Repro: tests/pr-is-the-gate.test.mjs red on the base (8d0ed12), green on this commit ("sdlc proof" passed)
+Suite: 411 passed, 0 failed, 0 skipped (sdlc gate pr-is-the-gate; PR size 13 of 200 code lines)
 Golden evals: 29 of 29 pass; F1 to F5 all caught
 Removed, skipped or quarantined: none
 
