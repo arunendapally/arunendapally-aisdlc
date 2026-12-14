@@ -13,20 +13,21 @@ sources:
 generated: { by: ai-sdlc/architect, at: 2026-12-13T10:40:00Z }
 verified:
   - { by: ai-sdlc/architect, at: 2026-12-13T10:40:00Z }
-verified_commit: 9f61e03
+  - { by: ai-sdlc/tech-lead, at: 2026-12-14T17:30:00Z }
+verified_commit: d5ce467
 confidence: Established
 ---
 
 ## What it is
 
-Three suites prove the plugin keeps its promises. Unit tests (tests/*.test.mjs, 403 passing at 9f61e03) test the scripts and hooks; golden evals (evals/golden/, 29 tasks) replay each process promise step by step; agent evals (evals/agents/, 14 tasks) run real agents through `claude -p` and cost tokens. This repo's gate command is `npm test && npm run eval` (.ai-sdlc/config.json), and CI runs the same two (.github/workflows/evals.yml).
+Three suites prove the plugin keeps its promises. Unit tests (tests/*.test.mjs, 409 passing at d5ce467) test the scripts and hooks; golden evals (evals/golden/, 29 tasks) replay each process promise step by step; agent evals (evals/agents/, 10 tasks since the CTO's 4 went with it in 0.11.0) run real agents through `claude -p` and cost tokens. This repo's gate command is `npm test && npm run eval` (.ai-sdlc/config.json), and CI runs the same two (.github/workflows/evals.yml).
 
 ## How it works
 
 1. **Shared harness.** tests/helpers.mjs `makeRepo` builds a throwaway git repo per test (main branch, user "Test Human", Define and Design owned by "Test Human" by default) and drives the hooks and CLI as Claude Code would: `r.tool`, `r.bash`, `r.write` go through pre-tool.mjs; `r.say` goes through user-prompt.mjs; `r.sdlc` runs the CLI. Both tests and golden evals use it (evals/run.mjs:13).
 2. **Unit tests**: `npm test` runs `node --test "tests/*.test.mjs"` (package.json). Many files are named after the feature or bug that added them (tests/branch-autonomy.test.mjs, tests/light-branches.test.mjs).
 3. **Golden evals**: `npm run eval` runs evals/run.mjs with `--baseline evals/baseline.json`. Each JSON file has a `name`, a `promise` and `steps`; a step is one of put, fill, config, git, gate, setState, remote, land, sayIn, tool, sdlc, say, bash, write, state or trust, with an expected result (evals/run.mjs:19-71). Without a baseline the run fails when any task fails; with one (as npm and CI run it) it fails only when a task that passed in the baseline fails now (a regression) or when a real failure has no passing task (evals/run.mjs:118-123).
-4. **Failure coverage**: evals/failures.json lists real failures F1 to F5 (a denial retried as a failure, context spent before the source of truth, a branch deploy erased by the next merge, a review loop that never converges, a person's command lost). A golden task claims them with `"catches": ["F3"]`; `coverage` reports CAUGHT or NOT CAUGHT for each (evals/run.mjs:93-97). At 9f61e03 all five are caught.
+4. **Failure coverage**: evals/failures.json lists real failures F1 to F5 (a denial retried as a failure, context spent before the source of truth, a branch deploy erased by the next merge, a review loop that never converges, a person's command lost). A golden task claims them with `"catches": ["F3"]`; `coverage` reports CAUGHT or NOT CAUGHT for each (evals/run.mjs:93-97). At d5ce467 all five are caught.
 5. **Agent evals**: `npm run eval:agents` runs evals/agents.mjs. Each task names a role, a prompt, optional fixture files and `mustMatch` and `mustNotMatch` regexes; every answer also fails on an em dash (evals/agents.mjs:21-30). It runs with `--strict-mcp-config` and project settings only, so an eval never acts on the person's accounts (evals/agents.mjs). It runs on demand on the signed-in person's Claude Code quota, with no API key; `npm run eval:agents:check` compares with evals/agents-baseline.json and fails only on a regression, and `--save` records a new baseline. It is not in CI: most developers have a subscription quota, not a billed key.
 
 ## Rules that must hold
@@ -53,4 +54,4 @@ Three suites prove the plugin keeps its promises. Unit tests (tests/*.test.mjs, 
 ## Open questions
 
 - The golden file numbers skip 14 and 22. Were those tasks retired, and why? Who might know: Arun; CHANGELOG.md may say.
-- When did the agent evals last run, and at what pass rate? Nothing in the repo records it. Who might know: Arun.
+- evals/agents-baseline.json was saved on 2026-12-14 at 13 of 14, before the CTO evals were removed, so it still names them. A regression check ignores names that no longer exist, but the baseline should be saved again.

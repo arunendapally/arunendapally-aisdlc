@@ -16,7 +16,8 @@ sources:
 generated: { by: ai-sdlc/architect, at: 2026-12-13T10:40:00Z }
 verified:
   - { by: ai-sdlc/architect, at: 2026-12-13T10:40:00Z }
-verified_commit: 9f61e03
+  - { by: ai-sdlc/tech-lead, at: 2026-12-14T17:30:00Z }
+verified_commit: d5ce467
 confidence: Established
 ---
 
@@ -26,7 +27,7 @@ hooks/hooks.json wires six Claude Code events to scripts in scripts/hooks/. They
 
 | Event | Script | Job |
 |---|---|---|
-| SessionStart | session-start.mjs | Prints where every open feature stands, overdue gates, postmortems, outcomes, lessons owed, knowledge status and promotable gates. |
+| SessionStart | session-start.mjs | A short banner (trimmed in 0.11.0): the checks-kit line, a pause or freeze, the features in flight and knowledge status. Reminders moved to `sdlc status`. |
 | UserPromptSubmit | user-prompt.mjs | The only place a person's decision is recorded: approve, reject, settle, lane, hotfix, intent, autonomy, trust, distrust, pause, resume, freeze, unfreeze, close, and the gate and proof commands. Also clears the session's denial count. |
 | PreToolUse | pre-tool.mjs | The guard on Bash, PowerShell, Read, Write, Edit, NotebookEdit, AskUserQuestion, web tools, Agent, Task, Skill and every MCP tool. |
 | PostToolUse (AskUserQuestion) | answers.mjs | Turns a person's click on a marked gate or intent question into the same record a typed command makes. |
@@ -34,16 +35,16 @@ hooks/hooks.json wires six Claude Code events to scripts in scripts/hooks/. They
 
 ## How it works
 
-1. pre-tool.mjs reads the tool call, loads the merged config (scripts/lib.mjs:254) and decides allow, ask or deny through `decide` (scripts/hooks/pre-tool.mjs:57).
-2. Order of checks: a human pause (.ai-sdlc/PAUSED) denies everything (:87, :149); a held session may only read (:91-93); MCP tools whose action (the name after the server's) looks like merge, deploy or settings are denied unless the action starts with a read verb (`mcpReadPattern`), and browser-acting and computer-use tools ask (guard-false-blocks); an agent filling in a gate question's answers is denied (:101).
-3. Bash is split into segments by scripts/segments.mjs and each segment is judged on what it targets: push or commit on a protected branch, force push, `--no-verify`, secrets, `curl | sh`, secrets files, deletes outside the repo, writes to guardrail paths, production commands that are not read-only probes, and any `deployPatterns` match, which includes the human verbs of the CLI (scripts/lib.mjs:108-125, scripts/hooks/pre-tool.mjs:299-375).
-4. Write and Edit: denyPaths and every specs/*/state.json are denied; secrets, banned text (house style) and `.only` tests are denied; skipped tests, askPaths, highRiskPaths and deploys written into scripts ask a person; code before Build, a PRD before the person's intent, and out-of-scope bug edits are denied (scripts/hooks/pre-tool.mjs:387-422).
-5. Every decision is audited to .ai-sdlc/audit.jsonl. A denial says "This is a final answer, not an error". Denials are counted per session and rule; at `denialCap` (2) the session is held to reading until a person types (:57-80). On a feature branch only security refusals (secret, secrets-file, production) count toward the hold (ADR-0009, :52, :66).
+1. pre-tool.mjs reads the tool call, loads the merged config (scripts/lib.mjs:274) and decides allow, ask or deny through `decide` (scripts/hooks/pre-tool.mjs:57).
+2. Order of checks: a human pause (.ai-sdlc/PAUSED) denies everything (:86, :153); a held session may only read (:92-94); MCP tools whose action (the name after the server's) looks like merge, deploy or settings are denied unless the action starts with a read verb (`mcpReadPattern`), and browser-acting and computer-use tools ask (guard-false-blocks); an agent filling in a gate question's answers is denied (:104-105).
+3. Bash is split into segments by scripts/segments.mjs and each segment is judged on what it targets: push or commit on a protected branch, force push, `--no-verify`, secrets, `curl | sh`, secrets files, deletes outside the repo, writes to guardrail paths, production commands that are not read-only probes, and any `deployPatterns` match, which includes the human verbs of the CLI (scripts/lib.mjs:121-134, scripts/hooks/pre-tool.mjs:299-389).
+4. Write and Edit: denyPaths and every specs/*/state.json are denied; secrets, banned text (house style) and `.only` tests are denied; skipped tests, askPaths, highRiskPaths and deploys written into scripts ask a person; code before Build, a PRD before the person's intent, and out-of-scope bug edits are denied (scripts/hooks/pre-tool.mjs:401-436).
+5. Every decision is audited to .ai-sdlc/audit.jsonl. A denial says "This is a final answer, not an error". Denials are counted per session and rule; at `denialCap` (2) the session is held to reading until a person types (:57-81). On a feature branch only security refusals (secret, secrets-file, production) count toward the hold (ADR-0009, :52, :66).
 6. In bypassPermissions mode no guard refuses or asks, except a person's pause; each bypassed refusal is audited (ADR-0006, :58-61).
 
 ## Rules that must hold
 
-- A repo config can add to the guards, never remove them; denialCap can only be lowered. Guarded by: tests/hooks.test.mjs "a repo config can add to the guards but never remove them"; tests/failures.test.mjs "F1: a repo can lower the denial cap, never raise it" (scripts/lib.mjs:190, :258, :261).
+- A repo config can add to the guards, never remove them; denialCap can only be lowered. Guarded by: tests/hooks.test.mjs "a repo config can add to the guards but never remove them"; tests/failures.test.mjs "F1: a repo can lower the denial cap, never raise it" (scripts/lib.mjs:164, :278, :284).
 - The kill switch stops every write and command until a person resumes. Guarded by: tests/hooks.test.mjs "kill switch blocks every write and command until resume"; evals/golden/09-kill-switch.json.
 - A refusal is an answer; the second refusal hands back. Guarded by: tests/failures.test.mjs "F1: a denial is an answer; the second refusal hands back, then the session may only read until a human types"; evals/golden/20-refusal-is-an-answer.json.
 - Large files are read in slices. Guarded by: tests/failures.test.mjs "F2: large files are read in slices, with the exact call in the refusal".
@@ -56,6 +57,7 @@ hooks/hooks.json wires six Claude Code events to scripts in scripts/hooks/. They
 
 - Symptom: a command naming a human verb or the prompt hook's path is refused as human-action. Cause: since guard-false-blocks `deployPatterns` skips segments that only read and quoted heredocs written to .md or .txt files or commit messages, but when any segment can run what another prints (a shell, an interpreter, xargs, eval) the whole line is judged, as before. Do: split the reads from the `node` or `bash` call, or write documents with the Write tool.
 - Symptom: `gh api` with `-f`, `-F` or `--input` and no method is refused. Cause: gh sends those as POST, so they are writes like `-X POST`. Raising a PR, assigning it, labelling it and requesting review pass (ADR-0008); merging, closing and editing do not.
+- Symptom: a python, sed or heredoc edit of a doc is refused as guardrail-command. Cause: its text names a guardrail path (.ai-sdlc, state.json, settings.json, .github/workflows, CODEOWNERS), and the shell cannot tell a name from a target. Do: make that edit with the Edit or Write tool; the refusal says so (guard-hint, 0.11.0).
 - Symptom: a session refuses everything but reads. Cause: it hit denialCap on one guard. Do: hand back to the person; their next message clears it.
 
 ## Related

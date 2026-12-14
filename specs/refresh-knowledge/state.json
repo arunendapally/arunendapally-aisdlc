@@ -1,0 +1,87 @@
+{
+  "feature": "refresh-knowledge",
+  "lane": "task",
+  "stage": 5,
+  "branch": "claude/project-thread-iwj420-stale-sweep",
+  "createdAt": "2026-12-14T16:54:55.323Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-14T16:54:55.323Z",
+      "leftAt": "2026-12-14T16:56:35.943Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-14T16:56:35.943Z",
+      "leftAt": "2026-12-14T16:58:04.744Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-14T16:56:35.872Z",
+      "approvedAt": "2026-12-14T16:56:35.872Z",
+      "auto": true,
+      "fingerprint": "8e119f8e3480d750"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-14T16:58:04.615Z",
+      "approvedAt": "2026-12-14T16:58:04.615Z",
+      "auto": true,
+      "fingerprint": "8e119f8e3480d750"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-14T16:58:04.745Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 409,
+      "at": "2026-12-14T16:56:20.635Z",
+      "tree": "b36379e90c11ab37",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 409,
+      "at": "2026-12-14T16:58:03.972Z",
+      "tree": "3df37218978c42d0",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 409,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "d5ce4678bdc5f4638109470060bb9242e57d9986",
+  "sizeChecked": 0,
+  "riskTier": "low",
+  "lastPacketHead": "d5ce467",
+  "ledgerIds": [],
+  "reviewedSha": "d5ce4678bdc5f4638109470060bb9242e57d9986",
+  "reviewedFiles": [
+    "docs/getting-started.md",
+    "knowledge/eval-suites.md",
+    "knowledge/gates.md",
+    "knowledge/guardrail-hooks.md",
+    "knowledge/lanes-and-kinds.md",
+    "knowledge/log.md",
+    "knowledge/plugin-structure.md",
+    "specs/refresh-knowledge/review-packet.md",
+    "specs/refresh-knowledge/review.md",
+    "specs/refresh-knowledge/state.json",
+    "specs/refresh-knowledge/task.md"
+  ],
+  "reviewedHashes": {
+    "docs/getting-started.md": "f6a914162f1c3c2e",
+    "knowledge/eval-suites.md": "86782467415e75d1",
+    "knowledge/gates.md": "e055031f69a8f8d6",
+    "knowledge/guardrail-hooks.md": "fe24461753d70d98",
+    "knowledge/lanes-and-kinds.md": "fb1d08fa1b6e6c85",
+    "knowledge/log.md": "9665189269ee1446",
+    "knowledge/plugin-structure.md": "4f6ceaf6cce9be71"
+  },
+  "closedAt": "2026-12-14T16:58:04.744Z"
+}

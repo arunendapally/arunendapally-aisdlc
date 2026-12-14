@@ -146,7 +146,7 @@ Off by default, so the default path stays short. Turn them on when the risk call
 ## 8. Improve the process
 
 - **Monthly**, run `/ai-sdlc:retro --since 30` (add `--repos` for your other repos). It turns what was recorded into at most three proposed plugin changes, each proven by an eval, as a PR for the platform owner to merge.
-- **Before changing an agent or command**, run `npm run eval` and `npm run eval:agents` in the plugin repo; the golden tasks must not regress.
+- **Before changing an agent or command**, run `npm run eval` and `npm run eval:agents:check` in the plugin repo; neither the golden tasks nor the agent evals may regress. The agent evals run on your Claude Code quota, with no API key.
 
 ## 9. Troubleshooting
 
