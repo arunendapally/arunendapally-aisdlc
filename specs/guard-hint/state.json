@@ -1,0 +1,16 @@
+{
+  "feature": "guard-hint",
+  "lane": "bug",
+  "stage": 4,
+  "branch": "claude/project-thread-iwj420-guard-hint",
+  "createdAt": "2026-12-14T04:14:58.601Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-14T04:14:58.601Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-14T04:14:58.601Z"
+}
