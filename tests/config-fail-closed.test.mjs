@@ -18,3 +18,13 @@ test('a config that does not parse keeps the guards on and says what to fix', ()
   assert.match(status.out, /config\.json does not parse/)
   assert.doesNotMatch(status.out, /at loadConfig|SyntaxError: Expected/, 'a message, not a stack trace')
 })
+
+test('any guard crash, such as feature state with merge conflict markers, refuses all but reads', () => {
+  const r = makeRepo()
+  r.sdlc('init', 'demo')
+  r.put('specs/demo/state.json', '<<<<<<< HEAD\n{"feature":"demo"}\n=======\n{"feature":"demo","stage":4}\n>>>>>>> other\n')
+  const edit = r.tool('Write', { file_path: `${r.repo}/src/a.js`, content: 'x' })
+  assert.equal(edit.decision, 'deny')
+  assert.match(edit.reason, /The guard failed/)
+  assert.equal(r.tool('Read', { file_path: `${r.repo}/README.md` }).decision, 'allow')
+})

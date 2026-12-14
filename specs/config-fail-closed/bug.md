@@ -2,7 +2,7 @@
 
 ## Repro
 
-tests/config-fail-closed.test.mjs: a repo whose .ai-sdlc/config.json has a trailing comma, then a push to main, a Write and `sdlc status`.
+tests/config-fail-closed.test.mjs: a repo whose .ai-sdlc/config.json has a trailing comma, then a push to main, a Write and `sdlc status`; and a feature state file with merge conflict markers, then a Write.
 Found in the release-readiness sweep Arun asked for (2026-12-14), by feeding each hook and command malformed input.
 
 ## Expected and actual
@@ -12,19 +12,20 @@ Actual: loadConfig threw a SyntaxError, the pre-tool hook exited 1, and Claude C
 
 ## Root cause
 
-scripts/lib.mjs loadConfig called JSON.parse on the person's config with no catch, on the assumption that the file always parses. A crash in a PreToolUse hook fails open, so one typo in a file agents cannot edit switched every guard off.
+scripts/lib.mjs loadConfig (and readState, for feature state) called JSON.parse on the person's config with no catch, on the assumption that the file always parses. A crash in a PreToolUse hook fails open, so one typo in a file agents cannot edit switched every guard off.
 
 ## Fix
 
 scripts/lib.mjs: loadConfig keeps the defaults when the config does not parse and sets `configError`, naming the file and the parse error.
 scripts/hooks/pre-tool.mjs: with `configError`, only the read-only tools (Read, Glob, Grep) are allowed; every other tool is refused with that message, as when agents are paused.
 scripts/sdlc.mjs: every command fails with the message, not a stack trace.
+scripts/hooks/pre-tool.mjs: any other crash in the guard (such as feature state with conflict markers, which also crashed it) refuses every tool but Read, Glob and Grep, naming the error.
 scripts/hooks/session-start.mjs: the banner says CONFIG BROKEN with the message.
 The other hooks now load the defaults instead of crashing; nothing else changed.
 
 ## Test results
 
-Suite: 412 passed, 0 failed, 0 skipped (sdlc gate config-fail-closed; baseline 412)
+Suite: 413 passed, 0 failed, 0 skipped (sdlc gate config-fail-closed; baseline 413)
 Proof: the repro failed on ceb5bca and passes here (sdlc proof config-fail-closed --files tests/config-fail-closed.test.mjs)
 Removed, skipped or quarantined: none
 

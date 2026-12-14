@@ -11,7 +11,7 @@
     },
     "5": {
       "enteredAt": "2026-12-14T16:42:38.189Z",
-      "leftAt": "2026-12-14T16:44:06.911Z"
+      "leftAt": "2026-12-14T16:48:07.376Z"
     }
   },
   "gates": {
@@ -26,15 +26,15 @@
     "5": {
       "status": "approved",
       "by": "checks: autonomy granted by the PR review",
-      "requestedAt": "2026-12-14T16:44:06.772Z",
-      "approvedAt": "2026-12-14T16:44:06.772Z",
+      "requestedAt": "2026-12-14T16:48:07.303Z",
+      "approvedAt": "2026-12-14T16:48:07.303Z",
       "auto": true,
-      "fingerprint": "fb6d219dd8c9e4ae"
+      "fingerprint": "5f576c6c1b76d3d7"
     }
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-14T16:44:06.911Z",
+  "updatedAt": "2026-12-14T16:48:07.376Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -46,14 +46,14 @@
     },
     "5": {
       "ok": true,
-      "count": 412,
-      "at": "2026-12-14T16:44:06.062Z",
-      "tree": "923e3f5cda26868c",
+      "count": 413,
+      "at": "2026-12-14T16:48:06.998Z",
+      "tree": "7976be59fd0c21f1",
       "runs": 1,
       "runtime": "v22.23.5"
     }
   },
-  "baseline": 412,
+  "baseline": 413,
   "baselineRuntime": "v22.23.5",
   "proofBase": "ceb5bcab25a57d69edbdcdcd5d14c4fcc6e46fb0",
   "proof": {
@@ -61,31 +61,31 @@
     "problems": [],
     "base": "ceb5bca",
     "files": {
-      "tests/config-fail-closed.test.mjs": "d6858f9d82d8b39a"
+      "tests/config-fail-closed.test.mjs": "5e92cda9cffd176c"
     },
     "acs": [
       "the repro"
     ],
     "perTest": false,
-    "at": "2026-12-14T16:42:24.695Z"
+    "at": "2026-12-14T16:46:35.106Z"
   },
   "lock": {
     "files": {
-      "tests/config-fail-closed.test.mjs": "d6858f9d82d8b39a"
+      "tests/config-fail-closed.test.mjs": "5e92cda9cffd176c"
     },
-    "at": "2026-12-14T16:42:24.695Z"
+    "at": "2026-12-14T16:46:35.106Z"
   },
   "sizeChecked": 15,
   "riskTier": "high",
-  "lastPacketHead": "ceb5bca",
+  "lastPacketHead": "b3ca6fd",
   "ledgerIds": [],
-  "reviewedSha": "ceb5bcab25a57d69edbdcdcd5d14c4fcc6e46fb0",
+  "reviewedSha": "b3ca6fd7a8bb0a9d8963b6f5f885bd0aadf6db2e",
   "reviewedFiles": [
+    "changelog.d/config-fail-closed.md",
     "scripts/hooks/pre-tool.mjs",
     "scripts/hooks/session-start.mjs",
     "scripts/lib.mjs",
     "scripts/sdlc.mjs",
-    "changelog.d/config-fail-closed.md",
     "specs/config-fail-closed/bug.md",
     "specs/config-fail-closed/review-packet.md",
     "specs/config-fail-closed/review.md",
@@ -93,12 +93,12 @@
     "tests/config-fail-closed.test.mjs"
   ],
   "reviewedHashes": {
-    "scripts/hooks/pre-tool.mjs": "bdfeed742840e8ee",
+    "changelog.d/config-fail-closed.md": "376e36a6ebc7864f",
+    "scripts/hooks/pre-tool.mjs": "3ec53dd493b976d7",
     "scripts/hooks/session-start.mjs": "1f788be562eee11c",
     "scripts/lib.mjs": "fe294e538795a390",
     "scripts/sdlc.mjs": "d874de0f549fb65f",
-    "changelog.d/config-fail-closed.md": "376e36a6ebc7864f",
-    "tests/config-fail-closed.test.mjs": "d6858f9d82d8b39a"
+    "tests/config-fail-closed.test.mjs": "5e92cda9cffd176c"
   },
-  "closedAt": "2026-12-14T16:44:06.911Z"
+  "closedAt": "2026-12-14T16:48:07.376Z"
 }
