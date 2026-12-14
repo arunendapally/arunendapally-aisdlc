@@ -5,7 +5,6 @@ description: Which stages each lane runs (full, light, bug, task, hotfix), what 
 sources:
   - resource: scripts/lib.mjs
   - resource: scripts/sdlc.mjs
-  - resource: commands/start.md
   - resource: docs/adr/0003-simple-default-path.md
   - resource: docs/adr/0008-the-plugin-stops-at-a-raised-pr.md
   - resource: tests/lanes.test.mjs
@@ -18,7 +17,7 @@ confidence: Established
 
 ## What it is
 
-A lane is the path a piece of work takes through the stages; a kind is a label that adds sections and owners to whatever lane the work runs in. Both are data in scripts/lib.mjs (STAGES at :10, LANES at :29, KINDS at :53), read by `stageSpec` (scripts/lib.mjs:81) to tell the CLI and hooks which document, headings and owner a stage has. The CTO agent picks them at /ai-sdlc:start (commands/start.md).
+A lane is the path a piece of work takes through the stages; a kind is a label that adds sections and owners to whatever lane the work runs in. Both are data in scripts/lib.mjs (STAGES at :10, LANES at :29, KINDS at :53), read by `stageSpec` (scripts/lib.mjs:81) to tell the CLI and hooks which document, headings and owner a stage has. The session picks them when it opens the work with `sdlc worktree <lane> <slug>` (scripts/sdlc.mjs worktree).
 
 ## How it works
 

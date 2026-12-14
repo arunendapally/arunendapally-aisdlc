@@ -115,16 +115,6 @@ test('AC-6 Verify needs the proof or a person\'s waiver', () => {
   assert.equal(r.bash('node scripts/sdlc.mjs proof-command "true"'), 'deny', 'only a person sets the proof')
 })
 
-test('AC-7 one request names every stage from intent to the PR', () => {
-  const text = read('commands/run.md')
-  const at = s => text.indexOf(s)
-  const order = ['/ai-sdlc:define', '/ai-sdlc:design', '/ai-sdlc:build', '/ai-sdlc:verify', 'ends at a raised PR']
-  for (const s of order) assert.notEqual(at(s), -1, `${s} is named`)
-  assert.deepEqual([...order].sort((a, b) => at(a) - at(b)), order)
-  for (const stop of [/intent/, /gate a person holds/, /conflict/, /ESCALATE/]) assert.match(text, stop)
-  assert.match(text, /sdlc\.mjs" next/)
-})
-
 test('AC-8 the next slice is the first one whose dependencies are complete', () => {
   const r = makeRepo()
   r.put('specs/saved/slices.md', SLICES)
@@ -182,7 +172,7 @@ test('AC-10 a new slice carries the capability\'s intent', () => {
 test('AC-11 the first messages say who decides', () => {
   const r = makeRepo()
   const said = r.hook('session-start', {})
-  assert.match(said, /a person decides at the intent and the PR/)
+  assert.match(said, /Work ends at a raised PR/)
   assert.doesNotMatch(said, /Humans own every gate|approved only by a human typing/)
   assert.doesNotMatch(read('README.md'), /approve each gate by typing/)
   assert.doesNotMatch(read('.claude-plugin/plugin.json'), /human-only gate approvals/)

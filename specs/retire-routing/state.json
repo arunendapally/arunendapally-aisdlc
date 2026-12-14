@@ -1,0 +1,16 @@
+{
+  "feature": "retire-routing",
+  "lane": "task",
+  "stage": 4,
+  "branch": "claude/project-thread-iwj420-retire-routing",
+  "createdAt": "2026-12-14T03:50:41.234Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-14T03:50:41.234Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-14T03:50:41.234Z"
+}
