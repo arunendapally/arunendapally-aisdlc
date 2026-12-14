@@ -11,7 +11,8 @@ sources:
 generated: { by: ai-sdlc/architect, at: 2026-12-13T10:40:00Z }
 verified:
   - { by: ai-sdlc/architect, at: 2026-12-13T10:40:00Z }
-verified_commit: 9f61e03
+  - { by: ai-sdlc/tech-lead, at: 2026-12-14T17:30:00Z }
+verified_commit: d5ce467
 confidence: Established
 ---
 
@@ -21,7 +22,7 @@ A lane is the path a piece of work takes through the stages; a kind is a label t
 
 ## How it works
 
-Stages keep their old numbers; there is no stage 2 any more, and stage 6 (Release) survives only so a feature an older plugin left there can complete (scripts/lib.mjs:8, scripts/sdlc.mjs:490).
+Stages keep their old numbers; there is no stage 2 any more, and stage 6 (Release) survives only so a feature an older plugin left there can complete (scripts/lib.mjs:8, scripts/sdlc.mjs:505).
 
 | Stage | Name | Artefact | Default owner |
 |---|---|---|---|
@@ -38,12 +39,12 @@ Stages keep their old numbers; there is no stage 2 any more, and stage 6 (Releas
 | task | 4, 5 | task.md | task/ | 200 |
 | hotfix | 4, 5 | hotfix.md | hotfix/ | 100 |
 
-Lanes from scripts/lib.mjs:29-51; line limits from `maxPrLines` in DEFAULT_CONFIG (scripts/lib.mjs:108).
+Lanes from scripts/lib.mjs:29-50; line limits from `maxPrLines` in DEFAULT_CONFIG (scripts/lib.mjs:175).
 
-1. The CLI's init command creates a light-lane feature at Define unless `--full` is given (scripts/sdlc.mjs:286). It is refused while the error budget is frozen, or while `wipLimit` gates wait on a person (scripts/sdlc.mjs:276-280).
-2. The bug and task commands start at Build in their one-document lanes. A hotfix is declared only by a person: hotfix is one of the human verbs the CLI refuses an agent (deployPatterns, scripts/lib.mjs:108).
+1. The CLI's init command creates a light-lane feature at Define unless `--full` is given (scripts/sdlc.mjs:292). It is refused while the error budget is frozen, or while `wipLimit` gates wait on a person (scripts/sdlc.mjs:279-283). `sdlc worktree <bug|task|light|full> <slug>` runs the same commands in a new worktree on the lane's branch.
+2. The bug and task commands start at Build in their one-document lanes. A hotfix is declared only by a person: hotfix is one of the human verbs the CLI refuses an agent (deployPatterns, scripts/lib.mjs:126).
 3. Kinds (`--kind a,b`, or the kind command): brownfield adds "## Current system" and characterisation tests; perf adds a budget and before and after benchmarks; api adds "## API changes"; data moves its sections into db-design.md, owned by the DBA at Design (scripts/lib.mjs:53-70).
-4. Each stage passes through its gate (see [[gates]]); `advanceFeature` (scripts/loop.mjs:263) moves to the lane's next stage via `nextStage` (scripts/lib.mjs:682). After Verify the feature is closed at a raised PR.
+4. Each stage passes through its gate (see [[gates]]); `advanceFeature` (scripts/loop.mjs:263) moves to the lane's next stage via `nextStage` (scripts/lib.mjs:709). After Verify the feature is closed at a raised PR.
 
 ## Rules that must hold
 
@@ -56,8 +57,8 @@ Lanes from scripts/lib.mjs:29-51; line limits from `maxPrLines` in DEFAULT_CONFI
 
 ## Gotchas
 
-- Symptom: a bug or task request prints WARNING lines instead of refusing. Cause: in those lanes missing evidence is advisory, because the PR review is the check (ADR-0009, scripts/sdlc.mjs:524). Do: still fill the sections; the reviewer sees the gaps.
-- Symptom: under autonomy a light feature jumps to full at Design by itself. Cause: with autonomy the move to full only adds checks, so the script makes it without a person (scripts/sdlc.mjs:551-560). Without autonomy the request is refused and a person moves it.
+- Symptom: a bug or task request prints WARNING lines instead of refusing. Cause: in those lanes missing evidence is advisory, because the PR review is the check (ADR-0009, scripts/sdlc.mjs:539). Do: still fill the sections; the reviewer sees the gaps.
+- Symptom: under autonomy a light feature jumps to full at Design by itself. Cause: with autonomy the move to full only adds checks, so the script makes it without a person (scripts/sdlc.mjs:570-579). Under the ADR-0010 default (no person gates) this is the normal path. Without autonomy the request is refused and a person moves it.
 - Symptom: a data feature started long ago has no db-design.md. Cause: features without `state.dataDoc` keep the legacy section homes so their approvals hold (scripts/lib.mjs:85-86). Do: leave them.
 
 ## Related
@@ -69,4 +70,4 @@ Lanes from scripts/lib.mjs:29-51; line limits from `maxPrLines` in DEFAULT_CONFI
 
 ## Open questions
 
-- `outcomeWindowDays` opens an outcome follow-up after release, but ADR-0008 removed Release. Does any lane still open one? Who might know: Arun; start at scripts/loop.mjs:217 (outcomeFollowUp).
+- None open. (Answered: a full or light feature opens its outcome follow-up when Verify completes, scripts/loop.mjs:263-273 via `outcomeFollowUp` at :217; bug, task and hotfix open none, :228.)
