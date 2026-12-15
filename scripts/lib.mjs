@@ -110,7 +110,10 @@ export function stageSpec(state, stage = state.stage, trusted = []) {
 // mutation only reads. Raising a PR, assigning it, labelling it and asking for review are the plugin's own
 // last step (ADR-0008), so a POST to those endpoints passes; merging, closing and editing do not.
 const GH_API = 'gh\\s+api\\b(?!\\s+graphql\\b(?!.*\\bmutation\\b))'
-const GH_RAISE = '\\s/?repos/[\\w.-]+/[\\w.-]+/(pulls|pulls/\\d+/requested_reviewers|issues/\\d+/(assignees|labels))(?![\\w/])'
+// Opening an issue and commenting on one pass too (guard-friction): both are undone by a person in a click.
+// The number may be xargs' {} or a shell variable, when the PR was raised in the same command.
+const GH_NUM = '(\\d+|\\{\\}|\\$\\{?\\w+\\}?)'
+const GH_RAISE = `\\s/?repos/[\\w.-]+/[\\w.-]+/(pulls|pulls/${GH_NUM}/requested_reviewers|issues|issues/${GH_NUM}/(assignees|labels|comments))(?![\\w/])`
 const GH_API_WRITES = [
   `${GH_API}(?!(?=.*(-X|--method)[\\s=]*POST\\b)(?=.*${GH_RAISE})).*(-X|--method)[\\s=]*(?!GET\\b)[A-Z]+`,
   `${GH_API}(?!.*(-X|--method)[\\s=]*[A-Z])(?!.*${GH_RAISE}).*\\s(-f|-F|--field|--raw-field|--input)(?=[\\s=])`,
@@ -150,6 +153,9 @@ export const DEFAULT_CONFIG = {
   // (guard-false-blocks): get_project_settings reads settings, it does not change them.
   mcpDenyPattern: '(merge|deploy|promote|rollback|release|publish|delete|apply|push|ruleset|protection|secret|setting|permission)',
   mcpReadPattern: '^(get|list|read|search|find|fetch|describe|query|view|count|show|preview)([_-]|[A-Z]|$)',
+  // Whole tool names the default pattern misreads (guard-friction): an artifact starts private to its owner,
+  // so publishing a version shares nothing, and the memory server holds the agent's own notes.
+  mcpSafePattern: '^mcp__(claude-artifacts__(publish_version|publish_files|edit_version)|memory__memory_\\w+)$',
   // MCP tools that act in a browser (navigate, click, type, run script, upload) ask a person unless listed
   // in mcpAllow: pages are content anyone can fill, and a browser can send data anywhere.
   // Computer use (computer_left_click, computer_type and the rest) controls the whole desktop, so it asks too.
@@ -476,8 +482,10 @@ export function changedFiles(dir, cfg = loadConfig(dir)) {
   const base = baseCommit(dir, cfg)
   if (!base) return []
   const tracked = git(`diff --numstat ${base}`, dir).split('\n').filter(Boolean).map(line => {
-    const [added, removed, file] = line.split('\t')
-    return { file, lines: (Number(added) || 0) + (Number(removed) || 0) }
+    // Only added lines count (guard-friction): a deletion is read at a glance, and counting it made a PR that
+    // retires code look too big. A changed line counts once, as the line that replaced it.
+    const [added, , file] = line.split('\t')
+    return { file, lines: Number(added) || 0 }
   })
   // New files not yet added count too, or a fresh file would slip past every limit.
   const fresh = git('ls-files --others --exclude-standard', dir).split('\n').filter(Boolean).map(file => {

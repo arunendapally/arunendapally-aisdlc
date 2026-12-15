@@ -1,0 +1,97 @@
+{
+  "feature": "guard-friction",
+  "lane": "bug",
+  "stage": 5,
+  "branch": "claude/project-thread-i65nul",
+  "createdAt": "2026-12-15T03:41:48.323Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-15T03:41:48.323Z",
+      "leftAt": "2026-12-15T03:51:39.845Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-15T03:51:39.845Z",
+      "leftAt": "2026-12-15T03:51:48.365Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-15T03:51:39.818Z",
+      "approvedAt": "2026-12-15T03:51:39.818Z",
+      "auto": true,
+      "fingerprint": "82c9b53810a620a2"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-15T03:51:48.306Z",
+      "approvedAt": "2026-12-15T03:51:48.306Z",
+      "auto": true,
+      "fingerprint": "82c9b53810a620a2"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-15T03:51:48.365Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 421,
+      "at": "2026-12-15T03:51:36.701Z",
+      "tree": "3bcf8f88c2e60c5a",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 421,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "c945b9cb944dccf9fb79fde656f941a18d5abba1",
+  "reproRedAt": "2026-12-15T03:42:43.045Z",
+  "sizeChecked": 63,
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "c945b9c",
+    "files": {
+      "tests/guard-friction.test.mjs": "79b801fd43a41b4f"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-15T03:51:46.489Z"
+  },
+  "lock": {
+    "files": {
+      "tests/guard-friction.test.mjs": "79b801fd43a41b4f"
+    },
+    "at": "2026-12-15T03:51:46.489Z"
+  },
+  "riskTier": "high",
+  "lastPacketHead": "c945b9c",
+  "ledgerIds": [],
+  "reviewedSha": "c945b9cb944dccf9fb79fde656f941a18d5abba1",
+  "reviewedFiles": [
+    "knowledge/guardrail-hooks.md",
+    "scripts/hooks/pre-tool.mjs",
+    "scripts/lib.mjs",
+    "tests/guard-false-blocks.test.mjs",
+    "tests/hooks.test.mjs",
+    "specs/guard-friction/bug.md",
+    "specs/guard-friction/review-packet.md",
+    "specs/guard-friction/review.md",
+    "specs/guard-friction/state.json",
+    "tests/guard-friction.test.mjs"
+  ],
+  "reviewedHashes": {
+    "knowledge/guardrail-hooks.md": "970120469131d933",
+    "scripts/hooks/pre-tool.mjs": "1ff80870bf78c272",
+    "scripts/lib.mjs": "d43a18ae5afc05c1",
+    "tests/guard-false-blocks.test.mjs": "a9c1bfa1e9b9464e",
+    "tests/hooks.test.mjs": "ace33896e472bfb1",
+    "tests/guard-friction.test.mjs": "79b801fd43a41b4f"
+  },
+  "closedAt": "2026-12-15T03:51:48.365Z"
+}
