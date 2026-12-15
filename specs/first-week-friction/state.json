@@ -1,24 +1,54 @@
 {
   "feature": "first-week-friction",
   "lane": "bug",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-xxgp40",
   "createdAt": "2026-12-15T04:02:15.727Z",
   "stages": {
     "4": {
-      "enteredAt": "2026-12-15T04:02:15.727Z"
+      "enteredAt": "2026-12-15T04:02:15.727Z",
+      "leftAt": "2026-12-15T04:08:50.340Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-15T04:08:50.340Z",
+      "leftAt": "2026-12-15T04:10:05.994Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-15T04:08:50.310Z",
+      "approvedAt": "2026-12-15T04:08:50.310Z",
+      "auto": true,
+      "fingerprint": "2af71a90a711964d"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-15T04:10:05.931Z",
+      "approvedAt": "2026-12-15T04:10:05.931Z",
+      "auto": true,
+      "fingerprint": "2af71a90a711964d"
+    }
+  },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-15T04:08:46.215Z",
+  "updatedAt": "2026-12-15T04:10:05.994Z",
   "gateRuns": {
     "4": {
       "ok": true,
       "count": 425,
       "at": "2026-12-15T04:08:46.179Z",
       "tree": "64baadb902d6db1c",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 425,
+      "at": "2026-12-15T04:10:05.624Z",
+      "tree": "61eed65d7ad1d94c",
       "runs": 1,
       "runtime": "v22.23.5"
     }
@@ -45,5 +75,45 @@
       "tests/first-week-friction.test.mjs": "658102172c9f6f83"
     },
     "at": "2026-12-15T04:07:13.272Z"
-  }
+  },
+  "sizeChecked": 27,
+  "riskTier": "medium",
+  "lastPacketHead": "7acf794",
+  "ledgerIds": [],
+  "reviewedSha": "7acf794d5a96b238ca98fcd26a6312d5926c0a06",
+  "reviewedFiles": [
+    "README.md",
+    "changelog.d/first-week-friction.md",
+    "docs/coming-from-scrum.md",
+    "docs/getting-started.md",
+    "scripts/sdlc.mjs",
+    "skills/org-ai-sdlc/templates/bug.md",
+    "skills/org-ai-sdlc/templates/design.md",
+    "skills/org-ai-sdlc/templates/hotfix.md",
+    "skills/org-ai-sdlc/templates/prd.md",
+    "skills/org-ai-sdlc/templates/task.md",
+    "specs/first-week-friction/bug.md",
+    "specs/first-week-friction/state.json",
+    "tests/first-week-friction.test.mjs",
+    "tests/pr-is-the-gate.test.mjs",
+    "tests/smooth.test.mjs",
+    "specs/first-week-friction/review-packet.md",
+    "specs/first-week-friction/review.md"
+  ],
+  "reviewedHashes": {
+    "README.md": "18b9c7ad0ada5243",
+    "changelog.d/first-week-friction.md": "645e7f5cbdc8990a",
+    "docs/coming-from-scrum.md": "fd4c2b70a454a952",
+    "docs/getting-started.md": "b18fcb00593128b3",
+    "scripts/sdlc.mjs": "0490f0649bac71ab",
+    "skills/org-ai-sdlc/templates/bug.md": "65c000c2f0761af7",
+    "skills/org-ai-sdlc/templates/design.md": "88c848c30cc4a081",
+    "skills/org-ai-sdlc/templates/hotfix.md": "9c9b44171d626e86",
+    "skills/org-ai-sdlc/templates/prd.md": "92529fed23925768",
+    "skills/org-ai-sdlc/templates/task.md": "855cf4d8cf48b988",
+    "tests/first-week-friction.test.mjs": "658102172c9f6f83",
+    "tests/pr-is-the-gate.test.mjs": "c164de6798f32405",
+    "tests/smooth.test.mjs": "4b07a19d5bcd3bc7"
+  },
+  "closedAt": "2026-12-15T04:10:05.994Z"
 }
