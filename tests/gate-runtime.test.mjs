@@ -8,7 +8,6 @@ import { makeRepo } from './helpers.mjs'
 
 const atBuild = (r, lane) => {
   r.sdlc(...(lane === 'bug' ? ['bug', 'demo', 'it breaks'] : ['init', 'demo']))
-  if (lane === 'bug') r.git('switch', '-q', '-c', 'bug/demo')
   r.setState('demo', { stage: 4, stages: { 4: { enteredAt: '2026-10-31T00:00:00Z' } } })
 }
 const state = r => JSON.parse(fs.readFileSync(`${r.repo}/specs/demo/state.json`, 'utf8'))

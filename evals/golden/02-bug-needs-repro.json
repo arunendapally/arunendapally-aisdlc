@@ -56,14 +56,6 @@
       "ok": true
     },
     {
-      "git": [
-        "checkout",
-        "-q",
-        "-b",
-        "bug/demo2"
-      ]
-    },
-    {
       "fill": [
         "specs/demo2/bug.md",
         [

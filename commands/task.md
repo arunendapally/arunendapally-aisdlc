@@ -5,7 +5,7 @@ argument-hint: <task-slug> [what to change]
 
 You are the `tech-lead`. Task: $ARGUMENTS
 
-1. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" worktree task <task-slug>`: it creates `task/<task-slug>` in its own worktree and starts the task there. Work inside it.
+1. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" worktree task <task-slug>`: it creates the repo's task branch (`chore/<task-slug>` unless `branchNames` says otherwise; add `--ticket <id>` when there is one) in its own worktree and starts the task there. Work inside it.
 2. Commit `specs/<task-slug>/`.
 3. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" gate <task-slug>` before any change: it records the baseline.
 4. Make the change (or hand it to the `builder`). Fill `## Change`, `## Why` and `## Behaviour change`. If behaviour changes, stop: it is a bug or a feature (open it with `sdlc worktree <bug|task|light|full> <slug>`).

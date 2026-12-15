@@ -32,13 +32,15 @@ claude plugin update ai-sdlc@arunendapally-aisdlc
 
 ## 2. Four steps to your first feature
 
-1. **Start the work.** The first time, in your product repo, run `sdlc init-repo`: it copies the repo kit in (section 6 lists it) and never overwrites a file that already exists. Then open the work in the lane that fits, on its own branch and worktree:
+1. **Start the work.** The first time, in your product repo, run `sdlc init-repo`: it copies the repo kit in (section 6 lists it) and never overwrites a file that already exists. Then open the work in the lane that fits. On a plain git branch:
 
    ```
-   sdlc worktree light saved-items
+   sdlc init saved-items --ticket ABC-123
    ```
 
-   In a Claude project, just ask the thread for the work; it opens the worktree for you.
+   On main, that creates `feature/ABC-123-saved-items` and switches to it; on a branch you already made, the work lives on that branch. `sdlc bug <slug>` and `sdlc task <slug>` do the same with `bugfix/` and `chore/` (a hotfix gets `hotfix/`). To run several pieces of work side by side, use `sdlc worktree light saved-items` instead: the same branch, in its own worktree under `.claude/worktrees/`. Your team's naming goes in `"branchNames"` in `.ai-sdlc/config.json`, for example `{ "bug": "fix/{ticket}-{slug}" }`; `{ticket}` comes from `--ticket` or `--issue` and is left out when there is none.
+
+   In a Claude project, just ask the thread for the work; it opens the branch for you.
 
 2. **Check your gate command** in `.ai-sdlc/config.json`. In a new repo `sdlc init-repo` sets `gateCommand` and `proofCommand` from what the repo holds (a `package.json` test script, `pyproject.toml`, `go.mod`, a .NET project); in a repo that already has a config it proposes them, and you set them in your terminal with `sdlc gate-command <command>` and `sdlc proof-command <command>`. The gate is the one command that runs your types, lint and tests, for example `"gateCommand": "npm run gate"`, or for Node's built-in runner `"node --test \"test/**/*.test.mjs\""` (quoted, so node expands it on every shell; on Node 22, `node --test test/` fails: a folder is read as a module). If your tests do not run on Node, set `runtimeCommand` too (for example `"python --version"`). Run it once by hand before the first feature. Agents cannot edit this file, so you do it. Build refuses to pass without it.
 

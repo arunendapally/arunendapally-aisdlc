@@ -31,19 +31,19 @@ export const LANES = {
   // The light lane has no design.md, so its design is "## Approach" in tasks.md (requirements, not solutions).
   light: { stages: [1, 4, 5], auto: [4, 5], headings: { 4: ['## Approach', '## Tasks'] } },
   bug: {
-    stages: [4, 5], auto: [4, 5], artefact: 'bug.md', branch: 'bug',
+    stages: [4, 5], auto: [4, 5], artefact: 'bug.md',
     headings: { 4: BUG_BUILD, 5: [...BUG_BUILD, ...SMALL_VERIFY] },
     owners: { 4: 'checks (repro red, gate green, small diff)' },
   },
   hotfix: {
-    stages: [4, 5], auto: [4, 5], artefact: 'hotfix.md', branch: 'hotfix',
+    stages: [4, 5], auto: [4, 5], artefact: 'hotfix.md',
     headings: { 4: HOTFIX_BUILD, 5: [...HOTFIX_BUILD, ...SMALL_VERIFY], 6: [...HOTFIX_BUILD, ...SMALL_VERIFY, '## Probes', '## Follow-up'] },
     owners: { 4: 'checks (gate green, small diff)' },
   },
 }
 
 LANES.task = {
-  stages: [4, 5], auto: [4, 5], artefact: 'task.md', branch: 'task',
+  stages: [4, 5], auto: [4, 5], artefact: 'task.md',
   headings: { 4: ['## Change', '## Why', '## Behaviour change'], 5: ['## Change', '## Why', '## Behaviour change', ...SMALL_VERIFY] },
   owners: { 4: 'checks (gate green, small diff)' },
 }
@@ -123,6 +123,9 @@ export const DEFAULT_CONFIG = {
   specsDir: 'specs',
   bannedText: ['\u2014'],
   protectedBranches: ['main', 'master'],
+  // The branch a new piece of work gets (branch-convention): {slug} is its name, {ticket} the tracker id
+  // from --ticket or --issue, dropped with its separator when there is none. A repo sets its own.
+  branchNames: { full: 'feature/{ticket}-{slug}', light: 'feature/{ticket}-{slug}', bug: 'bugfix/{ticket}-{slug}', task: 'chore/{ticket}-{slug}', hotfix: 'hotfix/{ticket}-{slug}' },
   denyPaths: ['.ai-sdlc/**', '.claude/settings*.json', '**/.env', '**/.env.*', '**/*.pem', '**/*.key', '**/id_rsa*', '**/*.tfstate', '**/*.tfstate.*'],
   askPaths: ['.github/workflows/**', '.github/CODEOWNERS', 'CODEOWNERS', '.claude/agents/**', '.claude/hooks/**', '.mcp.json'],
   highRiskPaths: ['**/auth/**', '**/payments/**', '**/migrations/**', 'infra/**', 'terraform/**'],
@@ -292,7 +295,7 @@ export function loadConfig(dir) {
   cfg.mcpDenyRepoPattern = own.mcpDenyPattern ?? null
   cfg.mcpReadPattern = DEFAULT_CONFIG.mcpReadPattern
   cfg.denialCap = Math.max(1, Math.min(DEFAULT_CONFIG.denialCap, Number(own.denialCap) || DEFAULT_CONFIG.denialCap))
-  for (const key of ['maxPrLines', 'reviewSlaHours', 'outcomeWindowDays']) cfg[key] = { ...DEFAULT_CONFIG[key], ...(own[key] ?? {}) }
+  for (const key of ['maxPrLines', 'reviewSlaHours', 'outcomeWindowDays', 'branchNames']) cfg[key] = { ...DEFAULT_CONFIG[key], ...(own[key] ?? {}) }
   return cfg
 }
 
@@ -632,13 +635,22 @@ export function copyTemplate(dir, feature, name) {
   return path.relative(dir, to).split(path.sep).join('/')
 }
 
+// The repo's branch convention for a lane (branch-convention). A missing ticket takes its separator with it.
+export function branchName(cfg, lane, slug, ticket) {
+  const pattern = cfg.branchNames?.[lane] ?? DEFAULT_CONFIG.branchNames[lane] ?? 'feature/{ticket}-{slug}'
+  const t = ticket ? String(ticket).trim().replace(/[^\w.-]+/g, '-') : ''
+  let name = pattern.replace(/\{slug\}/g, slug)
+  name = t ? name.replace(/\{ticket\}/g, t) : name.replace(/[-_]?\{ticket\}[-_]?/g, m => (m.startsWith('-') || m.startsWith('_')) && (m.endsWith('-') || m.endsWith('_')) ? m[0] : '')
+  return name.replace(/\/{2,}/g, '/').replace(/^\/|\/$/g, '')
+}
+
 // One way to create a feature, whoever starts it.
 export function createFeature(dir, { feature, lane = 'full', stage, branch, extra = {} }) {
   const now = new Date().toISOString()
   const first = stage ?? LANES[lane].stages[0]
   const state = {
     feature, lane, stage: first,
-    branch: branch ?? `${LANES[lane].branch ?? 'feature'}/${feature}`,
+    branch: branch ?? branchName(loadConfig(dir), lane, feature),
     createdAt: now,
     stages: { [first]: { enteredAt: now } },
     gates: {},
