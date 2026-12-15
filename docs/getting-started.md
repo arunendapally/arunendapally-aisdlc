@@ -1,6 +1,6 @@
 # Getting started with the AI SDLC plugin
 
-From install to your first feature. You need Claude Code, Node 22, git and the GitHub CLI (`gh`) in the product repo you want to run it in. Sections 1 to 3 are all you need to start; section 6 sets it up for a team. The full process, and why it works the way it does, is in [org-ai-sdlc-process.md](org-ai-sdlc-process.md).
+From install to your first feature. You need Claude Code, Node 22, git and the GitHub CLI (`gh`) in the product repo you want to run it in. Sections 1 to 3 are all you need to start; section 6 sets it up for a team. Used to Scrum or SAFe? Read [coming-from-scrum.md](coming-from-scrum.md) first: it maps stories, acceptance criteria and the Definition of Done onto the plugin. The full process, and why it works the way it does, is in [org-ai-sdlc-process.md](org-ai-sdlc-process.md).
 
 ## 1. Install
 

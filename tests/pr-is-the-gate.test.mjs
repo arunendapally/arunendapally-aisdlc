@@ -13,9 +13,9 @@ test('a repo with no person gates passes Define on its checks, with the intent w
   r.put('specs/demo/prd.md', INTENT + READY_PRD)
   r.put('specs/demo/acceptance.feature', READY_FEATURE)
   const out = r.sdlc('request', 'demo').out
-  assert.match(out, /passed on checks \(autonomy granted by the PR review\)/)
+  assert.match(out, /passed on checks \(a person decides at the PR review\)/)
   assert.equal(r.state('demo').stage, 4)
-  assert.match(r.sdlc('status').out, /the PR review is where a person decides \(ADR-0010\)/)
+  assert.match(r.sdlc('status').out, /the PR review is where a person decides\./)
   assert.doesNotMatch(r.sdlc('status').out, /AUTONOMY:/)
 })
 

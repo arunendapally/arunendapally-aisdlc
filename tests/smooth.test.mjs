@@ -94,7 +94,7 @@ test('F-20 and F-21 a refused request leaves a trace in status, and says what to
   r.sdlc('request', 'demo')
   assert.match(r.sdlc('status', 'demo').out, /last request refused .*how to undo this/)
   r.say('sdlc autonomy on a demo with no users')
-  assert.match(r.sdlc('request', 'demo').out, /Under autonomy no one approves around a check: fix each reason above and request again/)
+  assert.match(r.sdlc('request', 'demo').out, /No one approves around a check: fix each reason above and request again/)
   r.fill('specs/demo/bug.md', BUG, PRE)
   r.sdlc('request', 'demo')
   assert.doesNotMatch(r.sdlc('status', 'demo').out, /last request refused/)
