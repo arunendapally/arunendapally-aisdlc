@@ -1,0 +1,49 @@
+{
+  "feature": "first-week-friction",
+  "lane": "bug",
+  "stage": 4,
+  "branch": "claude/project-thread-xxgp40",
+  "createdAt": "2026-12-15T04:02:15.727Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-15T04:02:15.727Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-15T04:08:46.215Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 425,
+      "at": "2026-12-15T04:08:46.179Z",
+      "tree": "64baadb902d6db1c",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 425,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "9f61e03576db02a994a6172a32e47a12d5db45b8",
+  "reproRedAt": "2026-12-15T04:03:14.133Z",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "8b9dbd8",
+    "files": {
+      "tests/first-week-friction.test.mjs": "658102172c9f6f83"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-15T04:07:13.272Z"
+  },
+  "lock": {
+    "files": {
+      "tests/first-week-friction.test.mjs": "658102172c9f6f83"
+    },
+    "at": "2026-12-15T04:07:13.272Z"
+  }
+}

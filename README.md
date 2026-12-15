@@ -22,6 +22,7 @@ The first start sets the repo's test and proof checks from what the repo holds (
 
 - **Step by step:** [docs/getting-started.md](docs/getting-started.md)
 - **How it works:** [docs/org-ai-sdlc-process.md](docs/org-ai-sdlc-process.md)
+- **Coming from Scrum or SAFe:** [docs/coming-from-scrum.md](docs/coming-from-scrum.md)
 - **What changed:** [CHANGELOG.md](CHANGELOG.md)
 
 The article below is the original one-developer story the plugin grew from.

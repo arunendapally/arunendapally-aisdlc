@@ -380,7 +380,17 @@ const commands = {
     const file = path.join(dir, cfg.specsDir, feature, stageSpec(state, 5).artefact)
     if (!fs.existsSync(file)) fail(`No ${relPath(dir, file)} to use as the PR body.`)
     const text = stripComments(fs.readFileSync(file, 'utf8'))
-    const body = text.slice(Math.max(0, text.indexOf('## '))).replace(/\n{3,}/g, '\n\n').trim() + '\n'
+    // A section left empty shows as such and is named (first-week-friction): a reviewer never gets bare headings.
+    const empty = []
+    const body = text.slice(Math.max(0, text.indexOf('## '))).split(/^(?=## )/m)
+      .map(part => {
+        const [head, ...lines] = part.split('\n')
+        if (!head.startsWith('## ') || lines.join('').trim()) return part
+        empty.push(head.trim())
+        return `${head}\n\n_Not filled in._\n\n`
+      })
+      .join('').replace(/\n{3,}/g, '\n\n').trim() + '\n'
+    if (empty.length) console.log(`Not filled in: ${empty.join(', ')}. The PR body says so: fill them in there, or in the document before the PR.`)
     // A bug or task document has no Summary: its Fix or Change says what the PR does.
     const firstLine = h => (section(text, h) ?? '').trim().split('\n')[0]?.trim()
     const title = firstLine('## Summary') || firstLine('## Fix') || firstLine('## Change') || feature
@@ -419,6 +429,15 @@ const commands = {
     const base = baseRef(dir, cfg) ?? 'HEAD'
     const add = spawnSync('git', ['worktree', 'add', '-b', branch, where, base], { cwd: dir, encoding: 'utf8' })
     if (add.status !== 0) fail(`git worktree add failed: ${(add.stderr || add.stdout).trim()}`)
+    // Worktrees live inside the repo, so keep them out of its git status (first-week-friction): untracked,
+    // "git add -A" in the main checkout commits each one as an embedded repo. The local exclude, not .gitignore.
+    const common = git('rev-parse --path-format=absolute --git-common-dir', dir)
+    const exclude = common && path.join(common, 'info', 'exclude')
+    if (exclude && !(fs.existsSync(exclude) ? fs.readFileSync(exclude, 'utf8') : '').split(/\r?\n/).includes('/.claude/worktrees/')) {
+      fs.mkdirSync(path.dirname(exclude), { recursive: true })
+      const had = fs.existsSync(exclude) ? fs.readFileSync(exclude, 'utf8') : ''
+      fs.writeFileSync(exclude, `${had}${had && !had.endsWith('\n') ? '\n' : ''}/.claude/worktrees/\n`)
+    }
     const issue = flag('issue')
     const r = spawnSync('node', [fileURLToPath(import.meta.url), ...start, ...(issue && lane === 'bug' ? ['--issue', issue] : [])], { cwd: where, encoding: 'utf8' })
     console.log(`${(r.stdout + r.stderr).trim()}\nWorktree: ${where} on ${branch} from ${base}. Work there.`)
@@ -597,7 +616,7 @@ const commands = {
       // With autonomy, the agent writes the intent into the PRD itself; it is still required.
       const prdText = fs.existsSync(prd) ? fs.readFileSync(prd, 'utf8') : ''
       if (state.intent && prdText) fs.writeFileSync(prd, withIntent(prdText, state.intent))
-      else if (granted && !section(prdText, '## Intent')) missing.push('the PRD has no "## Intent" (change, smallest, drop if): with autonomy the agent writes it, and the request still checks it')
+      else if (granted && !section(prdText, '## Intent')) missing.push('the PRD has no "## Intent" (change, smallest, drop if): write the person\'s own words there, from the story or the ask')
       else if (!granted && !state.intent) missing.push(`no intent from a person yet. Run "sdlc ask ${feature}" and ask its three questions with the question tool`)
       const slices = state.capability && path.join(dir, cfg.specsDir, state.capability, 'slices.md')
       if (slices && fs.existsSync(slices)) missing.push(...roadmapProblems(fs.readFileSync(slices, 'utf8'), feature).map(p => `${state.capability}/slices.md: ${p}`))
@@ -721,7 +740,7 @@ const commands = {
     if (missing.length) {
       state.lastRefusal = { stage: state.stage, at: new Date().toISOString(), reasons: missing.slice(0, 5) }
       writeState(dir, state)
-      fail(`${spec.name} cannot be requested:\n- ${missing.join('\n- ')}${granted ? '\nUnder autonomy no one approves around a check: fix each reason above and request again. A check you believe is wrong is a finding for the plugin (record it for the retro), never a reason to work around it.' : ''}`)
+      fail(`${spec.name} cannot be requested:\n- ${missing.join('\n- ')}${granted ? '\nNo one approves around a check: fix each reason above and request again. A check you believe is wrong is a finding for the plugin (record it for the retro), never a reason to work around it.' : ''}`)
     }
     delete state.lastRefusal
     const gate = state.gates[state.stage]
@@ -740,7 +759,9 @@ const commands = {
       state.gates[state.stage] = { status: 'approved', by: `checks: ${earned}`, requestedAt: now, approvedAt: now, auto: true, fingerprint: gateFingerprint(dir, state, state.stage, cfg) }
       if ([1, 3].includes(state.stage)) state.revisions = { ...state.revisions, [state.stage]: (state.revisions?.[state.stage] ?? 0) + 1 }
       audit(dir, { event: 'auto', feature, stage: state.stage, revision: state.revisions?.[state.stage] ?? null, by: `checks: ${earned}` })
-      return console.log(`${spec.name} passed on checks (${earned}) in the ${state.lane} lane. ${advanceFeature(dir, state)}`)
+      // Plain words on screen (first-week-friction): "autonomy granted by the PR review" is the record, not the message.
+      const why = earned.endsWith('by the PR review') ? 'a person decides at the PR review' : earned
+      return console.log(`${spec.name} passed on checks (${why}) in the ${state.lane} lane. ${advanceFeature(dir, state)}`)
     }
     // The approval covers what was checked: the gate lapses if that changes before a human approves.
     state.gates[state.stage] = { status: 'waiting', requestedAt: now, fingerprint: gateFingerprint(dir, state, state.stage, cfg) }
@@ -960,7 +981,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     const features = feature ? [need()] : listFeatures(dir)
     if (rest.includes('--json') || feature === '--json') return console.log(JSON.stringify(features, null, 2))
     const granted = autonomy(dir)
-    if (granted?.byDefault) console.log('Gates pass on their checks; the PR review is where a person decides (ADR-0010).')
+    if (granted?.byDefault) console.log('Gates pass on their checks; the PR review is where a person decides.')
     else if (granted) console.log(`AUTONOMY: granted by ${granted.by} on ${granted.at.slice(0, 10)}: "${granted.reason}". Gates pass on their checks.`)
     // Each capability with its slices (issue #28): a slice that is a feature shows its stage, one not
     // started shows the status written in slices.md.
@@ -1343,6 +1364,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
       if (owner) fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/@your-org\/[\w-]+(\s+@your-org\/[\w-]+)*/g, `@${owner}`))
       else console.log('.github/CODEOWNERS names placeholder teams (@your-org/...): replace them with real owners, or GitHub enforces no code owner.')
     }
+    if (copied.length) console.log('Commit these files on a branch and merge them before your first "sdlc worktree": a worktree starts from the remote\'s main, so until then it, and your teammates, do not have them.')
     if (!ci) console.log('No CI files added (.github workflows, rulesets, CODEOWNERS): a team repo whose CI should enforce the gates runs "sdlc init-repo --ci".')
     if (ownConstitution) console.log(`Kept this repo's constitution, ${ownConstitution}: no CONSTITUTION.md added.`)
     // The checks, from what the repo already is (unattended-runs R3): written only into a config this run

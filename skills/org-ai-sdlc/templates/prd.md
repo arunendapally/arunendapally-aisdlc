@@ -1,6 +1,6 @@
 # PRD: <feature>
 
-<!-- Define. Owner: product-owner agent. Gate: the product lead, asked with "sdlc ask <feature>"; under autonomy it passes on its checks.
+<!-- Define. Owner: product-owner agent. Gate: passes on its checks, unless the repo names a person in gateOwners (asked with "sdlc ask <feature>").
      One approval covers this PRD and acceptance.feature; the approver judges it in two minutes.
      Requirements, not solutions: what people and the business need, and why, in words a user would
      recognise. A requirement stays true whatever we build; if it would change under a different design,
