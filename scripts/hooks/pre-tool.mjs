@@ -104,7 +104,7 @@ if (held && !READ_ONLY.includes(tool) && tool !== 'AskUserQuestion') {
 
 // The default is judged on the action alone, and never on a read; a repo's own pattern on the whole name.
 const mcpAction = tool.split('__').pop()
-const mcpHuman = () => (!new RegExp(cfg.mcpReadPattern).test(mcpAction[0]?.toLowerCase() + mcpAction.slice(1)) && new RegExp(DEFAULT_CONFIG.mcpDenyPattern, 'i').test(mcpAction)) ||
+const mcpHuman = () => (!new RegExp(DEFAULT_CONFIG.mcpSafePattern).test(tool) && !new RegExp(cfg.mcpReadPattern).test(mcpAction[0]?.toLowerCase() + mcpAction.slice(1)) && new RegExp(DEFAULT_CONFIG.mcpDenyPattern, 'i').test(mcpAction)) ||
   (cfg.mcpDenyRepoPattern && new RegExp(cfg.mcpDenyRepoPattern, 'i').test(tool))
 if (tool.startsWith('mcp__') && mcpHuman() && !cfg.mcpAllow.includes(tool)) {
   deny(`${tool} looks like it merges, deploys or changes settings. That is a human action; add it to mcpAllow in .ai-sdlc/config.json only if it is safe.`, 'mcp')
@@ -123,10 +123,25 @@ if (tool.startsWith('mcp__') && new RegExp(cfg.mcpAskPattern, 'i').test(tool.spl
 }
 
 // Reading order (failure F2): a large file is read in slices, so the context goes to what governs.
+// An image, a PDF or any other binary cannot be read in slices, so it is never refused (guard-friction).
+// Project uploads have no extension, so the first bytes decide: a NUL byte or a known image or PDF header.
+const BINARY_EXT = /\.(png|jpe?g|gif|webp|bmp|ico|tiff?|heic|avif|pdf|ipynb|zip|gz|tgz|7z|jar|wasm|woff2?|ttf|otf|mp[34]|mov|wav|exe|dll|so|dylib|bin)$/i
+const isBinary = full => {
+  if (BINARY_EXT.test(full)) return true
+  const fd = fs.openSync(full, 'r')
+  try {
+    const head = Buffer.alloc(8000)
+    const n = fs.readSync(fd, head, 0, head.length, 0)
+    const b = head.subarray(0, n)
+    return b.includes(0) || ['\x89PNG', '\xFF\xD8\xFF', 'GIF8', '%PDF', 'RIFF'].some(m => b.subarray(0, m.length).equals(Buffer.from(m, 'binary')))
+  } finally {
+    fs.closeSync(fd)
+  }
+}
 const tooBig = full => {
   try {
     const stat = fs.statSync(full)
-    if (!stat.isFile()) return null
+    if (!stat.isFile() || isBinary(full)) return null
     const lines = stat.size > cfg.maxReadBytes ? Infinity : fs.readFileSync(full, 'utf8').split('\n').length
     return stat.size > cfg.maxReadBytes || lines > cfg.maxReadLines ? { size: stat.size, lines } : null
   } catch {
@@ -134,7 +149,7 @@ const tooBig = full => {
   }
 }
 const sliceAdvice = (file, big) => `${file} is ${big.lines === Infinity ? `${Math.round(big.size / 1024)}KB` : `${big.lines} lines`}: read the implementation that governs it first, then this file in slices, for example Read with offset 1 and limit 200, or Grep for what you need.`
-if (tool === 'Read' && ti.file_path && ti.limit === undefined && ti.offset === undefined) {
+if (tool === 'Read' && ti.file_path && ti.limit === undefined && ti.offset === undefined && ti.pages === undefined) {
   const big = tooBig(path.resolve(dir, ti.file_path))
   if (big) deny(sliceAdvice(relPath(dir, ti.file_path), big), 'read-slices')
 }
@@ -187,8 +202,14 @@ const testLock = target => {
 const unquote = a => a.replace(/^["']|["']$/g, '')
 const shellWrites = t => {
   const out = [...t.matchAll(/(?:^|[^<>])>>?\s*("[^"]+"|'[^']+'|[^\s;&|]+)/g)].map(m => unquote(m[1]))
-  const w = t.trim().split(/\s+/).map(unquote)
-  if (/^(mv|rm|tee|touch|truncate|Move-Item|Remove-Item|Set-Content|Add-Content|Out-File)$/i.test(w[0]) || (w[0] === 'sed' && w.some(a => /^(-i|--in-place)/.test(a)))) out.push(...w.slice(1))
+  const w = (t.trim().match(/"[^"]*"|'[^']*'|\S+/g) ?? []).map(unquote)
+  if (/^(mv|rm|tee|touch|truncate|Move-Item|Remove-Item|Set-Content|Add-Content|Out-File)$/i.test(w[0])) out.push(...w.slice(1))
+  // sed -i writes its files, not its script: the script is the first operand, unless -e or -f gave it.
+  if (w[0] === 'sed' && w.some(a => /^(-i|--in-place)/.test(a))) {
+    const given = w.some(a => /^(-e|-f|--expression|--file)/.test(a))
+    const ops = w.slice(1).filter((a, i, all) => !a.startsWith('-') && !/^(-e|-f|--expression|--file)$/.test(all[i - 1] ?? ''))
+    out.push(...(given ? ops : ops.slice(1)))
+  }
   if (/^(cp|Copy-Item)$/i.test(w[0])) out.push(w.at(-1))
   return out
 }
@@ -322,7 +343,9 @@ if (tool === 'Bash' || tool === 'PowerShell') {
   // A person's command is judged in what each segment runs (guard-false-blocks): a segment that only reads
   // runs nothing, and a quoted heredoc written to a note (.md or .txt) or a commit message is text. A
   // heredoc written to any other file may be run next, so its body is judged with the segment.
-  const note = p => isData(p) && (writeTarget(p) === undefined || /\.(md|markdown|txt)$/i.test(writeTarget(p)))
+  // Like the Write tool (guard-friction): a source or test file is text, a script (scriptPaths) or a file with
+  // no extension may be run as it is, so its body is judged.
+  const note = p => isData(p) && (writeTarget(p) === undefined || (/\.\w+$/.test(path.basename(writeTarget(p))) && !matches(relPath(cwdNow, writeTarget(p)).toLowerCase(), cfg.scriptPaths)))
   const runs = p => (ghText(p) ? blankText(p.text) : note(p) ? p.text : [p.text, ...p.heredocs.map(h => h.body)].join('\n'))
   // A segment that may run what another segment prints (a shell, an interpreter, xargs, eval) makes the
   // whole line count, as before: grep "<verb>" notes | sh runs the verb.
@@ -343,6 +366,7 @@ if (tool === 'Bash' || tool === 'PowerShell') {
   // settings.json only as a name of its own: .NET's appsettings.json is not Claude's settings.
   // Paths, not words: PAUSED and BUDGET_FROZEN live under .ai-sdlc (ADR-0009).
   const guardrail = /(state\.json|\.ai-sdlc|(^|[^\w.-])settings(\.local)?\.json|\.github[\\/]workflows|CODEOWNERS)/i
+  const SIMPLE_WRITER = /^(sed|cp|mv|tee|touch|truncate|echo|printf|cat|Copy-Item|Move-Item|Set-Content|Add-Content|Out-File)(\s|$)/i
   // Sending output to /dev/null, or stderr to stdout, writes no file (finding G1 of the unit-converter
   // run). Exact bytes only: ASCII space or tab around it, lower case. Process substitution runs code.
   const plain = t => noWrite(t.replace(/<<-?\s*'\w+'/g, ''))
@@ -378,10 +402,30 @@ if (tool === 'Bash' || tool === 'PowerShell') {
       const where = knownBase(c.slice(0, Math.max(0, c.indexOf(p.text))) + p.text) ? whereIs(t, cwdNow) : null
       const r = where && path.relative(cleanWorktree ? at : dir, where).replace(/\\/g, '/')
       const own = where && !r.startsWith('..') && !path.isAbsolute(r) && (r !== '' || rootOk) && !/^\.git(\/|$)/.test(r)
-      if (!own) deny(`"${c.slice(0, 60)}" deletes ${t || 'what it is fed'}, ${where ? 'which is this repo itself, its history or a folder outside it' : 'a path the guard cannot resolve'} (${dir}). Agents delete trees only inside the repo they work in.`, 'delete-outside')
+      // A scratch folder in the temp directory is the agent's own (guard-friction): never the temp directory
+      // itself, and never a checkout or anything inside one. A repo that itself lives there has neighbours that
+      // are someone else's, so it keeps the old rule.
+      const inside = (base, p) => !path.relative(base, p).startsWith('..') && !path.isAbsolute(path.relative(base, p))
+      const inTmp = where && !inside(os.tmpdir(), dir) && path.relative(os.tmpdir(), where)
+      const holdsCheckout = () => {
+        try {
+          return fs.readdirSync(where, { withFileTypes: true }).some(e => e.isDirectory() && fs.existsSync(path.join(where, e.name, '.git')))
+        } catch {
+          return false
+        }
+      }
+      const scratch = inTmp && !inTmp.startsWith('..') && !path.isAbsolute(inTmp) && !repoAt(where) && !holdsCheckout()
+      if (!own && !scratch) deny(`"${c.slice(0, 60)}" deletes ${t || 'what it is fed'}, ${where ? 'which is this repo itself, its history or a folder outside it' : 'a path the guard cannot resolve'} (${dir}). Agents delete trees only inside the repo they work in.`, 'delete-outside')
     }
     if (target && (matches(target, cfg.denyPaths) || matches(target, cfg.askPaths))) deny(`${target} is a guardrail, CI or ownership file: a shell write to it is never allowed. Use the Write tool, which asks a human.`, 'guardrail-command')
-    if (guardrail.test(code(p)) && !exempt(p) && mayWrite(p)) deny('Commands may not touch feature state, guardrails, settings, CI or ownership files. To read a feature\'s state, run "sdlc status <feature> --json" or use the Read tool. Otherwise use sdlc.mjs, or ask a human.', 'guardrail-command')
+    // A plain writer (sed -i, a redirect, cp, mv, tee) writes only the files it names, so those are judged,
+    // not the text it carries: a doc that mentions state.json is not state.json (guard-friction). sed's own
+    // w command writes the file after it and e runs it, so a guardrail path there keeps the old text check.
+    const plainWriter = !p.unsure && !inlineProgram(p) && quotedOnly(p) && SIMPLE_WRITER.test(p.text) && !/`|\$\(|[<>]\(/.test(p.text) &&
+      !new RegExp(`(^|[^A-Za-z])[we]\\s*\\S*${guardrail.source}`, 'i').test(p.text)
+    if (plainWriter) {
+      if ([target, ...shellWrites(p.text)].some(t => t && guardrail.test(t))) deny(`"${c.slice(0, 60)}" writes a feature state, guardrail, settings, CI or ownership file. Change feature state through sdlc.mjs; a person edits the rest.`, 'guardrail-command')
+    } else if (guardrail.test(code(p)) && !exempt(p) && mayWrite(p)) deny('Commands may not touch feature state, guardrails, settings, CI or ownership files. To read a feature\'s state, run "sdlc status <feature> --json" or use the Read tool. Otherwise use sdlc.mjs, or ask a human.', 'guardrail-command')
   }
   const single = !/[;&|`$<>]/.test(c.replace(/^node\s+"[^"]*"/, 'node x'))
   // A whole-file dump of a large file is the same mistake as a full Read.

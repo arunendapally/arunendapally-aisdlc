@@ -262,7 +262,9 @@ test('a read of guardrail folders may silence or merge its errors; a real redire
   assert.equal(bash('cat .ai-sdlc/config.json 2> /dev/null | head -5'), 'allow')
   assert.equal(bash('ls .ai-sdlc >/dev/null 2>&1'), 'allow')
   assert.equal(bash('stat .ai-sdlc 2>/dev/null'), 'allow')
-  assert.equal(bash('cat .ai-sdlc/config.json 2>/dev/null > copy.json'), 'deny', 'a stdout redirect is still a write')
+  // guard-friction: a plain writer is judged on the files it writes, so copying a guardrail file out is a read.
+  assert.equal(bash('cat .ai-sdlc/config.json 2>/dev/null > copy.json'), 'allow', 'a copy out writes copy.json only')
+  assert.equal(bash('cat copy.json 2>/dev/null > .ai-sdlc/config.json'), 'deny', 'a stdout redirect into it is still a write')
   assert.equal(bash('echo x 2>&1 > .ai-sdlc/config.json'), 'deny')
   assert.equal(bash('ls .ai-sdlc 2>/tmp/err.log'), 'deny', 'stderr to a file is a write')
   assert.equal(bash('ls .ai-sdlc 2>nul'), 'deny', 'in bash, nul is a file')

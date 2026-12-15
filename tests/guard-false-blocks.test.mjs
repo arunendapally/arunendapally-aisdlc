@@ -22,8 +22,8 @@ test('an MCP tool is judged on its action, and a read is never a human action', 
   const mcp = t => r.tool(t, {}).decision
   for (const t of ['mcp__hearthbot__get_project_settings', 'mcp__Google_Drive__get_file_permissions', 'mcp__Vercel__get_flag_settings',
     'mcp__release-notes__summarize', 'mcp__Vercel__list_deployments']) assert.equal(mcp(t), 'allow', t)
-  for (const t of ['mcp__github__merge_pull_request', 'mcp__x__update_settings', 'mcp__memory__memory_delete', 'mcp__Vercel__create_deployment',
-    'mcp__claude-artifacts__publish_version']) assert.equal(mcp(t), 'deny', t)
+  // guard-friction moved memory_delete and an artifact's publish_version to allowed: see tests/guard-friction.test.mjs.
+  for (const t of ['mcp__github__merge_pull_request', 'mcp__x__update_settings', 'mcp__Vercel__create_deployment']) assert.equal(mcp(t), 'deny', t)
 })
 
 test('computer use asks a person, like a browser action', () => {
