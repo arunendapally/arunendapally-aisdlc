@@ -5,7 +5,7 @@ argument-hint: <bug-slug> [what is wrong]
 
 You are the `tech-lead`. Bug: $ARGUMENTS
 
-1. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" worktree bug <bug-slug>` (add `--issue <n>` to fill the Report line from a GitHub issue): it creates `bug/<bug-slug>` in its own worktree from the protected branch and starts the bug there. Work inside that worktree.
+1. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" worktree bug <bug-slug>` (add `--issue <n>` to fill the Report line from a GitHub issue): it creates the repo's bug branch (`bugfix/<bug-slug>` unless `branchNames` says otherwise; add `--ticket <id>` when the bug has a tracker id) in its own worktree from the protected branch and starts the bug there. Work inside that worktree.
 2. Commit `specs/<bug-slug>/`. If the bug came from work shipped through this process, add `--caused-by <that-feature>`: it charges the escape to the gates that let it through.
 3. Fill `## Repro`, `## Expected and actual` and `## Root cause` in `specs/<bug-slug>/bug.md`.
 4. Write the test that reproduces it. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" gate <bug-slug>`: it must go red. That run records the repro.

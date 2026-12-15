@@ -7,7 +7,7 @@ You are the `sre`, with the `tech-lead`. Hotfix: $ARGUMENTS
 
 A hotfix exists only after a human typed `sdlc hotfix <slug> <what is broken>`. If `specs/<slug>/state.json` does not show the hotfix lane, stop and ask the human to declare it. Agents cannot.
 
-1. Create `hotfix/<slug>` in its own worktree from the protected branch. Commit `specs/<slug>/`.
+1. Create the hotfix branch the declaration named (`hotfix/<slug>` unless `branchNames` says otherwise) in its own worktree from the protected branch. Commit `specs/<slug>/`.
 2. Fill `## Incident` and `## Rollback` in `specs/<slug>/hotfix.md` first: if the fix fails, the way back must already be written.
 3. If a repro test is quick, write it and run `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" gate <slug>` to see it red. Speed matters more than a repro here; say in `## Test results` if you skipped it.
 4. The `builder` makes the smallest change that stops the harm (limit 100 lines). Dependency, schema, CI or infra edits need the on-call engineer's yes; the hook asks.

@@ -30,7 +30,6 @@ test('item 1: a person sets the gate once with gate-command; an agent cannot', (
 test('item 1: with no gateCommand the gate prints the command for PowerShell and for sh', () => {
   const r = makeRepo()
   r.sdlc('task', 'demo')
-  r.git('checkout', '-q', '-b', 'task/demo')
   const out = r.sdlc('gate', 'demo').out
   assert.match(out, /PowerShell: node "[^"]+sdlc\.mjs" gate-command "npm test"/)
   assert.match(out, /sh: +node '[^']+sdlc\.mjs' gate-command 'npm test'/)

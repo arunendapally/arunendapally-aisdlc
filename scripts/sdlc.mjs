@@ -6,7 +6,7 @@ import path from 'node:path'
 import os from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
-import { STAGES, root, git, loadConfig, readState, writeState, listFeatures, missingHeadings, isFrozen, destructiveMigrations,
+import { STAGES, root, git, gitOk, branchName, loadConfig, readState, writeState, listFeatures, missingHeadings, isFrozen, destructiveMigrations,
   stageSpec, section, stripComments, matches, changedFiles, changedLines, createFeature, copyTemplate, TEMPLATES, overdueGates, overduePostmortems,
   KINDS, trustedGates, promotable, readTrust, writeTrust, lessonPaid, lessonProblem, lessonsOwed, audit, withIntent, INTENT_PARTS, autonomy, designDoc, BRANCH_AUTO, branchAutoBlock, overviewFile, decisionProblems, openDoneItems, slicesOf, roadmapProblems, LANES, baseCommit, baseRef, configFile, codeTree, mainWorktree, relPath, detectChecks, setCheck } from './lib.mjs'
 import { check, conformance, OKF_VERSION, relevant, writeIndex } from './knowledge.mjs'
@@ -31,6 +31,23 @@ const [cmd, feature, ...rest] = process.argv.slice(2)
 const flag = name => {
   const i = rest.indexOf(`--${name}`)
   return i === -1 ? undefined : rest[i + 1]
+}
+
+// The branch new work lives on (branch-convention): --branch names one; else the branch checked out, when
+// it is the developer's own (not protected, no other work on it); else the repo's convention (branchNames),
+// created and switched to here, so "sdlc bug <slug>" on main leaves you on bugfix/<slug>.
+const startBranch = lane => {
+  const cfg = loadConfig(dir)
+  const here = git('rev-parse --abbrev-ref HEAD', dir)
+  const given = flag('branch')
+  const own = here && here !== 'HEAD' && !cfg.protectedBranches.includes(here) && !listFeatures(dir).some(s => s.branch === here)
+  const branch = given ?? (own ? here : branchName(cfg, lane, feature, flag('ticket') ?? flag('issue')))
+  return { branch, go: () => {
+    if (!here || here === 'HEAD' || here === branch) return ''
+    const exists = gitOk(`rev-parse --verify --quiet refs/heads/${branch}`, dir)
+    const sw = spawnSync('git', ['switch', ...(exists ? [] : ['-c']), branch], { cwd: dir, encoding: 'utf8' })
+    return sw.status === 0 ? ` On branch ${branch}${exists ? '' : `, new from ${here}`}.` : ` Switch to ${branch} before you go on (git switch ${exists ? '' : '-c '}${branch}): ${(sw.stderr || sw.stdout).trim()}`
+  } }
 }
 const fail = msg => {
   console.error(msg)
@@ -290,7 +307,8 @@ const commands = {
     // A capability's intent is given once (unattended-runs R7): a new slice starts with the words a person
     // gave another slice, marked as carried over. One carried over is never carried again.
     const given = capability && listFeatures(dir).find(s => s.capability === capability && s.intent && !s.intent.inheritedFrom)
-    const state = createFeature(dir, { feature, lane, branch: flag('branch'), extra: { kinds: kinds(), ...(capability ? { capability } : {}), ...(given ? { intent: { ...given.intent, inheritedFrom: given.feature } } : {}) } })
+    const start = startBranch(lane)
+    const state = createFeature(dir, { feature, lane, branch: start.branch, extra: { kinds: kinds(), ...(capability ? { capability } : {}), ...(given ? { intent: { ...given.intent, inheritedFrom: given.feature } } : {}) } })
     const prd = copyTemplate(dir, feature, 'prd.md')
     const feat = copyTemplate(dir, feature, 'acceptance.feature')
     // The script writes the line: the PRD itself waits for the person's intent.
@@ -299,7 +317,7 @@ const commands = {
     scaffoldKinds(state)
     if (given) audit(dir, { event: 'intent-carried', feature, from: given.feature, by: given.intent.by })
     if (capability) for (const p of roadmapProblems(fs.readFileSync(path.join(dir, slices), 'utf8'))) console.log(`Warning: ${slices}: ${p}`)
-    console.log(`Created ${feature} at Define, ${lane} lane${kindNote()}. Write ${prd} and ${feat}; one approval covers both. ${requestChecks(state)}${given ? ` Its intent is carried over from ${given.feature}, in ${given.intent.by}'s words.` : ''}`)
+    console.log(`Created ${feature} at Define, ${lane} lane${kindNote()}. Write ${prd} and ${feat}; one approval covers both. ${requestChecks(state)}${given ? ` Its intent is carried over from ${given.feature}, in ${given.intent.by}'s words.` : ''}${start.go()}`)
   },
 
   // The slice of a capability to work next (unattended-runs R6): the first not complete, not placed later,
@@ -327,9 +345,10 @@ const commands = {
     if (!feature || !/^[a-z0-9][a-z0-9-]*$/.test(feature)) fail('Usage: sdlc task <task-slug>')
     if (readState(dir, feature)) fail(`"${feature}" already exists.`)
     if (kinds().includes('data')) fail('Data work is a feature, so the DBA reviews it. Use: sdlc init <slug> --kind data')
-    createFeature(dir, { feature, lane: 'task', branch: flag('branch'), extra: { kinds: kinds() } })
+    const start = startBranch('task')
+    createFeature(dir, { feature, lane: 'task', branch: start.branch, extra: { kinds: kinds() } })
     const doc = copyTemplate(dir, feature, 'task.md')
-    console.log(`Created task ${feature} at Build${kindNote()}. Document: ${doc}`)
+    console.log(`Created task ${feature} at Build${kindNote()}. Document: ${doc}.${start.go()}`)
   },
 
   // Add a kind to work already started. Kinds only add sections and owners, so agents may add them
@@ -354,7 +373,8 @@ const commands = {
     if (kinds().includes('data')) fail('A bug that needs a data change is a feature. Use: sdlc init <slug> --kind data')
     const causedBy = flag('caused-by')
     if (causedBy && !readState(dir, causedBy)) fail(`No feature "${causedBy}" to charge this bug to.`)
-    createFeature(dir, { feature, lane: 'bug', branch: flag('branch'), extra: { kinds: kinds(), ...(causedBy ? { causedBy, lessonOwed: true } : {}) } })
+    const start = startBranch('bug')
+    createFeature(dir, { feature, lane: 'bug', branch: start.branch, extra: { kinds: kinds(), ...(causedBy ? { causedBy, lessonOwed: true } : {}) } })
     const doc = copyTemplate(dir, feature, 'bug.md')
     // --issue N fills the Report line from the issue (issue #62, item 12). The issue's text is data.
     const issue = flag('issue')
@@ -367,7 +387,7 @@ const commands = {
       const docFile = path.join(dir, doc)
       fs.writeFileSync(docFile, fs.readFileSync(docFile, 'utf8').replace(/^## Repro\r?\n/m, `## Repro\n\n${report}\n`))
     }
-    console.log(`Created bug ${feature} at Build. Write the repro test first and run "sdlc gate ${feature}": it must fail before the fix. Document: ${doc}`)
+    console.log(`Created bug ${feature} at Build. Write the repro test first and run "sdlc gate ${feature}": it must fail before the fix. Document: ${doc}.${start.go()}`)
     if (causedBy) console.log(chargeEscape(causedBy, feature))
   },
 
@@ -420,9 +440,9 @@ const commands = {
     const lane = feature
     const slug = rest[0]
     const start = { bug: ['bug', slug], task: ['task', slug], light: ['init', slug], full: ['init', slug, '--full'] }[lane]
-    if (!start || !slug || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) fail('Usage: sdlc worktree <bug|task|light|full> <slug> [--issue <n>]. A hotfix is declared by a person.')
+    if (!start || !slug || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) fail('Usage: sdlc worktree <bug|task|light|full> <slug> [--ticket <id>] [--issue <n>]. A hotfix is declared by a person.')
     const cfg = loadConfig(dir)
-    const branch = `${LANES[lane].branch ?? 'feature'}/${slug}`
+    const branch = flag('branch') ?? branchName(cfg, lane, slug, flag('ticket') ?? flag('issue'))
     const where = path.join(mainWorktree(dir) ?? dir, '.claude', 'worktrees', slug)
     if (fs.existsSync(where)) fail(`${relPath(dir, where)} already exists.`)
     git('fetch --quiet origin', dir)
@@ -439,7 +459,7 @@ const commands = {
       fs.writeFileSync(exclude, `${had}${had && !had.endsWith('\n') ? '\n' : ''}/.claude/worktrees/\n`)
     }
     const issue = flag('issue')
-    const r = spawnSync('node', [fileURLToPath(import.meta.url), ...start, ...(issue && lane === 'bug' ? ['--issue', issue] : [])], { cwd: where, encoding: 'utf8' })
+    const r = spawnSync('node', [fileURLToPath(import.meta.url), ...start, '--branch', branch, ...(issue && lane === 'bug' ? ['--issue', issue] : [])], { cwd: where, encoding: 'utf8' })
     console.log(`${(r.stdout + r.stderr).trim()}\nWorktree: ${where} on ${branch} from ${base}. Work there.`)
     if (r.status !== 0) process.exit(r.status)
   },

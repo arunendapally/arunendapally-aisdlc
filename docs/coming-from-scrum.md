@@ -21,6 +21,10 @@ You already have a backlog, stories with acceptance criteria, a Definition of Do
 | Sprint retrospective | Still yours | `/ai-sdlc:retro` improves the plugin from what it recorded; it is not a team ceremony. |
 | Release train, release | Still yours | The plugin stops at a raised PR. Merging, deploying and releasing are your org's process. |
 
+## Branches
+
+Work lives on an ordinary git branch named by convention: `feature/`, `bugfix/`, `chore/` and `hotfix/`, with your ticket id when you pass `--ticket ABC-123` (for example `bugfix/ABC-123-fix-total`). Already on your own branch? Start the work there and it stays there. Set your team's own pattern in `"branchNames"` in `.ai-sdlc/config.json`. Worktrees are optional: `sdlc worktree` puts the same branch in its own folder when you want several agents working side by side.
+
 ## What will feel heavy, and what to do about it
 
 - **A light feature asks for a full PRD.** It has ten required sections and four non-functional lines. When your story already says it, paste the story and let the agent fill the PRD from it; you only answer what is missing. For a one-line change that users would not notice, use the task lane instead.
