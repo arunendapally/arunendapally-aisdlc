@@ -14,7 +14,8 @@
       "leftAt": "2026-12-18T05:33:24.559Z"
     },
     "5": {
-      "enteredAt": "2026-12-18T05:33:24.559Z"
+      "enteredAt": "2026-12-18T05:33:24.559Z",
+      "leftAt": "2026-12-18T05:34:44.086Z"
     }
   },
   "gates": {
@@ -33,11 +34,19 @@
       "approvedAt": "2026-12-18T05:33:24.384Z",
       "auto": true,
       "fingerprint": "b88e4f501467eb08"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-18T05:34:43.723Z",
+      "approvedAt": "2026-12-18T05:34:43.723Z",
+      "auto": true,
+      "fingerprint": "b88e4f501467eb08"
     }
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-18T05:34:37.881Z",
+  "updatedAt": "2026-12-18T05:34:44.086Z",
   "revisions": {
     "1": 1
   },
@@ -77,17 +86,104 @@
     },
     "at": "2026-12-18T05:31:03.855Z"
   },
-  "lastPacketHead": "38813bc",
+  "lastPacketHead": "4acb58b",
   "ledgerIds": [
     "F1"
   ],
   "riskTier": "high",
   "reviewRounds": 1,
-  "lastRefusal": {
-    "stage": 5,
-    "at": "2026-12-18T05:34:37.881Z",
-    "reasons": [
-      "the pre-review says \"Risk: medium\", but the change is high: .github/pull_request_template.md is on a high-risk path, so the org's review rules decide who looks"
-    ]
-  }
+  "reviewedSha": "4acb58bc22a75f7e0aabfacad85eaaf7d57139ff",
+  "reviewedFiles": [
+    ".claude-plugin/plugin.json",
+    ".github/pull_request_template.md",
+    "README.md",
+    "agents/agentic-ai-expert.md",
+    "agents/architect.md",
+    "agents/builder.md",
+    "agents/dba.md",
+    "agents/design-reviewer.md",
+    "agents/performance-engineer.md",
+    "agents/pre-reviewer.md",
+    "agents/qa-engineer.md",
+    "agents/sre.md",
+    "agents/tech-lead.md",
+    "agents/ux-designer.md",
+    "changelog.d/fewer-agents.md",
+    "commands/bug.md",
+    "commands/build.md",
+    "commands/define.md",
+    "commands/design.md",
+    "commands/hotfix.md",
+    "commands/incident.md",
+    "commands/learn.md",
+    "commands/pre-review.md",
+    "commands/retro.md",
+    "commands/task.md",
+    "commands/verify.md",
+    "docs/getting-started.md",
+    "docs/org-ai-sdlc-process.md",
+    "knowledge/plugin-structure.md",
+    "scripts/review.mjs",
+    "scripts/sdlc.mjs",
+    "skills/org-ai-sdlc/templates/adr.md",
+    "skills/org-ai-sdlc/templates/bug.md",
+    "skills/org-ai-sdlc/templates/db-design.md",
+    "skills/org-ai-sdlc/templates/hotfix.md",
+    "skills/org-ai-sdlc/templates/incident.md",
+    "skills/org-ai-sdlc/templates/pr.md",
+    "skills/org-ai-sdlc/templates/task.md",
+    "skills/org-ai-sdlc/templates/tasks.md",
+    "skills/org-ai-sdlc/templates/testing/README.md",
+    "specs/fewer-agents/acceptance.feature",
+    "specs/fewer-agents/pr.md",
+    "specs/fewer-agents/prd.md",
+    "specs/fewer-agents/review-packet.md",
+    "specs/fewer-agents/review.md",
+    "specs/fewer-agents/state.json",
+    "specs/fewer-agents/tasks.md",
+    "templates/repo/.github/pull_request_template.md",
+    "templates/repo/docs/adr/0000-template.md",
+    "tests/doctor-fixes.test.mjs",
+    "tests/fewer-agents.test.mjs",
+    "tests/quality.test.mjs"
+  ],
+  "reviewedHashes": {
+    ".claude-plugin/plugin.json": "0cd98162f24fc663",
+    ".github/pull_request_template.md": "8cb21e2bb52d19c4",
+    "README.md": "a03ee96dd554f152",
+    "agents/architect.md": "1b10cd8ab975c475",
+    "agents/pre-reviewer.md": "ba762936bc8f3803",
+    "changelog.d/fewer-agents.md": "4d542e35fcc1f2cd",
+    "commands/bug.md": "442af1a1bb4dd8b1",
+    "commands/build.md": "2437cf3d983cfaa0",
+    "commands/define.md": "14858da3b7982add",
+    "commands/design.md": "9138a8f7de4cd417",
+    "commands/hotfix.md": "51684226da21e4d4",
+    "commands/incident.md": "4da0c1d28681b95f",
+    "commands/learn.md": "d62bf12ecce7d428",
+    "commands/pre-review.md": "d730dadf94a1509f",
+    "commands/retro.md": "7cf9e0cfe56dbdaa",
+    "commands/task.md": "c04aef7d65c8e66d",
+    "commands/verify.md": "a355799258934491",
+    "docs/getting-started.md": "eb7fce57f19014b2",
+    "docs/org-ai-sdlc-process.md": "42a8fc1266e51524",
+    "knowledge/plugin-structure.md": "24329a435ad2037b",
+    "scripts/review.mjs": "7aedceb67ac3037b",
+    "scripts/sdlc.mjs": "463b577e678b1fba",
+    "skills/org-ai-sdlc/templates/adr.md": "31397bd3294dadf8",
+    "skills/org-ai-sdlc/templates/bug.md": "3653a80324d2f494",
+    "skills/org-ai-sdlc/templates/db-design.md": "8fb1212b29601a48",
+    "skills/org-ai-sdlc/templates/hotfix.md": "bee36951ba25b3aa",
+    "skills/org-ai-sdlc/templates/incident.md": "b2aef709bb4346a5",
+    "skills/org-ai-sdlc/templates/pr.md": "8cb21e2bb52d19c4",
+    "skills/org-ai-sdlc/templates/task.md": "9ae6e6a630ef3e50",
+    "skills/org-ai-sdlc/templates/tasks.md": "fa5cd53a900eaae3",
+    "skills/org-ai-sdlc/templates/testing/README.md": "941c9095c30b0816",
+    "templates/repo/.github/pull_request_template.md": "8cb21e2bb52d19c4",
+    "templates/repo/docs/adr/0000-template.md": "31397bd3294dadf8",
+    "tests/doctor-fixes.test.mjs": "03d386dfd22a3f9a",
+    "tests/fewer-agents.test.mjs": "b9c028401e20cc87",
+    "tests/quality.test.mjs": "824d65706e7be68a"
+  },
+  "closedAt": "2026-12-18T05:34:44.086Z"
 }
