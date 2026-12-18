@@ -189,7 +189,7 @@ test('AC-9 the review packet shows where the risk is before anyone reads the dif
   assert.match(out, /AC-2 \(unit\): T/)
   assert.doesNotMatch(out, /AC-1 \(unit\)/)
   assert.match(out, /security \(safe-ai-sdlc-expert\)/)
-  assert.match(out, /data \(dba\)/)
+  assert.match(out, /data \(pre-reviewer lens\)/)
   assert.ok(fs.existsSync(path.join(r.repo, 'specs', 'demo', 'review.md')))
 })
 

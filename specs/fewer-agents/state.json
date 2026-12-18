@@ -1,0 +1,32 @@
+{
+  "feature": "fewer-agents",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-0x3yhb-fewer-agents",
+  "createdAt": "2026-12-18T05:28:41.814Z",
+  "stages": {
+    "1": {
+      "enteredAt": "2026-12-18T05:28:41.814Z",
+      "leftAt": "2026-12-18T05:29:06.366Z"
+    },
+    "4": {
+      "enteredAt": "2026-12-18T05:29:06.366Z"
+    }
+  },
+  "gates": {
+    "1": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-18T05:29:06.358Z",
+      "approvedAt": "2026-12-18T05:29:06.358Z",
+      "auto": true,
+      "fingerprint": "7270e4ff24198fd2"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-18T05:29:06.366Z",
+  "revisions": {
+    "1": 1
+  }
+}

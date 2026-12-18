@@ -38,7 +38,9 @@ test('doctor 5: every hook has a timeout, and PreToolUse runs only on the tools 
 })
 
 test('doctor 6: the advisory agents run on sonnet', () => {
-  for (const a of ['product-owner', 'ux-designer', 'sre', 'dba', 'performance-engineer', 'design-reviewer']) {
+  // fewer-agents (0.13.0): four agents; the product owner is the advisory one on sonnet.
+  assert.deepEqual(fs.readdirSync(path.join(plugin, 'agents')).sort(), ['architect.md', 'pre-reviewer.md', 'product-owner.md', 'safe-ai-sdlc-expert.md'])
+  for (const a of ['product-owner']) {
     assert.match(fs.readFileSync(path.join(plugin, 'agents', `${a}.md`), 'utf8'), /^model: sonnet$/m, a)
   }
 })

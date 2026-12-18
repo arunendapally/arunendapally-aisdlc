@@ -143,12 +143,12 @@ export function packet(dir, state) {
   const oversized = criteria && codeLines / criteria > OVERSIZED_PER_CRITERION
     ? { codeLines, criteria, perCriterion: Math.round(codeLines / criteria) } : null
 
-  const lenses = ['correctness against the spec (pre-reviewer)', 'simplicity: the ladder, checklist G (pre-reviewer)', 'test quality (qa-engineer)']
+  const lenses = ['correctness against the spec (pre-reviewer)', 'simplicity: the ladder, checklist G (pre-reviewer)', 'tests (pre-reviewer lens)']
   if (all.some(s => /high-risk|dependency|CI or infra/.test(s))) lenses.push('security (safe-ai-sdlc-expert)')
-  if (all.includes('schema or data change')) lenses.push('data (dba)')
+  if (all.includes('schema or data change')) lenses.push('data (pre-reviewer lens)')
   if (all.includes('API contract change')) lenses.push('API contract, compatibility and consumers (architect)')
-  if ((state.kinds ?? []).includes('perf')) lenses.push('performance (performance-engineer)')
-  if (all.includes('CI or infrastructure')) lenses.push('operability (sre)')
+  if ((state.kinds ?? []).includes('perf')) lenses.push('performance (pre-reviewer lens)')
+  if (all.includes('CI or infrastructure')) lenses.push('operability (pre-reviewer lens)')
 
   // Re-review only what is new (ADR-0005): the files changed since the last packet was built.
   const last = state.lastPacketHead && git(`cat-file -t ${state.lastPacketHead}`, dir) === 'commit' ? state.lastPacketHead : null

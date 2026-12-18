@@ -1,6 +1,6 @@
 # DB design: <feature>
 
-<!-- Data work only (kind data), light and full lanes. Owner: dba agent. Gate: each section is checked at the stage below; a DBA joins the Design, Verify and Release gates, asked with "sdlc ask <feature>".
+<!-- Data work only (kind data), light and full lanes. Owner: architect agent. Gate: each section is checked at the stage below; a DBA joins the Design, Verify and Release gates, asked with "sdlc ask <feature>".
      The data contract, as openapi.yaml is the API contract: it shows the DELTA (what this change adds,
      alters or drops), not the whole schema. Each section is due at a gate, so fill them in order:
      - Plan: Data impact.
