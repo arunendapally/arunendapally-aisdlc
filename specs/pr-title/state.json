@@ -10,7 +10,8 @@
       "leftAt": "2026-12-18T04:42:24.183Z"
     },
     "5": {
-      "enteredAt": "2026-12-18T04:42:24.183Z"
+      "enteredAt": "2026-12-18T04:42:24.183Z",
+      "leftAt": "2026-12-18T04:44:30.610Z"
     }
   },
   "gates": {
@@ -21,17 +22,33 @@
       "approvedAt": "2026-12-18T04:42:24.045Z",
       "auto": true,
       "fingerprint": "e0e8f15a4b776e31"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-18T04:44:30.331Z",
+      "approvedAt": "2026-12-18T04:44:30.331Z",
+      "auto": true,
+      "fingerprint": "e0e8f15a4b776e31"
     }
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-18T04:42:29.936Z",
+  "updatedAt": "2026-12-18T04:44:30.610Z",
   "gateRuns": {
     "4": {
       "ok": true,
       "count": 433,
       "at": "2026-12-18T04:41:49.225Z",
       "tree": "c065576d1d81ee5a",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 433,
+      "at": "2026-12-18T04:44:29.036Z",
+      "tree": "98a22014c9d43ab7",
       "runs": 1,
       "runtime": "v22.23.5"
     }
@@ -60,6 +77,27 @@
     },
     "at": "2026-12-18T04:42:29.489Z"
   },
-  "lastPacketHead": "0f78a79",
-  "ledgerIds": []
+  "lastPacketHead": "33efdcf",
+  "ledgerIds": [
+    "F1"
+  ],
+  "riskTier": "medium",
+  "reviewedSha": "33efdcf56d995e2298dfec317df850676494ba99",
+  "reviewedFiles": [
+    "changelog.d/pr-title.md",
+    "scripts/sdlc.mjs",
+    "specs/pr-title/bug.md",
+    "specs/pr-title/review-packet.md",
+    "specs/pr-title/review.md",
+    "specs/pr-title/state.json",
+    "tests/pr-title.test.mjs",
+    "tests/sdlc-pr-rest.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/pr-title.md": "3c9629e9a52b9b74",
+    "scripts/sdlc.mjs": "e5a8d48df062d29d",
+    "tests/pr-title.test.mjs": "6bee2537b1aa8b69",
+    "tests/sdlc-pr-rest.test.mjs": "39640ed1e4654bce"
+  },
+  "closedAt": "2026-12-18T04:44:30.610Z"
 }
