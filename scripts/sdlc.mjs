@@ -910,7 +910,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     onBranch(state)
     // The PR size is measured against the remote base as it is now, not a stale local copy (cli-friction,
     // critic item 5). Offline, or with no remote, the fetch fails quietly and the local base is used.
-    for (const b of loadConfig(dir).protectedBranches) spawnSync('git', ['fetch', '--quiet', 'origin', `${b}:refs/remotes/origin/${b}`], { cwd: dir, stdio: 'ignore', timeout: 20000 })
+    for (const b of loadConfig(dir).protectedBranches) spawnSync('git', ['fetch', '--quiet', 'origin', `+${b}:refs/remotes/origin/${b}`], { cwd: dir, stdio: 'ignore', timeout: 20000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } })
     const { gateCommand, testCountPattern, dataCheckCommand, gateRepeats } = loadConfig(dir)
     if (!gateCommand) fail(`No gateCommand in ${relPath(dir, configFile(dir))}. Run "sdlc ask" and put its question, so the person sets it with one click, or they type one of these; every worktree then uses it.
   PowerShell: node "${path.join(PLUGIN, 'scripts', 'sdlc.mjs')}" gate-command "npm test"
