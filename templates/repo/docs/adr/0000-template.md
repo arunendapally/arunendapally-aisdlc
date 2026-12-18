@@ -49,7 +49,7 @@ Confirmed by: an eslint no-restricted-imports rule bans src/lists/ imports from 
 
 ## Review
 
-<!-- Required before the Design gate. The design-reviewer and at least one other discipline ask; the
+<!-- Required before the Design gate. At least one other discipline asks; the
      architect answers here and revises the ADR where a question lands. One line per question, with
      what changed. Copy the questions here: a link to a review held elsewhere is not a review. Example:
 - Q1 (sre): what happens to saving when the cart database is slow? A: POST /saved-items times out at 2 s and the page says "Try again". Changed: timeout added to the Decision.

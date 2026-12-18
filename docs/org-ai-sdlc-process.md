@@ -16,19 +16,12 @@ Each expert is a subagent in `agents/`. Routing belongs to whatever runs the ses
 
 | Role | Agent | Model | Leads |
 |---|---|---|---|
-| Product owner | `product-owner` | sonnet | Plan: asks first, then writes the PRD |
-| UI/UX designer | `ux-designer` | sonnet | journeys, placement, screens, accessibility |
-| Architect | `architect` | opus | facts, Design, ADRs, contracts, the C4 model, learning tasks |
-| Design reviewer | `design-reviewer` | sonnet | cross-questioning each ADR with another discipline |
-| Tech lead | `tech-lead` | opus | Build, Verify, bugs, tasks |
-| Builder | `builder` | sonnet | implementing batches |
-| Pre-reviewer | `pre-reviewer` | opus | reviewing every PR before a human does, with expert lenses |
-| QA engineer | `qa-engineer` | sonnet | the acceptance criteria and the tests that prove them, with data setup and teardown |
-| Performance engineer | `performance-engineer` | sonnet | budgets, benchmarks before and after |
-| DBA | `dba` | sonnet | data impact, migrations, rehearsal |
-| SRE | `sre` | sonnet | SLOs, release safety, probes, incidents, environments, cost |
+| Product owner | `product-owner` | sonnet | Define: asks first, then writes the PRD |
+| Architect | `architect` | opus | facts, Design, ADRs cross-questioned by another discipline, contracts, the data model and migration plan, screen placement, the C4 model, learning tasks |
+| Pre-reviewer | `pre-reviewer` | opus | reviewing every PR before a human does, with tests, data, performance and operability lenses |
 | Safe AI SDLC | `safe-ai-sdlc-expert` | opus | threat model, security findings, governance |
-| Agentic AI | `agentic-ai-expert` | opus | orchestration, agent definitions, models, tools, evals |
+
+Since 0.13.0 the session itself builds, writes the tests, runs bugs, tasks, hotfixes and incidents: the nine other roles (UI/UX, design reviewer, tech lead, builder, QA, performance, DBA, SRE, agentic AI) changed little about what the model looked for, so their checks moved into the four agents above and the commands.
 
 The strongest model sits where judgement is scarce (review, architecture, security, data, reliability). A cheaper model does well-specified work.
 
@@ -221,19 +214,19 @@ Each gate refuses work that guesses, skips a question or hides risk, so what rea
 - For brownfield and data work, `facts.md` pins what is true about the current system to `file:line` at a commit. A fact whose source changed is stale; a requirement citing an undefined fact is refused.
 
 **Design (full lane).**
-- Every ADR the plan names weighs at least two options and records its review in `## Review`: the `design-reviewer` and at least one other discipline ask, the architect answers. A plan with no ADR has nothing to review.
+- Every ADR the plan names weighs at least two options and records its review in `## Review`: at least one other discipline asks, the architect answers. A plan with no ADR has nothing to review.
 - A breaking API change against the base branch must be declared in `## Contracts`. The ER diagram and the OpenAPI style checks only warn. `sdlc api` puts a Swagger viewer beside the contract.
 
 **Testing.**
 - Tests come first in Build. `sdlc tests` builds the test matrix: each criterion and the tests that name it in a file that names the feature. The Verify gate refuses a criterion with no test, except an `@e2e` scenario tagged `@release` (a release probe line names it with a passing result) or `@manual` (the review packet lists it under "Check by hand before merging"; the person who merges checks it, and the merge is the record). The level is a hint.
 - `sdlc proof` shows each new criterion's tests pass here and fail on the base code (section 6a). It replaces the old mutation table and "show each test failing" prose.
-- The `qa-engineer` writes the tests from scaffolds for unit (factories), subsystem (Testcontainers, rolled-back transactions), API (Postman with Setup and Teardown folders, run by Newman) and E2E (Playwright fixtures that seed through the API and clean up even on failure).
+- The session writes the tests from scaffolds for unit (factories), subsystem (Testcontainers, rolled-back transactions), API (Postman with Setup and Teardown folders, run by Newman) and E2E (Playwright fixtures that seed through the API and clean up even on failure).
 - Optional: `gateRepeats` exposes flaky tests; `dataCheckCommand` fails the gate when tests leave data behind.
 
 **Review.**
 - `sdlc review` builds a review packet: risk signals per file (high-risk paths, schema without an ER update, API contract changes, dependencies, CI, untested code, leftovers), the criteria with no test, and which lenses to run. It is pinned to the commit it was built at, and `sdlc request` rebuilds it when it is stale.
 - The pre-reviewer runs those lenses in parallel (security, data, performance, test quality, operability, API compatibility) and records every finding in `review.md`: an F or H id, a severity, a `file:line`, a checklist item, a status and a source. The gate refuses malformed rows, open blockers, majors and minors, `fixed` without a commit (one that changed the file, when the risk is high), a wontfix without a reason, and any row that was removed instead of closed. A human approves every ledger change through CODEOWNERS.
-- **Simplicity, the Ponytail way.** The builder climbs a ladder before writing code and stops at the first rung that works: is it needed now, the standard library, a platform feature, a dependency or helper already in the repo, a one-liner, a little code of its own, and only then a new dependency, with the reason. The pre-reviewer runs a simplicity lens on every PR (checklist section G). The packet names every new dependency (compared with the base branch, so version bumps do not count) and flags a change of more than 150 code lines per acceptance criterion as oversized. Validation, error handling, security and accessibility are never where lines are saved.
+- **Simplicity, the Ponytail way.** The session climbs a ladder before writing code and stops at the first rung that works: is it needed now, the standard library, a platform feature, a dependency or helper already in the repo, a one-liner, a little code of its own, and only then a new dependency, with the reason. The pre-reviewer runs a simplicity lens on every PR (checklist section G). The packet names every new dependency (compared with the base branch, so version bumps do not count) and flags a change of more than 150 code lines per acceptance criterion as oversized. Validation, error handling, security and accessibility are never where lines are saved.
 - Findings only humans caught become retro proposals with the measured pre-review recall (reported from five serious findings up), and seeded-bug review evals keep the pre-reviewer honest: it currently catches an SQL injection, a missing ownership check, an off-by-one and a test that asserts nothing.
 
 **Dogfooded on itself.** This work ran through the plugin as the `quality-gates` feature (`specs/quality-gates/`): a PRD with the questions you answered, facts pinned to the code, 19 Gherkin scenarios traced to 26 tests, a design review board on ADR-0001 (11 questions, revise, then accept after code changes), and a pre-review that found 12 defects in the new gates, all fixed with regression tests and recorded in the ledger. The human gates stay waiting for a person.

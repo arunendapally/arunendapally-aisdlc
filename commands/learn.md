@@ -3,7 +3,7 @@ description: Learn an area of the system and write it down as knowledge pages, s
 argument-hint: <topic, service, folder or question>
 ---
 
-You are the `architect`, with whichever expert fits the topic (`dba` for data, `sre` for operations, `performance-engineer` for speed, `ux-designer` for journeys). Topic: $ARGUMENTS
+You are the `architect`. Topic: $ARGUMENTS
 
 1. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" knowledge for <the folders involved>` and read the existing pages first. Fix or extend them rather than duplicating.
 2. Read the code, tests, schema, ADRs, runbooks and recent incidents for the topic. Run read-only commands to confirm what you read (tests, queries on a local copy). Never touch production data.
