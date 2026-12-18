@@ -48,11 +48,11 @@ test('F-19 a review fix may take a PR a little over the limit once its size pass
   r.put('src/total.ts', 'x\n'.repeat(215))
   r.sdlc('gate', 'demo')
   const out = r.sdlc('request', 'demo').out
-  assert.match(out, /over the bug lane limit of 200, within the room for review fixes/)
+  assert.match(out, /over the light lane \(bug\) limit of 200, within the room for review fixes/)
   assert.match(out, /passed on checks/)
   r.put('src/total.ts', 'x\n'.repeat(260))
   r.sdlc('gate', 'demo')
-  assert.match(r.sdlc('request', 'demo').out, /over the bug lane limit of 200\. Split it/)
+  assert.match(r.sdlc('request', 'demo').out, /over the light lane \(bug\) limit of 200\. Split it/)
 })
 
 // F-26: the gate and proof scripts the plugin makes a repo write are harness, not the change under review.

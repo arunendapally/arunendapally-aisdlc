@@ -36,7 +36,7 @@ The strongest model sits where judgement is scarce (review, architecture, securi
 
 ## 2. Every kind of work has a route
 
-Open work in the lane that fits with `sdlc worktree <bug|task|light|full> <slug>`, after reading the code and the knowledge base:
+Open work in the lane that fits with `sdlc worktree <light|full> <slug> [--kind bug|task]`, after reading the code and the knowledge base:
 
 | The work | Route | Human gates |
 |---|---|---|
@@ -299,7 +299,7 @@ claude plugin install ai-sdlc@arunendapally-aisdlc
 claude plugin install ai-sdlc-autopilot@arunendapally-aisdlc
 ```
 
-Then, in a product repo: `sdlc init-repo` adds the repo kit (constitution, agent rules, config, autonomy levels, knowledge folder, GitHub workflows and templates, ruleset, CODEOWNERS, C4 workspace, standards) without overwriting anything, and `sdlc worktree <bug|task|light|full> <slug>` opens work. A human then sets `gateCommand`, `proofCommand` and `gateOwners` in `.ai-sdlc/config.json`, replaces the teams in CODEOWNERS, applies the ruleset, and gives agents a GitHub App or token with no admin or bypass rights.
+Then, in a product repo: `sdlc init-repo` adds the repo kit (constitution, agent rules, config, autonomy levels, knowledge folder, GitHub workflows and templates, ruleset, CODEOWNERS, C4 workspace, standards) without overwriting anything, and `sdlc worktree <light|full> <slug> [--kind bug|task]` opens work. A human then sets `gateCommand`, `proofCommand` and `gateOwners` in `.ai-sdlc/config.json`, replaces the teams in CODEOWNERS, applies the ruleset, and gives agents a GitHub App or token with no admin or bypass rights.
 
 **Commands:** `plan`, `define`, `design`, `build`, `verify`, `pre-review`, `bug`, `hotfix`, `task`, `learn`, `incident`, `retro` (all `/ai-sdlc:...`), plus the mod's `/sdlc-board` and `/sdlc-autopilot`.
 

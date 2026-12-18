@@ -32,7 +32,7 @@ async function main() {
     if (batch.length < 100) break
   }
   const labels = JSON.parse(LABELS).map(l => l.name ?? l)
-  const lane = /^## Incident\s*$/m.test(BODY) ? 'hotfix' : /^## Repro\s*$/m.test(BODY) ? 'bug' : (labels.find(l => l.startsWith('lane:'))?.slice(5) ?? 'full')
+  const lane = /^## Incident\s*$/m.test(BODY) ? 'hotfix' : /^## Repro\s*$/m.test(BODY) ? 'bug' : (labels.find(l => l.startsWith('kind:'))?.slice(5) ?? labels.find(l => l.startsWith('lane:'))?.slice(5) ?? 'full')
   const result = verdict({ files, lane, labels })
   console.log(result.message)
   process.exit(result.ok ? 0 : 1)

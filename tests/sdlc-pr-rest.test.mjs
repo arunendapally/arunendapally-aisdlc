@@ -44,7 +44,9 @@ test('sdlc pr opens the PR, and labels it, with REST calls only', () => {
   const open = calls.find(c => c[1] === 'repos/acme/shop/pulls')
   assert.ok(open.includes('head=bug/mug') && open.includes('base=main'))
   assert.ok(open.includes('title=mug: Mark every saved row sold out in one update'), 'a bug PR takes its title from the Fix')
-  assert.ok(calls.some(c => c[1] === 'repos/acme/shop/issues/7/labels' && c.includes('labels[]=lane:bug')))
+  assert.ok(calls.some(c => c[1] === 'repos/acme/shop/issues/7/labels' && c.includes('labels[]=lane:light')))
+  // two-lanes AC-4: the lane and the kind are labels.
+  assert.ok(calls.some(c => c[1] === 'repos/acme/shop/issues/7/labels' && c.includes('labels[]=kind:bug')), 'the kind is a label of its own')
   assert.match(execFileSync('git', ['--git-dir', remote, 'branch'], { encoding: 'utf8' }), /bug\/mug/, 'the branch was pushed')
 })
 

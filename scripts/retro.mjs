@@ -2,7 +2,7 @@
 // proposed changes to the plugin itself. It proposes; a human approves the PR that applies them.
 import fs from 'node:fs'
 import path from 'node:path'
-import { STAGES, listFeatures, loadConfig, readTrust, promotable, runtimePath } from './lib.mjs'
+import { STAGES, listFeatures, loadConfig, readTrust, promotable, runtimePath, shapeOf } from './lib.mjs'
 import { parseLedger, humanCatches } from './review.mjs'
 
 export const STAGE_COMMAND = { 1: 'commands/define.md', 3: 'commands/design.md', 4: 'commands/build.md', 5: 'commands/verify.md' }
@@ -68,7 +68,7 @@ export function approvalSignals(evidence) {
       const humanRows = e.reviews.some(f => f.feature === s.feature && f.source === 'human')
       for (const [stage, g] of Object.entries(s.gates)) {
         if (g.auto || !g.requestedAt || !g.approvedAt) continue
-        const key = `${s.lane}:${stage}`
+        const key = `${shapeOf(s)}:${stage}`
         gates[key] = [...(gates[key] ?? []), { at: g.approvedAt, hours: hoursBetween(g.requestedAt, g.approvedAt), clean: !g.rejections && !(stage === '5' && humanRows) }]
       }
     }
@@ -152,8 +152,8 @@ export function analyze(evidence) {
     for (const s of e.features) {
       for (const [stage, g] of Object.entries(s.gates)) {
         if (g.auto || !g.requestedAt || !g.approvedAt) continue
-        const key = `${s.lane}:${stage}`
-        waits[key] = { sla: e.sla[s.lane] ?? e.sla.full, hours: [...(waits[key]?.hours ?? []), hoursBetween(g.requestedAt, g.approvedAt)] }
+        const key = `${shapeOf(s)}:${stage}`
+        waits[key] = { sla: e.sla[shapeOf(s)] ?? e.sla.full, hours: [...(waits[key]?.hours ?? []), hoursBetween(g.requestedAt, g.approvedAt)] }
       }
     }
   }
@@ -196,7 +196,7 @@ export function analyze(evidence) {
   // 5. Bugs that escaped shipped work: the strongest signal there is.
   const escapes = {}
   for (const e of evidence) {
-    for (const s of e.features.filter(s => s.escapes?.length)) escapes[s.lane] = [...(escapes[s.lane] ?? []), ...s.escapes.map(x => `${s.feature} -> bug ${x.bug}`)]
+    for (const s of e.features.filter(s => s.escapes?.length)) escapes[shapeOf(s)] = [...(escapes[shapeOf(s)] ?? []), ...s.escapes.map(x => `${s.feature} -> bug ${x.bug}`)]
   }
   for (const [lane, list] of Object.entries(escapes)) {
     add({
