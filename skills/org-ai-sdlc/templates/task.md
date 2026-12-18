@@ -8,7 +8,7 @@
 
 ## Summary
 
-<!-- One sentence. CI requires this heading until it knows the task lane. Example:
+<!-- One sentence. CI requires this heading until it knows the task kind. Example:
 Bump lodash 4.17.20 to 4.17.21 to close CVE-2021-23337. -->
 
 ## Change

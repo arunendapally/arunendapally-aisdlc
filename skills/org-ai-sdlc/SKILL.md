@@ -9,13 +9,13 @@ The full process is `docs/org-ai-sdlc-process.md` in the plugin repo. This is th
 
 ## Pick the lane, then open the work
 
-Routing, status and reminders belong to whatever runs the session (a Claude project's coordinator and threads, or the person at the terminal). Read the code and `knowledge/` first, then pick the lane below and open the work with `sdlc.mjs worktree <bug|task|light|full> <slug>`. If two lanes fit, take the one with more checks:
+Routing, status and reminders belong to whatever runs the session (a Claude project's coordinator and threads, or the person at the terminal). Read the code and `knowledge/` first, then pick the lane below and open the work with `sdlc.mjs worktree <light|full> <slug> [--kind bug|task]`. If two lanes fit, take the one with more checks:
 
 | Work | Command | Lane |
 |---|---|---|
-| Production broken | a human types `sdlc hotfix <slug> <what>`, then `/ai-sdlc:hotfix` | hotfix |
-| Bug, no dependency, schema or infra change | `/ai-sdlc:bug` | bug |
-| Chore users will not notice | `/ai-sdlc:task` | task |
+| Production broken | a human types `sdlc hotfix <slug> <what>`, then `/ai-sdlc:hotfix` | light, hotfix kind |
+| Bug, no dependency, schema or infra change | `/ai-sdlc:bug` | light, bug kind |
+| Chore users will not notice | `/ai-sdlc:task` | light, task kind |
 | Learn an area, become an SME | `/ai-sdlc:learn` | none, knowledge only |
 | New behaviour | a feature: `init <slug>` | light (the default) |
 | A migration that alters or drops data, a high-risk path, a new datastore, dependency or service | a feature: `init <slug> --full` | full |
@@ -25,13 +25,15 @@ Kinds stack and only add what the work needs: `brownfield` (facts), `perf` (budg
 
 ## Lanes
 
-| Lane | Stages | Human gates | PR limit | Review deadline |
+There are two lanes, light and full. Bug, task and hotfix are kinds of the light lane: each keeps its one document (which is also the PR body) and starts at Build.
+
+| Lane (kind) | Stages | Human gates | PR limit | Review deadline |
 |---|---|---|---|---|
 | light | 1 Define, 4 Build, 5 Verify | spec | 300 | 8h |
 | full | 1 Define, 3 Design, 4 Build, 5 Verify | spec, design | 400 | 24h |
-| bug | 4, 5 (`bug.md` is the PR body) | none | 200 | 8h |
-| task | 4, 5 (`task.md`) | none | 200 | 8h |
-| hotfix | 4, 5 (`hotfix.md`) | none | 100 | 1h |
+| light (bug) | 4, 5 (`bug.md` is the PR body) | none | 200 | 8h |
+| light (task) | 4, 5 (`task.md`) | none | 200 | 8h |
+| light (hotfix) | 4, 5 (`hotfix.md`) | none | 100 | 1h |
 
 Build and Verify pass on checks in every lane. Every lane ends at a raised PR (ADR-0008): who approves, merges, deploys and releases it is the org's own process, never the plugin's. Templates are in `templates/`; write "None, because ..." for a required section that does not apply. Optional sections are listed at the bottom of each template.
 

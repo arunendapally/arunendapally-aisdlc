@@ -51,6 +51,21 @@ LANES.task = {
   owners: { 4: 'checks (gate green, small diff)' },
 }
 
+// Two lanes (0.13.0, Arun 2026-12-18): full and light. Bug, task and hotfix are kinds of the light lane that
+// keep their one document and start at Build; LANES above keeps their shape under the kind's name. A
+// feature started before 0.13.0 stored the kind as its lane, and reads the same.
+export const WORK_KINDS = ['bug', 'task', 'hotfix']
+export function shapeOf(state) {
+  if (WORK_KINDS.includes(state.lane)) return state.lane
+  if (state.lane === 'light') return (state.kinds ?? []).find(k => WORK_KINDS.includes(k)) ?? 'light'
+  return state.lane ?? 'full'
+}
+// How a person reads it: "full lane", "light lane", or "light lane (bug)".
+export function laneName(state) {
+  const shape = shapeOf(state)
+  return WORK_KINDS.includes(shape) ? `light lane (${shape})` : `${shape} lane`
+}
+
 // What kind of work it is adds sections (and owners) to whatever lane it runs in.
 // Sections are keyed by stage and land in that stage's artefact for the lane.
 export const KINDS = {
@@ -82,7 +97,7 @@ export function destructiveMigrations(dir, cfg = loadConfig(dir)) {
 // The artefact, sections and owner of a stage, as the feature's lane and kinds define them.
 // A gate the trust ledger promoted runs on checks, unless the error budget is frozen.
 export function stageSpec(state, stage = state.stage, trusted = []) {
-  const lane = LANES[state.lane] ?? LANES.full
+  const lane = LANES[shapeOf(state)] ?? LANES.full
   // A data feature started before db-design.md keeps its sections in the stage documents (legacy).
   const kinds = (state.kinds ?? []).map(k => KINDS[k]).filter(Boolean)
     .map(k => (k.artefact && k.legacy && !state.dataDoc ? { ...k, artefact: undefined, headings: k.legacy } : k))
@@ -104,7 +119,7 @@ export function stageSpec(state, stage = state.stage, trusted = []) {
     headings: [...new Set([...(lane.headings?.[stage] ?? STAGES[stage].headings), ...extra])],
     docs,
     owner: owners.join(' + '),
-    isAuto: (lane.auto ?? []).includes(stage) || trusted.includes(`${state.lane}:${stage}`),
+    isAuto: (lane.auto ?? []).includes(stage) || trusted.includes(`${shapeOf(state)}:${stage}`),
   }
 }
 
@@ -582,7 +597,7 @@ export function overdueGates(dir, now = Date.now()) {
     const gate = s.gates[s.stage]
     if (s.closedAt || gate?.status !== 'waiting') return []
     const hours = (now - Date.parse(gate.requestedAt)) / 36e5
-    const limit = sla[s.lane] ?? sla.full
+    const limit = sla[shapeOf(s)] ?? sla.full
     return hours > limit ? [{ feature: s.feature, stage: s.stage, hours: Math.round(hours * 10) / 10, limit, owner: stageSpec(s).owner }] : []
   })
 }
@@ -651,8 +666,10 @@ export function branchName(cfg, lane, slug, ticket) {
 export function createFeature(dir, { feature, lane = 'full', stage, branch, extra = {} }) {
   const now = new Date().toISOString()
   const first = stage ?? LANES[lane].stages[0]
+  // A bug, task or hotfix is light-lane work of that kind (two lanes, 0.13.0).
+  const kind = WORK_KINDS.includes(lane) ? lane : null
   const state = {
-    feature, lane, stage: first,
+    feature, lane: kind ? 'light' : lane, stage: first,
     branch: branch ?? branchName(loadConfig(dir), lane, feature),
     createdAt: now,
     stages: { [first]: { enteredAt: now } },
@@ -660,6 +677,7 @@ export function createFeature(dir, { feature, lane = 'full', stage, branch, extr
     retries: {},
     ...extra,
   }
+  if (kind) state.kinds = [kind, ...(state.kinds ?? []).filter(k => k !== kind)]
   writeState(dir, state)
   return state
 }
@@ -734,7 +752,7 @@ export function promotable(dir) {
 
 // The next stage this feature's lane runs, or undefined when the run is complete.
 export function nextStage(state) {
-  const stages = (LANES[state.lane] ?? LANES.full).stages
+  const stages = (LANES[shapeOf(state)] ?? LANES.full).stages
   // A stage the lane no longer runs (Release, before ADR-0008) is the last one, never a way back to the first.
   return stages.includes(state.stage) ? stages[stages.indexOf(state.stage) + 1] : undefined
 }
@@ -760,6 +778,17 @@ export function matches(rel, globs) {
 
 export function relPath(dir, file) {
   return path.relative(dir, path.resolve(dir, file)).split(path.sep).join('/')
+}
+
+// Whether a prompt carries a person's own words (relay-hold). In a Claude project, coordinator relays, system
+// wakes and GitHub events arrive as prompts too: a wake counts only when its triggering message is a person's
+// (from="human", trust="principal"). Plain text is what a person typed.
+export function fromPerson(text) {
+  const t = text.trim()
+  if (/^<(agent-message|coordinator-relay|relay|task-notification)\b/.test(t)) return false
+  if (!/^<wake\b/.test(t)) return true
+  const trigger = t.match(/<message\b(?=[^>]*\btrigger="true")[^>]*>/)?.[0] ?? ''
+  return /\bfrom="human"/.test(trigger) && /\btrust="principal"/.test(trigger)
 }
 
 export function readStdin() {

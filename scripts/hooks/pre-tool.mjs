@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { STAGES, DEFAULT_CONFIG, root, git, loadConfig, isPaused, isProbe, readState, listFeatures, matches, relPath, readStdin, audit, autonomy, runtimePath, configFile } from '../lib.mjs'
+import { STAGES, DEFAULT_CONFIG, root, git, loadConfig, isPaused, isProbe, readState, listFeatures, matches, relPath, readStdin, audit, autonomy, runtimePath, configFile, shapeOf } from '../lib.mjs'
 import { segments } from '../segments.mjs'
 
 const SECRET = /(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|xox[baprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9_-]{32,})/
@@ -471,7 +471,7 @@ if (spec) {
 const prd = rel.match(new RegExp(`^${cfg.specsDir}/([^/]+)/prd\\.md$`))
 if (prd) {
   const state = readState(dir, prd[1])
-  if (state && ['full', 'light'].includes(state.lane) && !state.intent && !autonomy(dir)) deny(`prd.md waits for the person's intent. Run "sdlc ask ${prd[1]}" and ask its three questions with the question tool, offering only answers from what they already said.`, 'intent-first')
+  if (state && ['full', 'light'].includes(shapeOf(state)) && !state.intent && !autonomy(dir)) deny(`prd.md waits for the person's intent. Run "sdlc ask ${prd[1]}" and ask its three questions with the question tool, offering only answers from what they already said.`, 'intent-first')
 }
 
 // Code on a feature branch waits until the feature reaches Build.
@@ -482,8 +482,8 @@ if (onProtected) startFirst(file, dir)
 // A bug fix may carry its version bump (issue #62, item 2): an Edit that changes only the "version" line.
 const VERSION = /^\s*"version"\s*:\s*"[^"\n]+",?\s*$/
 const versionOnly = tool === 'Edit' && /package\.json$/.test(rel) && VERSION.test(ti.old_string ?? '') && VERSION.test(ti.new_string ?? '')
-if (feature?.lane === 'bug' && matches(rel, cfg.bugForbidPaths) && !versionOnly) deny(`${rel} is out of scope for a bug fix (dependencies, schema, CI or infrastructure). Open a feature with sdlc worktree light <slug> instead.`, 'bug-scope')
-if (feature?.lane === 'hotfix' && matches(rel, cfg.bugForbidPaths)) ask(`${rel} changes dependencies, schema, CI or infrastructure inside a hotfix. The on-call engineer must approve this edit.`, 'hotfix-scope')
+if (feature && shapeOf(feature) === 'bug' && matches(rel, cfg.bugForbidPaths) && !versionOnly) deny(`${rel} is out of scope for a bug fix (dependencies, schema, CI or infrastructure). Open a feature with sdlc worktree light <slug> instead.`, 'bug-scope')
+if (feature && shapeOf(feature) === 'hotfix' && matches(rel, cfg.bugForbidPaths)) ask(`${rel} changes dependencies, schema, CI or infrastructure inside a hotfix. The on-call engineer must approve this edit.`, 'hotfix-scope')
 
 if (matches(rel, cfg.askPaths)) ask(`${rel} controls CI, ownership or agents. A human must approve this edit.`, 'ask-path')
 if (matches(rel, cfg.highRiskPaths)) ask(`${rel} is a high-risk path (autonomy ceiling L2). A human must approve this edit.`, 'high-risk')
