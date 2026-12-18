@@ -1,0 +1,93 @@
+{
+  "feature": "pr-title",
+  "lane": "bug",
+  "stage": 5,
+  "branch": "claude/project-thread-0x3yhb-pr-title",
+  "createdAt": "2026-12-18T04:37:23.004Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-18T04:37:23.004Z",
+      "leftAt": "2026-12-18T04:42:24.183Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-18T04:42:24.183Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-18T04:42:24.045Z",
+      "approvedAt": "2026-12-18T04:42:24.045Z",
+      "auto": true,
+      "fingerprint": "e0e8f15a4b776e31"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-18T04:52:29.723Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 433,
+      "at": "2026-12-18T04:41:49.225Z",
+      "tree": "c065576d1d81ee5a",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 433,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "0036ca5306f0da2bcb0a87a0c09479b6aaa6ebcc",
+  "reproRedAt": "2026-12-18T04:39:11.412Z",
+  "sizeChecked": 12,
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "0036ca5",
+    "files": {
+      "tests/pr-title.test.mjs": "6bee2537b1aa8b69"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-18T04:42:29.489Z"
+  },
+  "lock": {
+    "files": {
+      "tests/pr-title.test.mjs": "6bee2537b1aa8b69"
+    },
+    "at": "2026-12-18T04:42:29.489Z"
+  },
+  "lastPacketHead": "948906d",
+  "ledgerIds": [
+    "F1",
+    "F2"
+  ],
+  "riskTier": "medium",
+  "reviewedSha": "33efdcf56d995e2298dfec317df850676494ba99",
+  "reviewedFiles": [
+    "changelog.d/pr-title.md",
+    "scripts/sdlc.mjs",
+    "specs/pr-title/bug.md",
+    "specs/pr-title/review-packet.md",
+    "specs/pr-title/review.md",
+    "specs/pr-title/state.json",
+    "tests/pr-title.test.mjs",
+    "tests/sdlc-pr-rest.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/pr-title.md": "3c9629e9a52b9b74",
+    "scripts/sdlc.mjs": "e5a8d48df062d29d",
+    "tests/pr-title.test.mjs": "6bee2537b1aa8b69",
+    "tests/sdlc-pr-rest.test.mjs": "39640ed1e4654bce"
+  },
+  "lastRefusal": {
+    "stage": 5,
+    "at": "2026-12-18T04:52:29.723Z",
+    "reasons": [
+      "the full gate has not passed at this stage. Run: sdlc gate pr-title"
+    ]
+  }
+}
