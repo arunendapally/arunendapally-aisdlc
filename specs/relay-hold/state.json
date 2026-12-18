@@ -10,7 +10,8 @@
       "leftAt": "2026-12-18T04:55:08.491Z"
     },
     "5": {
-      "enteredAt": "2026-12-18T04:55:08.491Z"
+      "enteredAt": "2026-12-18T04:55:08.491Z",
+      "leftAt": "2026-12-18T04:55:21.402Z"
     }
   },
   "gates": {
@@ -21,11 +22,19 @@
       "approvedAt": "2026-12-18T04:55:08.351Z",
       "auto": true,
       "fingerprint": "4c10ff39490c46af"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-18T04:55:21.103Z",
+      "approvedAt": "2026-12-18T04:55:21.103Z",
+      "auto": true,
+      "fingerprint": "4c10ff39490c46af"
     }
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-18T04:55:11.291Z",
+  "updatedAt": "2026-12-18T04:55:21.402Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -60,6 +69,29 @@
     },
     "at": "2026-12-18T04:55:10.795Z"
   },
-  "lastPacketHead": "5a1b251",
-  "ledgerIds": []
+  "lastPacketHead": "01a7900",
+  "ledgerIds": [
+    "F1"
+  ],
+  "riskTier": "medium",
+  "reviewedSha": "01a7900093cdbbc4fd39756f1383a267bc4290d7",
+  "reviewedFiles": [
+    "changelog.d/relay-hold.md",
+    "knowledge/guardrail-hooks.md",
+    "scripts/hooks/user-prompt.mjs",
+    "scripts/lib.mjs",
+    "specs/relay-hold/bug.md",
+    "specs/relay-hold/review-packet.md",
+    "specs/relay-hold/review.md",
+    "specs/relay-hold/state.json",
+    "tests/relay-hold.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/relay-hold.md": "fed5ab9f3ba9238b",
+    "knowledge/guardrail-hooks.md": "30959c31ad29ac5c",
+    "scripts/hooks/user-prompt.mjs": "e72e605e5d4b6d7d",
+    "scripts/lib.mjs": "58c2525712580a99",
+    "tests/relay-hold.test.mjs": "56300b0507830bd5"
+  },
+  "closedAt": "2026-12-18T04:55:21.402Z"
 }
