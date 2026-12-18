@@ -11,7 +11,7 @@ import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
-import { STAGES, git, loadConfig, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc, stageSpec } from './lib.mjs'
+import { STAGES, git, loadConfig, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc, stageSpec, LANES } from './lib.mjs'
 import { matrix } from './testmatrix.mjs'
 import { parseLedger } from './review.mjs'
 
@@ -343,5 +343,7 @@ export function unreviewedChanges(dir, state, cfg = loadConfig(dir)) {
 export function requestChecks(state) {
   const spec = stageSpec(state)
   const docs = Object.entries(spec.docs ?? {}).map(([d, h]) => `; ${d}: ${h.join(', ')}`).join('')
+  // The light lane's Define (light-prd-weight) refuses only on its own headings; the rest of the PRD warns.
+  if ((LANES[state.lane]?.advisory ?? []).includes(state.stage)) return `Its request checks ${spec.artefact}: ${spec.headings.join(', ')}${docs}, plus the "## Intent"; the other PRD sections, the Definition of done and the non-functional lines only warn.`
   return `Its request checks ${spec.artefact}: ${spec.headings.join(', ')}${docs}; its Definition of done checklist, if it has one, ticked ("- [x]" or "- N/A: <reason>")${state.stage === 1 ? '; each question asked answered "A: ..." or marked unanswered' : ''}.`
 }

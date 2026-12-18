@@ -29,7 +29,10 @@ const SMALL_VERIFY = ['## Test results', '## Pre-review', '## Not verified']
 export const LANES = {
   full: { stages: [1, 3, 4, 5], auto: [4, 5] },
   // The light lane has no design.md, so its design is "## Approach" in tasks.md (requirements, not solutions).
-  light: { stages: [1, 4, 5], auto: [4, 5], headings: { 4: ['## Approach', '## Tasks'] } },
+  // Its PRD requires only the Intent, Requirements and Out of scope (light-prd-weight): a Scrum story already
+  // has its why and its criteria, so the other PRD sections, its Definition of done, assumption tags and
+  // non-functional lines warn instead of refusing. The full lane keeps them all.
+  light: { stages: [1, 4, 5], auto: [4, 5], headings: { 1: ['## Requirements', '## Out of scope'], 4: ['## Approach', '## Tasks'] }, advisory: [1] },
   bug: {
     stages: [4, 5], auto: [4, 5], artefact: 'bug.md',
     headings: { 4: BUG_BUILD, 5: [...BUG_BUILD, ...SMALL_VERIFY] },

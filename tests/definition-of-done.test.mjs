@@ -11,11 +11,11 @@ const GRANT = 'sdlc autonomy on a demo with no users and no data'
 const INTENT = '## Intent\n\n- Change: a\n- Smallest: b\n- Drop if: c\n\n'
 const DOD = '## Definition of done'
 
-// A light-lane feature at Define, under autonomy, with the given PRD; returns the request output.
-function requestDefine(prd) {
+// A feature at Define (light lane unless full), under autonomy, with the given PRD; returns the request output.
+function requestDefine(prd, lane = 'light') {
   const r = makeRepo()
   r.say(GRANT)
-  r.sdlc('init', 'demo')
+  r.sdlc('init', 'demo', ...(lane === 'full' ? ['--full'] : []))
   r.put('specs/demo/prd.md', `${INTENT}${prd}`)
   r.put('specs/demo/acceptance.feature', READY_FEATURE)
   return r.sdlc('request', 'demo').out
@@ -31,10 +31,14 @@ for (const template of ['prd.md', 'design.md', 'tasks.md', 'pr.md']) {
   })
 }
 
-test('definition-of-done AC-2: an open item stops the gate', () => {
-  const out = requestDefine(`${READY_PRD}\n${DOD}\n\n- [x] Every requirement has a scenario\n- [ ] Open questions answered or owned\n`)
+test('definition-of-done AC-2: an open item stops the gate (full lane); in the light lane it warns', () => {
+  const prd = `${READY_PRD}\n${DOD}\n\n- [x] Every requirement has a scenario\n- [ ] Open questions answered or owned\n`
+  const out = requestDefine(prd, 'full')
   assert.doesNotMatch(out, /passed on checks/, out)
   assert.match(out, /Open questions answered or owned/)
+  const light = requestDefine(prd)
+  assert.match(light, /WARNING: .*Open questions answered or owned/, light)
+  assert.match(light, /Define passed on checks/, light)
 })
 
 test('definition-of-done AC-3: a ticked item or a reasoned N/A passes', () => {

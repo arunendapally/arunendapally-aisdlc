@@ -7,6 +7,8 @@
      it is design. No code, files, modules, APIs, tables, fields, frameworks, hosting or deploy mechanics:
      those go in the design (design.md, openapi.yaml, or "## Approach" in tasks.md in the light lane). A
      solution a person has already chosen goes in "## Constraints", with who chose it.
+     Light lane: only Intent, Requirements and Out of scope are required; every other section, the Definition of done
+     and the non-functional lines warn when missing. Full lane: every section is required.
      A required section with only a comment in it is empty, and the gate refuses it. Keep every "## " heading
      exactly as written; never start a line with "# " or "## " inside a section.
      Or: None, because <a reason about this feature>, where a section does not apply. Every claim names its

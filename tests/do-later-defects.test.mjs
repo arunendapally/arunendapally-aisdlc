@@ -128,5 +128,8 @@ test('#76 defect 7: a new feature is told what its first request checks', () => 
   const out = r.sdlc('init', 'demo', '--kind', 'brownfield').out
   assert.match(out, /## Current system/)
   assert.match(out, /Definition of done/)
-  assert.match(out, /"A: /)
+  // light-prd-weight: the light lane says what only warns; the full lane names every check.
+  assert.match(out, /only warn/)
+  const full = r.sdlc('init', 'demo-full', '--full').out
+  assert.match(full, /"A: /)
 })

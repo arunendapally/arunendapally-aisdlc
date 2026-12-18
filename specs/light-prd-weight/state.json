@@ -1,0 +1,58 @@
+{
+  "feature": "light-prd-weight",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-0x3yhb",
+  "createdAt": "2026-12-18T04:23:02.038Z",
+  "stages": {
+    "1": {
+      "enteredAt": "2026-12-18T04:24:00.360Z",
+      "leftAt": "2026-12-18T04:24:05.620Z"
+    },
+    "4": {
+      "enteredAt": "2026-12-18T04:24:05.620Z",
+      "leftAt": "2026-12-18T04:29:39.624Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-18T04:29:39.624Z"
+    }
+  },
+  "gates": {
+    "1": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-18T04:24:05.612Z",
+      "approvedAt": "2026-12-18T04:24:05.612Z",
+      "auto": true,
+      "fingerprint": "d64c7c9827c3f873"
+    },
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-18T04:29:39.487Z",
+      "approvedAt": "2026-12-18T04:29:39.487Z",
+      "auto": true,
+      "fingerprint": "3cd292898eafc817"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-18T04:29:39.624Z",
+  "revisions": {
+    "1": 2
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 436,
+      "at": "2026-12-18T04:29:38.470Z",
+      "tree": "26b1ace44a3d5ced",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 436,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "0036ca5306f0da2bcb0a87a0c09479b6aaa6ebcc",
+  "sizeChecked": 18
+}
