@@ -28,3 +28,4 @@
 | ID | Severity | Location | Checklist | Finding | Status | Source |
 |---|---|---|---|---|---|---|
 | F1 | nit | scripts/sdlc.mjs:417 | 26 | Any plain text line above the first heading reaches the PR body, not only markers; a stray note left there by an agent would be published. | wontfix: the person or agent put it there on purpose, and the PR review shows it | pre-review |
+| F2 | major | scripts/sdlc.mjs:417 | 12 | CodeQL alert 22: the comment-stripping regex is an incomplete multi-character sanitization; a nested "<!--" could survive into the PR body. | fixed: 948906d | lens:security |
