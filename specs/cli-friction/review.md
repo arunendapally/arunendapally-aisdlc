@@ -1,4 +1,4 @@
-# Review: <feature>
+# Review: cli-friction
 
 <!-- Verify. Owner: pre-reviewer agent. Gate: with pr.md; the gate reads every row and refuses an open blocker, major or minor.
      The findings ledger: one table row per finding, from the pre-reviewer, every lens and every human.
@@ -27,3 +27,5 @@
 
 | ID | Severity | Location | Checklist | Finding | Status | Source |
 |---|---|---|---|---|---|---|
+| F1 | minor | scripts/sdlc.mjs:913 | 2 | The base fetch had no + in its refspec, so after main was rewritten on the remote the fetch failed quietly and the stale base stayed. | fixed: 4fa18d5 | pre-review |
+| F2 | minor | scripts/sdlc.mjs:913 | 2 | A remote that asks for credentials would hold the gate at a terminal prompt for up to 20 s. | fixed: 4fa18d5 (GIT_TERMINAL_PROMPT=0) | pre-review |

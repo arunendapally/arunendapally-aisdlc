@@ -39,6 +39,7 @@ Could not check: a slow or flaky network; the fetch's failure path ran only with
 
 ## Not verified
 
-The gate on Windows PowerShell with a credential prompt for origin: a prompt would wait up to the 20 s timeout. Not tried.
+The gate on Windows with a credential helper for origin: the fetch never prompts (GIT_TERMINAL_PROMPT=0), but a slow helper is not tried.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+One gate run in four on this branch had 1 failing test that passed on rerun; CI on PR 109 showed the same once in tests/loop.test.mjs "proof: ... their files are locked" (worktree removal). Not this change's; not chased here.
