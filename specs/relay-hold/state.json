@@ -1,24 +1,37 @@
 {
   "feature": "relay-hold",
   "lane": "bug",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-0x3yhb-relay-hold",
   "createdAt": "2026-12-18T04:44:53.071Z",
   "stages": {
     "4": {
-      "enteredAt": "2026-12-18T04:44:53.071Z"
+      "enteredAt": "2026-12-18T04:44:53.071Z",
+      "leftAt": "2026-12-18T04:55:08.491Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-18T04:55:08.491Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-18T04:55:08.351Z",
+      "approvedAt": "2026-12-18T04:55:08.351Z",
+      "auto": true,
+      "fingerprint": "4c10ff39490c46af"
+    }
+  },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-18T04:49:31.681Z",
+  "updatedAt": "2026-12-18T04:55:11.291Z",
   "gateRuns": {
     "4": {
       "ok": true,
       "count": 434,
-      "at": "2026-12-18T04:49:31.488Z",
-      "tree": "04fccaf96d6f1590",
+      "at": "2026-12-18T04:55:07.564Z",
+      "tree": "764344290cc6a6b3",
       "runs": 1,
       "runtime": "v22.23.5"
     }
@@ -26,5 +39,27 @@
   "baseline": 434,
   "baselineRuntime": "v22.23.5",
   "proofBase": "0036ca5306f0da2bcb0a87a0c09479b6aaa6ebcc",
-  "reproRedAt": "2026-12-18T04:46:31.791Z"
+  "reproRedAt": "2026-12-18T04:46:31.791Z",
+  "sizeChecked": 15,
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "0036ca5",
+    "files": {
+      "tests/relay-hold.test.mjs": "56300b0507830bd5"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-18T04:55:10.795Z"
+  },
+  "lock": {
+    "files": {
+      "tests/relay-hold.test.mjs": "56300b0507830bd5"
+    },
+    "at": "2026-12-18T04:55:10.795Z"
+  },
+  "lastPacketHead": "5a1b251",
+  "ledgerIds": []
 }
