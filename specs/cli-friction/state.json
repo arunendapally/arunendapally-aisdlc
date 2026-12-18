@@ -10,7 +10,8 @@
       "leftAt": "2026-12-18T05:17:03.500Z"
     },
     "5": {
-      "enteredAt": "2026-12-18T05:17:03.500Z"
+      "enteredAt": "2026-12-18T05:17:03.500Z",
+      "leftAt": "2026-12-18T05:22:45.770Z"
     }
   },
   "gates": {
@@ -21,11 +22,19 @@
       "approvedAt": "2026-12-18T05:17:03.368Z",
       "auto": true,
       "fingerprint": "48d27d79363f4c5c"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-18T05:22:45.463Z",
+      "approvedAt": "2026-12-18T05:22:45.463Z",
+      "auto": true,
+      "fingerprint": "ee29c2912d13d2d0"
     }
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-18T05:22:39.414Z",
+  "updatedAt": "2026-12-18T05:22:45.770Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -68,6 +77,32 @@
     },
     "at": "2026-12-18T05:17:07.851Z"
   },
-  "lastPacketHead": "752912f",
-  "ledgerIds": []
+  "lastPacketHead": "355e4e8",
+  "ledgerIds": [
+    "F1",
+    "F2"
+  ],
+  "riskTier": "medium",
+  "reviewedSha": "355e4e8f431d51f92ce73a7bb7a182833d126418",
+  "reviewedFiles": [
+    "changelog.d/cli-friction.md",
+    "commands/bug.md",
+    "commands/hotfix.md",
+    "commands/task.md",
+    "scripts/sdlc.mjs",
+    "specs/cli-friction/bug.md",
+    "specs/cli-friction/review-packet.md",
+    "specs/cli-friction/review.md",
+    "specs/cli-friction/state.json",
+    "tests/cli-friction.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/cli-friction.md": "39a04d96c3454363",
+    "commands/bug.md": "7dfc5638c502449e",
+    "commands/hotfix.md": "6a1f87181ee284bf",
+    "commands/task.md": "38e48779eb9ea980",
+    "scripts/sdlc.mjs": "e2118c3ff73f11b9",
+    "tests/cli-friction.test.mjs": "8a9d59b1c0c92a3f"
+  },
+  "closedAt": "2026-12-18T05:22:45.770Z"
 }
