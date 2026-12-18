@@ -1,7 +1,7 @@
 // SessionStart: every session cold-starts from the repo, so tell it where the work stands. Kept short
 // (retire-routing): routing, status and reminders belong to Claude projects and GitHub, so the banner
 // only says what a session must know to stay safe and where the knowledge is.
-import { STAGES, root, loadConfig, isPaused, isFrozen, listFeatures, stageSpec, readStdin } from '../lib.mjs'
+import { STAGES, root, loadConfig, isPaused, isFrozen, listFeatures, stageSpec, readStdin, laneName } from '../lib.mjs'
 import { check } from '../knowledge.mjs'
 
 const dir = root(readStdin().cwd)
@@ -12,7 +12,7 @@ if (isPaused(dir)) lines.push('AGENTS ARE PAUSED by a human. Do not write or run
 if (isFrozen(dir)) lines.push('The error budget is spent: no new full or light features (sdlc init is refused); bug, hotfix and reliability work comes first.')
 for (const s of listFeatures(dir).filter(s => !s.closedAt)) {
   const gate = s.gates[s.stage]?.status ?? 'not requested'
-  lines.push(`- ${s.feature}: ${STAGES[s.stage].name}, ${s.lane} lane, branch ${s.branch}, gate ${gate} (owner: ${stageSpec(s).owner})`)
+  lines.push(`- ${s.feature}: ${STAGES[s.stage].name}, ${laneName(s)}, branch ${s.branch}, gate ${gate} (owner: ${stageSpec(s).owner})`)
 }
 const kb = check(dir)
 if (kb.count) {

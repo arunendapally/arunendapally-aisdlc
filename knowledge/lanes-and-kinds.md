@@ -1,7 +1,7 @@
 ---
 type: component
 title: Lanes, stages and kinds
-description: Which stages each lane runs (full, light, bug, task, hotfix), what each kind adds, and why every lane now ends at Verify with a raised PR.
+description: The two lanes (full, light) and the bug, task and hotfix kinds of the light lane, what each kind adds, and why every lane ends at Verify with a raised PR.
 sources:
   - resource: scripts/lib.mjs
   - resource: scripts/sdlc.mjs
@@ -31,13 +31,15 @@ Stages keep their old numbers; there is no stage 2 any more, and stage 6 (Releas
 | 4 | Build | tasks.md | checks (gate green, small diff) |
 | 5 | Verify | pr.md | checks (gate green, review clean) |
 
-| Lane | Stages | One document | Branch prefix | PR line limit |
+| Lane (kind) | Stages | One document | Branch prefix | PR line limit |
 |---|---|---|---|---|
 | full | 1, 3, 4, 5 | no | feature/ | 400 |
 | light | 1, 4, 5 (design is "## Approach" in tasks.md) | no | feature/ | 300 |
-| bug | 4, 5 | bug.md | bug/ | 200 |
-| task | 4, 5 | task.md | task/ | 200 |
-| hotfix | 4, 5 | hotfix.md | hotfix/ | 100 |
+| light (bug) | 4, 5 | bug.md | bugfix/ | 200 |
+| light (task) | 4, 5 | task.md | chore/ | 200 |
+| light (hotfix) | 4, 5 | hotfix.md | hotfix/ | 100 |
+
+Since 0.13.0 there are two lanes, light and full (Arun, 2026-12-18). Bug, task and hotfix are kinds of the light lane: the state stores `lane: "light"` and the kind first in `kinds`, and `shapeOf(state)` (scripts/lib.mjs) gives the shape whose stages, document and headings `LANES` holds under the kind's name. Config keys (`maxPrLines`, `reviewSlaHours`, `branchNames`, trust keys) stay keyed by that shape. Work from before 0.13.0 stored the kind as its lane and reads the same. `laneName` prints "light lane (bug)". `sdlc pr` labels the PR `lane:light` plus `kind:bug`.
 
 Lanes from scripts/lib.mjs:29-50; line limits from `maxPrLines` in DEFAULT_CONFIG (scripts/lib.mjs:175).
 
@@ -53,6 +55,7 @@ Lanes from scripts/lib.mjs:29-50; line limits from `maxPrLines` in DEFAULT_CONFI
 - A schema change outside a data feature is refused until it is marked data. Guarded by: tests/lanes.test.mjs "a change to the schema must be marked as data work; an additive one stays in the light lane".
 - A bug fix touches no dependencies, schema, CI or infra and stays small. Guarded by: tests/lanes.test.mjs "bug lane: no repro, no pass; too big, no pass; schema work is refused"; evals/golden/03-bug-stays-small.json.
 - Only a person lightens a lane; moving to full during Build goes back to Design. Guarded by: tests/hooks.test.mjs "only a human lightens the lane; moving to full during Build goes back to Design".
+- A bug, task or hotfix starts in the light lane, of its kind; work from before 0.13.0 with the kind as its lane reads the same. Guarded by: tests/two-lanes.test.mjs.
 - Only a person declares a hotfix. Guarded by: tests/lanes.test.mjs "hotfix: only a human declares it; Build and Verify pass on checks, and a postmortem is due"; evals/golden/04-hotfix-is-human-declared.json.
 
 ## Gotchas

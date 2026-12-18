@@ -1,0 +1,32 @@
+{
+  "feature": "two-lanes",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-0x3yhb-two-lanes",
+  "createdAt": "2026-12-18T05:04:42.237Z",
+  "stages": {
+    "1": {
+      "enteredAt": "2026-12-18T05:04:42.237Z",
+      "leftAt": "2026-12-18T05:05:03.651Z"
+    },
+    "4": {
+      "enteredAt": "2026-12-18T05:05:03.651Z"
+    }
+  },
+  "gates": {
+    "1": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-18T05:05:03.640Z",
+      "approvedAt": "2026-12-18T05:05:03.640Z",
+      "auto": true,
+      "fingerprint": "f14eca436c8b39b5"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-18T05:05:03.651Z",
+  "revisions": {
+    "1": 1
+  }
+}

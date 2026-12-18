@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { STAGES, root, git, loadConfig, readState, writeState, missingHeadings, isFrozen, createFeature, copyTemplate,
-  readTrust, writeTrust, promotable, readStdin, audit, lessonPaid, overduePostmortems, parseIntent, INTENT_PARTS, runtimePath, featureDir, setCheck } from '../lib.mjs'
+  readTrust, writeTrust, promotable, readStdin, audit, lessonPaid, overduePostmortems, parseIntent, INTENT_PARTS, runtimePath, featureDir, setCheck, shapeOf, laneName } from '../lib.mjs'
 import { advanceFeature, gateFingerprint } from '../loop.mjs'
 
 const input = readStdin()
@@ -99,7 +99,7 @@ if (verb === 'intent') {
   const missing = INTENT_PARTS.filter(([k]) => !intent[k]).map(([, label]) => label.toLowerCase())
   if (missing.length) say(`An intent needs all three parts, and ${missing.join(' and ')} ${missing.length > 1 ? 'are' : 'is'} missing. Type: ${usage}. Nothing recorded.`)
   let state = readState(dir, feature)
-  if (state && !['full', 'light'].includes(state.lane)) say(`${feature} is in the ${state.lane} lane, where the report is the intent. Nothing recorded.`)
+  if (state && !['full', 'light'].includes(shapeOf(state))) say(`${feature} is in the ${laneName(state)}, where the report is the intent. Nothing recorded.`)
   if (state && state.stage > 1) say(`${feature} is past Define (at ${STAGES[state.stage].name}); its intent was settled when Define was approved. Nothing recorded.`)
   const created = !state
   if (created) {
@@ -228,7 +228,7 @@ if (verb === 'approve') {
   writeState(dir, state)
   // A first-time approval with no rework adds to the gate's clean streak.
   const ledger = readTrust(dir)
-  const key = `${state.lane}:${stage}`
+  const key = `${shapeOf(state)}:${stage}`
   const clean = !gate.rejections
   ledger[key] = { ...ledger[key], streak: clean ? (ledger[key]?.streak ?? 0) + 1 : 0, promoted: ledger[key]?.promoted ?? false }
   writeTrust(dir, ledger)
@@ -242,7 +242,7 @@ if (stage === 5) state.reviewRounds = 0
 writeState(dir, state)
 // A rejection resets the gate's streak and takes back any promotion.
 const ledger = readTrust(dir)
-const key = `${state.lane}:${stage}`
+const key = `${shapeOf(state)}:${stage}`
 ledger[key] = { ...ledger[key], streak: 0, promoted: false, ...(ledger[key]?.promoted ? { demotedAt: now, demotedBy: `rejection by ${who}` } : {}) }
 writeTrust(dir, ledger)
 audit(dir, { event: 'reject', feature, stage, by: who, reason: note })

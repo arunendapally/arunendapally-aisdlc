@@ -1,6 +1,6 @@
 # AI SDLC rules for every agent in this repo
 
-- Open any work with `sdlc worktree <bug|task|light|full> <slug>`. Features run define, build and verify (design too in the full lane), and end at a raised PR. `sdlc status` shows where things stand.
+- Open any work with `sdlc worktree <light|full> <slug> [--kind bug|task]`. Features run define, build and verify (design too in the full lane), and end at a raised PR. `sdlc status` shows where things stand.
 - Artefacts live in specs/<feature>/. The spec is the source of truth; when the build disproves it, fix the spec first, then the code.
 - By default every gate passes on its checks and the PR review is where a person decides (ADR-0010): write the person's intent, in their words, as the PRD's "## Intent". If the repo sets personGates or gateOwners, a person approves Define and Design: run `sdlc ask <feature>` and put its question with the question tool, never make them type a command, and never fill in their answer.
 - Never say a gate is passed that the request did not pass, never grant autonomy, and never write state.json by hand.

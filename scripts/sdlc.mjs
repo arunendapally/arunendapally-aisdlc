@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { STAGES, root, git, gitOk, branchName, loadConfig, readState, writeState, listFeatures, missingHeadings, isFrozen, destructiveMigrations,
   stageSpec, section, stripComments, matches, changedFiles, changedLines, createFeature, copyTemplate, TEMPLATES, overdueGates, overduePostmortems,
-  KINDS, trustedGates, promotable, readTrust, writeTrust, lessonPaid, lessonProblem, lessonsOwed, audit, withIntent, INTENT_PARTS, autonomy, designDoc, BRANCH_AUTO, branchAutoBlock, overviewFile, decisionProblems, openDoneItems, slicesOf, roadmapProblems, LANES, baseCommit, baseRef, configFile, codeTree, mainWorktree, relPath, detectChecks, setCheck } from './lib.mjs'
+  KINDS, trustedGates, promotable, readTrust, writeTrust, lessonPaid, lessonProblem, lessonsOwed, audit, withIntent, INTENT_PARTS, autonomy, designDoc, BRANCH_AUTO, branchAutoBlock, overviewFile, decisionProblems, openDoneItems, slicesOf, roadmapProblems, LANES, shapeOf, laneName, baseCommit, baseRef, configFile, codeTree, mainWorktree, relPath, detectChecks, setCheck } from './lib.mjs'
 import { check, conformance, OKF_VERSION, relevant, writeIndex } from './knowledge.mjs'
 import { collect, analyze, report, approvalSignals, approvalLines } from './retro.mjs'
 import { lint, requirementsFrom } from './gherkin.mjs'
@@ -79,7 +79,7 @@ const chargeEscape = (causedBy, bug) => {
   source.escapes = [...(source.escapes ?? []), { bug, at: now }]
   writeState(dir, source)
   const ledger = readTrust(dir)
-  const passed = Object.entries(source.gates).filter(([, g]) => g.status === 'approved').map(([stage]) => `${source.lane}:${stage}`)
+  const passed = Object.entries(source.gates).filter(([, g]) => g.status === 'approved').map(([stage]) => `${shapeOf(source)}:${stage}`)
   for (const key of passed) {
     const was = ledger[key] ?? {}
     ledger[key] = { ...was, streak: 0, promoted: false, escapes: (was.escapes ?? 0) + 1, ...(was.promoted ? { demotedAt: now, demotedBy: `escape: bug ${bug}` } : {}) }
@@ -243,7 +243,7 @@ const hours = (a, b = new Date().toISOString()) => Math.round((Date.parse(b) - D
 // Everything a feature's kinds need at Plan is put in front of the agent before it writes (issue #17):
 // facts.md for brownfield and data work, and each kind's PRD sections in prd.md.
 const scaffoldKinds = state => {
-  if (!['full', 'light'].includes(state.lane)) return
+  if (!['full', 'light'].includes(shapeOf(state))) return
   if ((state.kinds ?? []).some(k => ['brownfield', 'data'].includes(k))) copyTemplate(dir, feature, 'facts.md')
   const prd = path.join(dir, loadConfig(dir).specsDir, feature, 'prd.md')
   if (!fs.existsSync(prd)) return
@@ -357,7 +357,7 @@ const commands = {
     const state = need()
     const add = rest[0]
     if (!KINDS[add]) fail(`Kinds: ${Object.keys(KINDS).join(', ')}`)
-    if (add === 'data' && !['full', 'light'].includes(state.lane)) fail('Data work is a feature, so the DBA reviews it. Start it with: sdlc init <slug> --kind data')
+    if (add === 'data' && !['full', 'light'].includes(shapeOf(state))) fail('Data work is a feature, so the DBA reviews it. Start it with: sdlc init <slug> --kind data')
     // A kind it already has changes nothing: a data feature from before db-design.md keeps its sections.
     if ((state.kinds ?? []).includes(add)) return console.log(`${feature} is already: ${state.kinds.join(', ')}.`)
     state.kinds = [...new Set([...(state.kinds ?? []), add])]
@@ -426,21 +426,25 @@ const commands = {
       '-f', `base=${cfg.protectedBranches[0]}`, '-F', `body=@${bodyFile}`, '--jq', '.number, .html_url'])
     if (r.status !== 0) fail(`Opening the PR failed: ${(r.stderr || r.stdout).trim()}`)
     const [number, url] = r.stdout.trim().split('\n')
-    // The lane label is a convenience: a refusal to create or add it never fails the PR.
-    const label = `lane:${state.lane}`
-    run(['api', `repos/${slug}/labels`, '-f', `name=${label}`, '-f', `description=ai-sdlc ${state.lane} lane`, '--silent'])
-    const l = run(['api', `repos/${slug}/issues/${number}/labels`, '-f', `labels[]=${label}`, '--silent'])
-    if (l.status !== 0) console.log(`The PR is open, but the ${label} label could not be added: ${(l.stderr || l.stdout).trim()}`)
+    // The lane label, and a bug, task or hotfix kind label, are a convenience: a refusal never fails the PR.
+    const shape = shapeOf(state)
+    const labels = shape === 'full' || shape === 'light' ? [[`lane:${shape}`, `ai-sdlc ${shape} lane`]] : [['lane:light', 'ai-sdlc light lane'], [`kind:${shape}`, `ai-sdlc ${shape} work in the light lane`]]
+    for (const [label, description] of labels) {
+      run(['api', `repos/${slug}/labels`, '-f', `name=${label}`, '-f', `description=${description}`, '--silent'])
+      const l = run(['api', `repos/${slug}/issues/${number}/labels`, '-f', `labels[]=${label}`, '--silent'])
+      if (l.status !== 0) console.log(`The PR is open, but the ${label} label could not be added: ${(l.stderr || l.stdout).trim()}`)
+    }
     console.log(url)
   },
 
   // A worktree for one piece of work, on its lane's branch, with the work started in it (issue #62,
   // item 6): sdlc worktree <bug|task|light|full> <slug> [--issue n]. A hotfix is a person's to declare.
   worktree() {
-    const lane = feature
+    // Two lanes: "light --kind bug" (or task) is the same as "bug" (or "task"), kept for the shorter spelling.
+    const lane = feature === 'light' && ['bug', 'task'].includes(flag('kind')) ? flag('kind') : feature
     const slug = rest[0]
     const start = { bug: ['bug', slug], task: ['task', slug], light: ['init', slug], full: ['init', slug, '--full'] }[lane]
-    if (!start || !slug || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) fail('Usage: sdlc worktree <bug|task|light|full> <slug> [--ticket <id>] [--issue <n>]. A hotfix is declared by a person.')
+    if (!start || !slug || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) fail('Usage: sdlc worktree <light|full> <slug> [--kind bug|task] [--ticket <id>] [--issue <n>] (bug and task also work as the lane). A hotfix is declared by a person.')
     const cfg = loadConfig(dir)
     const branch = flag('branch') ?? branchName(cfg, lane, slug, flag('ticket') ?? flag('issue'))
     const where = path.join(mainWorktree(dir) ?? dir, '.claude', 'worktrees', slug)
@@ -576,7 +580,7 @@ const commands = {
       if (!keptBy) spec = { ...spec, isAuto: true, owner: 'feature branch' }
     }
     // The bug and task lanes' evidence warns instead of refusing (ADR-0009): the PR review is the check.
-    const advisory = ['bug', 'task'].includes(state.lane)
+    const advisory = ['bug', 'task'].includes(shapeOf(state))
     const warnings = advisory ? missingHeadings(dir, state) : []
     const missing = advisory ? [] : missingHeadings(dir, state)
     // R2: the stage's definition of done, when its document has one, has no item left open.
@@ -597,7 +601,7 @@ const commands = {
     }
     // The light lane is for additive, low-risk work: altering or dropping data, or a high-risk path,
     // needs the Design gate of the full lane.
-    if (state.lane === 'light' && [4, 5].includes(state.stage)) {
+    if (shapeOf(state) === 'light' && [4, 5].includes(state.stage)) {
       const destructive = destructiveMigrations(dir, cfg)
       // Migrations are judged by what they do (above), not by where they live.
       const risky = changedFiles(dir, cfg).map(f => f.file).filter(f => matches(f, cfg.highRiskPaths) && !matches(f, ['**/migrations/**']))
@@ -644,19 +648,19 @@ const commands = {
       // The same route as a high-risk path at Build: a person moves it, or autonomy does, since it only adds checks.
       const nfr = nonFunctionalProblems(prdText)
       missing.push(...nfr.problems)
-      if (nfr.risky && state.lane === 'light' && granted) {
+      if (nfr.risky && shapeOf(state) === 'light' && granted) {
         Object.assign(state, { lane: 'full', laneSetBy: `autonomy granted by ${granted.by}` })
         writeState(dir, state)
         audit(dir, { event: 'lane', feature, lane: 'full', by: `autonomy granted by ${granted.by}` })
         console.log(`Security and privacy touches ${nfr.risky}, so ${feature} moves to the full lane: Design follows Define.`)
-      } else if (nfr.risky && state.lane === 'light') missing.push(`Security and privacy touches ${nfr.risky}, which needs the full lane: ask a human to type "sdlc lane ${feature} full"`)
+      } else if (nfr.risky && shapeOf(state) === 'light') missing.push(`Security and privacy touches ${nfr.risky}, which needs the full lane: ask a human to type "sdlc lane ${feature} full"`)
       missing.push(...acceptanceProblems(state))
       // Slice before building, not after: the PR line limit otherwise fires at the end of Build.
       const feat = path.join(dir, cfg.specsDir, feature, 'acceptance.feature')
       const scenarios = fs.existsSync(feat) ? lint(fs.readFileSync(feat, 'utf8')).scenarios.filter(s => s.ac).length : 0
       // Requirements, not solutions: a warning, never a refusal, until an eval shows it is reliable.
       warnings.push(...solutionWarnings(prdText, fs.existsSync(feat) ? fs.readFileSync(feat, 'utf8') : '', state.kinds ?? []))
-      if (scenarios > cfg.sliceScenarios) warnings.push(`${scenarios} scenarios is more than one slice usually holds (${cfg.sliceScenarios}). Consider splitting the feature now: each slice is built and reviewed as one PR of at most ${cfg.maxPrLines[state.lane] ?? cfg.maxPrLines.full} code lines.`)
+      if (scenarios > cfg.sliceScenarios) warnings.push(`${scenarios} scenarios is more than one slice usually holds (${cfg.sliceScenarios}). Consider splitting the feature now: each slice is built and reviewed as one PR of at most ${cfg.maxPrLines[shapeOf(state)] ?? cfg.maxPrLines.full} code lines.`)
       const kinds = state.kinds ?? []
       if (kinds.includes('brownfield') || kinds.includes('data') || fs.existsSync(path.join(dir, cfg.specsDir, feature, 'facts.md'))) missing.push(...factsGateProblems(dir, state))
       const overview = fs.existsSync(overviewFile(dir, state)) ? fs.readFileSync(overviewFile(dir, state), 'utf8') : ''
@@ -670,15 +674,15 @@ const commands = {
       warnings.push(...contracts.warnings, ...fieldWarnings(state))
       missing.push(...systemProblems(state).filter(p => p.startsWith('architecture-overview.md:') && p.includes('change type')))
     }
-    if (state.stage === 4 && ['full', 'light'].includes(state.lane)) {
+    if (state.stage === 4 && ['full', 'light'].includes(shapeOf(state))) {
       // The light lane has no Design stage, so its data model is first checked here.
-      if (state.lane === 'light') warnings.push(...contractProblems({ ...state, kinds: (state.kinds ?? []).filter(k => k === 'data') }).warnings)
+      if (shapeOf(state) === 'light') warnings.push(...contractProblems({ ...state, kinds: (state.kinds ?? []).filter(k => k === 'data') }).warnings)
       const tasks = path.join(dir, cfg.specsDir, feature, 'tasks.md')
       if (fs.existsSync(tasks)) missing.push(...taskProblems(fs.readFileSync(tasks, 'utf8')))
       warnings.push(...fieldWarnings(state))
       missing.push(...systemProblems(state))
     }
-    if (state.lane === 'bug' && state.stage === 4) {
+    if (shapeOf(state) === 'bug' && state.stage === 4) {
       // With a proofCommand, the repro test itself must fail on the base code; otherwise any red gate run counts.
       if (cfg.proofCommand) {
         if (!state.proof?.ok) warnings.push(`the repro is not proved: sdlc proof ${feature} --files <repro test> (it must pass here and fail on the base code)`)
@@ -687,15 +691,15 @@ const commands = {
       if (forbidden.length) missing.push(`a bug fix may not change ${forbidden.join(', ')}. Open a feature instead`)
     }
     // A bug that escaped shipped work merges only once its lesson is a guard (ADR-0004).
-    if (state.lane === 'bug' && state.stage === 5 && state.lessonOwed && !lessonPaid(dir, feature)) missing.push(lessonProblem(feature))
+    if (shapeOf(state) === 'bug' && state.stage === 5 && state.lessonOwed && !lessonPaid(dir, feature)) missing.push(lessonProblem(feature))
     if (state.stage === 5 || spec.isAuto) {
       const lines = changedLines(dir, cfg)
-      const max = cfg.maxPrLines[state.lane] ?? cfg.maxPrLines.full
+      const max = cfg.maxPrLines[shapeOf(state)] ?? cfg.maxPrLines.full
       // Once a PR's size passed at Build or Verify, the fixes its review asks for get 20% room: refusing the
       // review's own fix for size is the process fighting itself.
       const room = state.sizeChecked ? Math.max(max, Math.round(state.sizeChecked * 1.2)) : max
-      if (lines > room) missing.push(`${lines} changed lines is over the ${state.lane} lane limit of ${max}. Split it into smaller PRs, one slice each`)
-      else if (lines > max) warnings.push(`${lines} changed lines is over the ${state.lane} lane limit of ${max}, within the room for review fixes (${room}) because ${state.sizeChecked} lines passed at Verify.`)
+      if (lines > room) missing.push(`${lines} changed lines is over the ${laneName(state)} limit of ${max}. Split it into smaller PRs, one slice each`)
+      else if (lines > max) warnings.push(`${lines} changed lines is over the ${laneName(state)} limit of ${max}, within the room for review fixes (${room}) because ${state.sizeChecked} lines passed at Verify.`)
       else if ([4, 5].includes(state.stage) && state.sizeChecked === undefined) state.sizeChecked = lines
     }
     if (state.stage === 5) {
@@ -774,19 +778,19 @@ const commands = {
       state.reviewedHashes = contentHashes(dir, state.reviewedFiles.filter(f => !f.startsWith(`${cfg.specsDir}/`) && !f.startsWith('.ai-sdlc/')))
     }
     if (spec.isAuto) {
-      const earned = trustedGates(dir).includes(`${state.lane}:${state.stage}`) ? 'earned trust' : spec.owner
+      const earned = trustedGates(dir).includes(`${shapeOf(state)}:${state.stage}`) ? 'earned trust' : spec.owner
       // The fingerprint lets spec or plan drift send the work back even when no person approved it.
       state.gates[state.stage] = { status: 'approved', by: `checks: ${earned}`, requestedAt: now, approvedAt: now, auto: true, fingerprint: gateFingerprint(dir, state, state.stage, cfg) }
       if ([1, 3].includes(state.stage)) state.revisions = { ...state.revisions, [state.stage]: (state.revisions?.[state.stage] ?? 0) + 1 }
       audit(dir, { event: 'auto', feature, stage: state.stage, revision: state.revisions?.[state.stage] ?? null, by: `checks: ${earned}` })
       // Plain words on screen (first-week-friction): "autonomy granted by the PR review" is the record, not the message.
       const why = earned.endsWith('by the PR review') ? 'a person decides at the PR review' : earned
-      return console.log(`${spec.name} passed on checks (${why}) in the ${state.lane} lane. ${advanceFeature(dir, state)}`)
+      return console.log(`${spec.name} passed on checks (${why}) in the ${laneName(state)}. ${advanceFeature(dir, state)}`)
     }
     // The approval covers what was checked: the gate lapses if that changes before a human approves.
     state.gates[state.stage] = { status: 'waiting', requestedAt: now, fingerprint: gateFingerprint(dir, state, state.stage, cfg) }
     writeState(dir, state)
-    const sla = cfg.reviewSlaHours[state.lane] ?? cfg.reviewSlaHours.full
+    const sla = cfg.reviewSlaHours[shapeOf(state)] ?? cfg.reviewSlaHours.full
     console.log(`${spec.name} is waiting on: ${spec.owner}. Review deadline: ${sla}h.${keptBy ? ` A person keeps this gate: ${keptBy}.` : ''}
 Artefact: ${cfg.specsDir}/${feature}/${spec.artefact}
 Ask the owner: run "sdlc ask ${feature}" and put its question to them with the question tool. Never ask them to type a command.`)
@@ -814,7 +818,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     const feat = copyTemplate(dir, slug, 'acceptance.feature')
     const cap = state.capability ? `Capability: ${state.capability} (${specs}/${state.capability}/slices.md)\n` : ''
     fs.writeFileSync(path.join(dir, prd), fs.readFileSync(path.join(dir, prd), 'utf8').replace(/^(# PRD: .*\n)/, `$1\nChanges: ${feature}\n${cap}`))
-    console.log(`Created ${slug} at Define, ${state.lane} lane, as a change request to ${feature}, whose state and approvals are untouched. Put ${feature}'s spec back to its approved text (git restore ${specs}/${feature}/prd.md ${specs}/${feature}/acceptance.feature) and write the change in ${prd} and ${feat}.`)
+    console.log(`Created ${slug} at Define, ${laneName(state)}, as a change request to ${feature}, whose state and approvals are untouched. Put ${feature}'s spec back to its approved text (git restore ${specs}/${feature}/prd.md ${specs}/${feature}/acceptance.feature) and write the change in ${prd} and ${feat}.`)
   },
 
   amend() {
@@ -875,7 +879,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
         }],
       }, null, 2))
     }
-    if (state.stage === 1 && ['full', 'light'].includes(state.lane) && !state.intent) {
+    if (state.stage === 1 && ['full', 'light'].includes(shapeOf(state)) && !state.intent) {
       const q = (header, question) => ({ header, question: `${question} [intent ${feature}]`, multiSelect: false, options: [] })
       return console.log(JSON.stringify({
         instructions: 'Fill each question\'s options with 2 or 3 answers in the person\'s own words from the conversation, plus nothing they did not say. They can always write their own under Other.',
@@ -966,7 +970,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     if (runtime && !state.baselineRuntime && state.baseline !== undefined) state.baselineRuntime = runtime
     // The code before any fix: a hotfix proves its repro against it after the merge.
     if (state.stage === 4 && !state.proofBase) state.proofBase = baseCommit(dir, loadConfig(dir))
-    if (!ok && !flaky && !leaked && !hadGreen && !state.reproRedAt && state.stage === 4 && ['bug', 'hotfix'].includes(state.lane)) {
+    if (!ok && !flaky && !leaked && !hadGreen && !state.reproRedAt && state.stage === 4 && ['bug', 'hotfix'].includes(shapeOf(state))) {
       state.reproRedAt = now
       writeState(dir, state)
       return console.log(`Repro recorded: the gate is red before the fix (${count} passing). Now fix it and run the gate again.`)
@@ -974,7 +978,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     writeState(dir, state)
     console.log(out.split('\n').slice(-15).join('\n'))
     const cfg = loadConfig(dir)
-    const size = `PR size: ${changedLines(dir, cfg)} of ${cfg.maxPrLines[state.lane] ?? cfg.maxPrLines.full} code lines.`
+    const size = `PR size: ${changedLines(dir, cfg)} of ${cfg.maxPrLines[shapeOf(state)] ?? cfg.maxPrLines.full} code lines.`
     if (ok && count < floor) fail(`Gate RED: ${count} passing is below the ${floor} this feature has reached: a test was removed or skipped. Restore it, or replace it with one that proves the same criterion. ${size}`)
     const verdict = `Gate ${ok ? 'green' : 'RED'}: ${count} passing (baseline ${state.baseline ?? 'not set'}). ${size}`
     // A new repo (finding F-7): the first Build run has nothing to pass, and that is the baseline, not a fault.
@@ -1017,7 +1021,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
           const s = readState(dir, slug)
           const after = line.match(/Depends on:\s*([^.]+)/i)?.[1].trim()
           const waits = after && !/^none$/i.test(after) ? `, depends on ${after}` : ''
-          const where = s ? (s.closedAt ? `complete (${s.lane} lane)` : `${STAGES[s.stage].name} (${s.lane} lane)`) : `not started (${line.match(/Status:\s*([^.\n]+)/i)?.[1].trim() ?? 'no status'})`
+          const where = s ? (s.closedAt ? `complete (${laneName(s)})` : `${STAGES[s.stage].name} (${laneName(s)})`) : `not started (${line.match(/Status:\s*([^.\n]+)/i)?.[1].trim() ?? 'no status'})`
           console.log(`    ${slug}: ${enabler ? 'enabler, ' : ''}${where}${waits}`)
         }
       }
@@ -1038,7 +1042,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
         const how = s.closedReason ? `closed at ${STAGES[s.stage].name} by ${s.closedBy}: ${s.closedReason}` : 'complete'
         // Only on the feature's own branch: elsewhere HEAD holds other work.
         const moved = !s.closedReason && s.branch === git('rev-parse --abbrev-ref HEAD', dir) && unreviewedChanges(dir, s).length ? ', CHANGED AFTER VERIFY: request Verify again' : ''
-        console.log(`${s.feature}: ${how} (${s.lane} lane)${moved}${due}${outcome}`)
+        console.log(`${s.feature}: ${how} (${laneName(s)})${moved}${due}${outcome}`)
         continue
       }
       const gate = s.gates[s.stage]
@@ -1046,7 +1050,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
       const deadline = late ? ` OVERDUE (deadline ${late.limit}h): escalate to a backup reviewer` : ''
       const wait = gate?.status === 'waiting' ? `, waiting on ${stageSpec(s).owner} for ${hours(gate.requestedAt)}h${deadline}` : ''
       const revisions = Object.entries(s.revisions ?? {}).map(([n, v]) => `${STAGES[n].name} v${v}`).join(', ')
-      console.log(`${s.feature}: ${STAGES[s.stage].name} (${s.lane} lane)${s.spike ? ', SPIKE' : ''}, gate ${gate?.status ?? 'not requested'}${wait}${revisions ? ` [${revisions}]` : ''}`)
+      console.log(`${s.feature}: ${STAGES[s.stage].name} (${laneName(s)})${s.spike ? ', SPIKE' : ''}, gate ${gate?.status ?? 'not requested'}${wait}${revisions ? ` [${revisions}]` : ''}`)
       for (const [ac, c] of Object.entries(s.conflicts ?? {})) if (c.status === 'open') console.log(`  conflict on ${ac} waiting for a person: ${c.reason}`)
       if (s.lastRefusal?.stage === s.stage) console.log(`  last request refused ${hours(s.lastRefusal.at)}h ago: ${s.lastRefusal.reasons.join('; ')}`)
     }
@@ -1065,10 +1069,10 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     if (!state.closedAt) onBranch(state)
     const cfg = loadConfig(dir)
     if (!cfg.proofCommand) fail('No proofCommand in .ai-sdlc/config.json. A human sets it in their terminal: sdlc proof-command <command>, for example "npx jest {files}" or "pytest {files}".')
-    if (state.lane === 'hotfix' && !state.closedAt) fail('A hotfix proves its repro after the merge, so the fix is never held up: run this once it has shipped.')
+    if (shapeOf(state) === 'hotfix' && !state.closedAt) fail('A hotfix proves its repro after the merge, so the fix is never held up: run this once it has shipped.')
     const files = flag('files')?.split(',').map(f => f.trim()).filter(Boolean)
     if (!fs.existsSync(path.join(dir, cfg.specsDir, feature, 'acceptance.feature')) && !files?.length) fail(`${feature} has no acceptance.feature: name the tests to prove with --files a,b`)
-    const base = flag('base') ?? (state.lane === 'hotfix' ? state.proofBase : undefined)
+    const base = flag('base') ?? (shapeOf(state) === 'hotfix' ? state.proofBase : undefined)
     // A proved test changes only through a conflict a person settled (test-lock). The old proof stays.
     const changed = lockedFiles(state).filter(f => !fs.existsSync(path.join(dir, f)) || sha256(fs.readFileSync(path.join(dir, f), 'utf8')) !== state.lock.files[f])
     if (changed.length) fail(`${changed.join(', ')} changed after the proof, and no conflict a person settled covers it. Restore it (git checkout -- ${changed.join(' ')}), or if it contradicts the spec, run "sdlc conflict ${feature} <AC-n> <reason>" and wait for the person.`)
@@ -1226,7 +1230,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
   tests() {
     const state = need()
     // Only full and light features have criteria; a bug's repro test and a task's suite are its tests.
-    if (!LANES[state.lane].stages.includes(1)) return console.log(`${feature} is in the ${state.lane} lane, which has no acceptance criteria: its repro test or the suite proves it.`)
+    if (!LANES[shapeOf(state)].stages.includes(1)) return console.log(`${feature} is in the ${laneName(state)}, which has no acceptance criteria: its repro test or the suite proves it.`)
     const m = matrix(dir, feature)
     const text = matrixText(m)
     fs.writeFileSync(path.join(dir, loadConfig(dir).specsDir, feature, 'test-matrix.md'), `# Test matrix: ${feature}\n\nGenerated by "sdlc tests". A test proves a criterion by naming its ID (AC-1) in its title.\n\n${text}\n`)
@@ -1275,7 +1279,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     const { errors, warnings, scenarios } = lint(fs.readFileSync(file, 'utf8'), reqs.length ? reqs : null)
     for (const s of scenarios) console.log(`${s.ac ?? '(no AC)'}  ${s.level ?? '(no level)'}  ${s.requirements.join(',') || '(no R)'}  ${s.name}`)
     for (const w of warnings) console.log(`warning line ${w.line}: ${w.message}`)
-    console.log(`${scenarios.length} scenarios, ${errors.length} errors, ${warnings.length} warnings${reqs.length ? `, PRD requirements ${reqs.join(', ')}` : ''}. Lane: ${state.lane}.`)
+    console.log(`${scenarios.length} scenarios, ${errors.length} errors, ${warnings.length} warnings${reqs.length ? `, PRD requirements ${reqs.join(', ')}` : ''}. Lane: ${laneName(state)}.`)
     if (errors.length) fail(errors.map(e => `error line ${e.line}: ${e.message}`).join('\n'))
   },
 

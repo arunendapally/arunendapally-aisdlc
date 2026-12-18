@@ -11,7 +11,7 @@ import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
-import { STAGES, git, loadConfig, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc, stageSpec } from './lib.mjs'
+import { STAGES, git, loadConfig, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc, stageSpec, shapeOf } from './lib.mjs'
 import { matrix } from './testmatrix.mjs'
 import { parseLedger } from './review.mjs'
 
@@ -175,7 +175,7 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
 export function lockedFiles(state) {
   const p = state.lock
   // The bug and task lanes lock nothing (ADR-0009): their PR review is the check.
-  if (!p?.files || state.closedAt || ['bug', 'task'].includes(state.lane)) return []
+  if (!p?.files || state.closedAt || ['bug', 'task'].includes(shapeOf(state))) return []
   const g = state.gates?.[1]
   if (g?.status === 'approved' && !g.auto && !String(g.by ?? '').startsWith('checks:') && g.approvedAt > p.at) return []
   const freed = Object.values(state.conflicts ?? {}).filter(c => c.decision === 'change' && c.settledAt > p.at).flatMap(c => c.files)
@@ -185,7 +185,7 @@ export function lockedFiles(state) {
 // What the Verify gate requires of the proof. Without a proofCommand it refuses, unless a person waived
 // the proof for this repo with a reason ("proofWaived"); then it warns, and the PR must say the proof did not run.
 export function proofProblems(dir, state, artefactText, cfg = loadConfig(dir)) {
-  if (!['full', 'light'].includes(state.lane)) return { problems: [], warning: null }
+  if (!['full', 'light'].includes(shapeOf(state))) return { problems: [], warning: null }
   if (state.spike) return { problems: ['this slice is a spike: spike code merges only once a non-spike slice replaces it (sdlc spike <feature> --off)'], warning: null }
   if (!cfg.proofCommand && !(typeof cfg.proofWaived === 'string' && cfg.proofWaived.trim())) return { problems: ['no proof check is set, so nothing shows the tests fail without the change. A person sets it in their terminal (sdlc proof-command "<command>", for example node --test {files}), or waives it for this repo with a reason: "proofWaived": "<why>" in the repo config'], warning: null }
   if (!cfg.proofCommand) {
@@ -215,7 +215,7 @@ const outcomeValue = (text, label) => {
 // The outcome follow-up a released feature leaves behind: the metric, its owner and when to read it.
 // Only lanes with an outcome window open one, and "Metric: None, because ..." opens none.
 export function outcomeFollowUp(state, artefactText, cfg) {
-  const days = cfg.outcomeWindowDays[state.lane]
+  const days = cfg.outcomeWindowDays[shapeOf(state)]
   const outcome = section(artefactText, '## Outcome metric') ?? ''
   const metric = outcomeValue(outcome, 'Metric')
   if (!days || !metric || /^None, because/i.test(metric)) return null
@@ -267,7 +267,7 @@ export function advanceFeature(dir, state) {
   const next = nextStage(state)
   if (next === undefined) {
     state.closedAt = now
-    if (state.lane === 'hotfix') state.postmortemDue = new Date(Date.now() + cfg.postmortemDays * 864e5).toISOString()
+    if (shapeOf(state) === 'hotfix') state.postmortemDue = new Date(Date.now() + cfg.postmortemDays * 864e5).toISOString()
     // The feature closes at its PR (ADR-0008); its outcome, from the PRD, is a follow-up with an owner and a date.
     const prd = path.join(dir, cfg.specsDir, state.feature, 'prd.md')
     const outcome = fs.existsSync(prd) ? outcomeFollowUp(state, fs.readFileSync(prd, 'utf8'), cfg) : null
