@@ -580,12 +580,13 @@ const commands = {
     const warnings = advisory ? missingHeadings(dir, state) : []
     const missing = advisory ? [] : missingHeadings(dir, state)
     // The light lane's Define needs only Intent, Requirements and Out of scope (light-prd-weight): the rest of
-    // the PRD warns. `light` collects what would refuse in the full lane, so it can be said as a warning.
+    // the PRD warns. `light` collects what would refuse in the full lane; it warns unless the work moves to full.
     const lightDefine = (LANES[state.lane]?.advisory ?? []).includes(state.stage)
-    const light = lightDefine ? warnings : missing
+    const softened = []
+    const light = lightDefine ? softened : missing
     if (lightDefine) {
       const optional = STAGES[1].headings.filter(h => !spec.headings.includes(h))
-      warnings.push(...missingHeadings(dir, { ...state, lane: 'full' }).filter(p => optional.some(h => p.includes(`"${h}"`))))
+      softened.push(...missingHeadings(dir, { ...state, lane: 'full' }).filter(p => optional.some(h => p.includes(`"${h}"`))))
     }
     // R2: the stage's definition of done, when its document has one, has no item left open.
     const doneFile = path.join(dir, cfg.specsDir, feature, spec.artefact)
@@ -658,6 +659,8 @@ const commands = {
         audit(dir, { event: 'lane', feature, lane: 'full', by: `autonomy granted by ${granted.by}` })
         console.log(`Security and privacy touches ${nfr.risky}, so ${feature} moves to the full lane: Design follows Define.`)
       } else if (nfr.risky && state.lane === 'light') missing.push(`Security and privacy touches ${nfr.risky}, which needs the full lane: ask a human to type "sdlc lane ${feature} full"`)
+      // Moved to the full lane above, the PRD answers to the full lane's checks.
+      ;(state.lane === 'full' ? missing : warnings).push(...softened)
       missing.push(...acceptanceProblems(state))
       // Slice before building, not after: the PR line limit otherwise fires at the end of Build.
       const feat = path.join(dir, cfg.specsDir, feature, 'acceptance.feature')

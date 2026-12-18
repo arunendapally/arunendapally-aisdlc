@@ -37,7 +37,7 @@
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-18T04:29:39.624Z",
+  "updatedAt": "2026-12-18T04:29:44.174Z",
   "revisions": {
     "1": 2
   },
@@ -54,5 +54,7 @@
   "baseline": 436,
   "baselineRuntime": "v22.23.5",
   "proofBase": "0036ca5306f0da2bcb0a87a0c09479b6aaa6ebcc",
-  "sizeChecked": 18
+  "sizeChecked": 18,
+  "lastPacketHead": "4ce2150",
+  "ledgerIds": []
 }

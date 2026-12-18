@@ -54,4 +54,7 @@ test('AC-6: a light PRD whose security need is personal data still needs the ful
   const { status, out } = define(`${INTENT}${REQS.replace('Save an item.', "Save an item; only the shopper sees their personal data.")}${nfr}${SCOPE}`)
   // Under autonomy the move only adds checks, so the script makes it; without, a person is asked (nonfunctional.test.mjs).
   assert.match(out, /Security and privacy touches personal data, so demo moves to the full lane/, out)
+  // Now in the full lane, the PRD answers to every full-lane section: they refuse, not warn.
+  assert.notEqual(status, 0, out)
+  assert.match(out, /^- prd.md has no "## Problem" section/m)
 })
