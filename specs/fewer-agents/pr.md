@@ -17,7 +17,7 @@ Removed, skipped or quarantined: none
 
 ## Pre-review
 
-Risk: medium, because commands and templates that named removed agents now name the session or a lens
+Risk: high, because .github/pull_request_template.md is on a high-risk path; commands and templates that named removed agents now name the session or a lens
 Open findings: 0 (F1 wontfix: the lenses are shorter than the old agents)
 Look here first: agents/pre-reviewer.md (are the four lens checklists enough?); agents/architect.md (ADR review by another discipline); scripts/review.mjs lens names
 Lenses run: correctness, tests

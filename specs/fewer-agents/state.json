@@ -37,7 +37,7 @@
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-18T05:33:24.559Z",
+  "updatedAt": "2026-12-18T05:34:37.881Z",
   "revisions": {
     "1": 1
   },
@@ -77,6 +77,17 @@
     },
     "at": "2026-12-18T05:31:03.855Z"
   },
-  "lastPacketHead": "3d901a1",
-  "ledgerIds": []
+  "lastPacketHead": "38813bc",
+  "ledgerIds": [
+    "F1"
+  ],
+  "riskTier": "high",
+  "reviewRounds": 1,
+  "lastRefusal": {
+    "stage": 5,
+    "at": "2026-12-18T05:34:37.881Z",
+    "reasons": [
+      "the pre-review says \"Risk: medium\", but the change is high: .github/pull_request_template.md is on a high-risk path, so the org's review rules decide who looks"
+    ]
+  }
 }
