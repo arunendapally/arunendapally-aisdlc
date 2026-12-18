@@ -246,7 +246,7 @@ claude plugin install ai-sdlc@arunendapally-aisdlc
 claude plugin install ai-sdlc-autopilot@arunendapally-aisdlc
 ```
 
-Or, inside Claude Code: `/plugin install ai-sdlc --marketplace arunendapally/arunendapally-aisdlc`. Then open work in your product repo with `sdlc worktree <bug|task|light|full> <slug>`, from a Claude project thread or a terminal. See [`docs/org-ai-sdlc-process.md`](docs/org-ai-sdlc-process.md) for the setup steps a human does once.
+Or, inside Claude Code: `/plugin install ai-sdlc --marketplace arunendapally/arunendapally-aisdlc`. Then open work in your product repo with `sdlc worktree <light|full> <slug> [--kind bug|task]`, from a Claude project thread or a terminal. See [`docs/org-ai-sdlc-process.md`](docs/org-ai-sdlc-process.md) for the setup steps a human does once.
 
 ## Use the skill on its own
 

@@ -28,7 +28,7 @@ hooks/hooks.json wires six Claude Code events to scripts in scripts/hooks/. They
 | Event | Script | Job |
 |---|---|---|
 | SessionStart | session-start.mjs | A short banner (trimmed in 0.11.0): the checks-kit line, a pause or freeze, the features in flight and knowledge status. Reminders moved to `sdlc status`. |
-| UserPromptSubmit | user-prompt.mjs | The only place a person's decision is recorded: approve, reject, settle, lane, hotfix, intent, autonomy, trust, distrust, pause, resume, freeze, unfreeze, close, and the gate and proof commands. Also clears the session's denial count. |
+| UserPromptSubmit | user-prompt.mjs | The only place a person's decision is recorded: approve, reject, settle, lane, hotfix, intent, autonomy, trust, distrust, pause, resume, freeze, unfreeze, close, and the gate and proof commands. Also clears the session's denial count, but only for a person's words: a coordinator relay, a system wake, a GitHub event or another agent's message clears nothing (`fromPerson`, scripts/lib.mjs; relay-hold). |
 | PreToolUse | pre-tool.mjs | The guard on Bash, PowerShell, Read, Write, Edit, NotebookEdit, AskUserQuestion, web tools, Agent, Task, Skill and every MCP tool. |
 | PostToolUse (AskUserQuestion) | answers.mjs | Turns a person's click on a marked gate or intent question into the same record a typed command makes. |
 | Stop, SubagentStop | stop.mjs | Refuses to finish while added lines (diff against HEAD plus untracked files) hold something shaped like a secret. |
@@ -61,7 +61,7 @@ hooks/hooks.json wires six Claude Code events to scripts in scripts/hooks/. They
 - Symptom: a Read of an image, PDF or upload is refused as read-slices. Fixed in guard-friction: binaries (by extension or by a NUL byte or image/PDF header in the first bytes) and a Read with `pages` are never refused.
 - Symptom: `rm -rf` of a scratch folder is refused as delete-outside. Since guard-friction a tree inside the system temp directory may be deleted when it is not the temp directory, not a checkout and holds no checkout, unless the session's repo itself lives in the temp directory (its neighbours are someone else's).
 - The default MCP deny skips `mcpSafePattern` (scripts/lib.mjs): claude-artifacts publish and edit (an artifact starts private) and the memory server's own notes.
-- Symptom: a session refuses everything but reads. Cause: it hit denialCap on one guard. Do: hand back to the person; their next message clears it.
+- Symptom: a session refuses everything but reads. Cause: it hit denialCap on one guard. Do: hand back to the person; their next message clears it. In a Claude project a relay or a wake does not (tests/relay-hold.test.mjs).
 
 ## Related
 

@@ -5,7 +5,7 @@ argument-hint: <hotfix-slug>
 
 You run this hotfix yourself, in this session. Hotfix: $ARGUMENTS
 
-A hotfix exists only after a human typed `sdlc hotfix <slug> <what is broken>`. If `specs/<slug>/state.json` does not show the hotfix lane, stop and ask the human to declare it. Agents cannot.
+A hotfix exists only after a human typed `sdlc hotfix <slug> <what is broken>`. If `specs/<slug>/state.json` does not show the hotfix kind (or, for work from before 0.13.0, the hotfix lane), stop and ask the human to declare it. Agents cannot.
 
 1. Create the hotfix branch the declaration named (`hotfix/<slug>` unless `branchNames` says otherwise) in its own worktree from the protected branch. Commit `specs/<slug>/`.
 2. Fill `## Incident` and `## Rollback` in `specs/<slug>/hotfix.md` first: if the fix fails, the way back must already be written.

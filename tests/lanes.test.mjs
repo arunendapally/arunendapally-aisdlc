@@ -70,7 +70,8 @@ test('bug lane: no repro, no pass; too big, no pass; schema work is refused', ()
   r.sdlc('gate', 'demo')
   assert.match(r.sdlc('request', 'demo').out, /reproduces it/)
   r.put('src/big.ts', 'x\n'.repeat(250))
-  assert.match(r.sdlc('request', 'demo').out, /over the bug lane limit of 200/)
+  // two-lanes AC-5: a bug keeps its 200-line limit in the light lane.
+  assert.match(r.sdlc('request', 'demo').out, /over the light lane \(bug\) limit of 200/)
   assert.match(r.sdlc('bug', 'other', '--kind', 'data').out, /is a feature/)
 })
 
@@ -202,7 +203,9 @@ test('hotfix: only a human declares it; Build and Verify pass on checks, and a p
   assert.match(r.say('sdlc hotfix api-down'), /needs the incident/)
   assert.match(r.say('sdlc hotfix api-down checkout returns 500'), /declared hotfix api-down/)
   const s = r.state('api-down')
-  assert.equal(s.lane, 'hotfix')
+  // Two lanes (0.13.0): a hotfix is light-lane work of the hotfix kind.
+  assert.equal(s.lane, 'light')
+  assert.deepEqual(s.kinds, ['hotfix'])
   assert.equal(s.stage, 4)
   assert.equal(s.branch, 'hotfix/api-down')
   assert.equal(r.write('package.json', '{}'), 'ask', 'a hotfix may bump a dependency, with the on-call yes')
@@ -229,7 +232,8 @@ test('hotfix: only a human declares it; Build and Verify pass on checks, and a p
 test('task lane: small chores start at Build and may touch dependencies', () => {
   const r = makeRepo('task/bump')
   assert.equal(r.sdlc('task', 'bump').status, 0)
-  assert.equal(r.state('bump').lane, 'task')
+  assert.equal(r.state('bump').lane, 'light')
+  assert.ok(r.state('bump').kinds.includes('task'))
   assert.ok(fs.existsSync(path.join(r.repo, 'specs', 'bump', 'task.md')))
   assert.equal(r.write('package.json', '{}'), 'allow')
 })

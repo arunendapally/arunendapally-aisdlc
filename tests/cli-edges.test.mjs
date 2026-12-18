@@ -19,7 +19,7 @@ test('the test matrix of a task or bug says the lane has no criteria instead of 
   r.sdlc('task', 'tidy')
   const got = r.sdlc('tests', 'tidy')
   assert.equal(got.status, 0, got.out)
-  assert.match(got.out, /task lane, which has no acceptance criteria/)
+  assert.match(got.out, /light lane \(task\), which has no acceptance criteria/)
   assert.doesNotMatch(got.out, /1 criteria/)
 })
 

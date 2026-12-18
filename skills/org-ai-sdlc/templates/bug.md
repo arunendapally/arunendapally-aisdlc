@@ -1,6 +1,6 @@
 <!-- Bug lane. Owner: the session; the pre-reviewer agent writes Pre-review. Gate: passes on its checks; a person decides at the PR review.
      One file from start to merge, and the PR body. Build passes on checks: the repro red before the fix,
-     the gate green after, under the bug lane line limit (200), and no change to dependency manifests,
+     the gate green after, under the bug line limit (200), and no change to dependency manifests,
      migrations, .github, infra or terraform (those make it a feature). Write Repro and Expected and actual
      before any fix.
      A required section with only a comment in it is empty: the gate warns, and the PR body marks it "Not filled in". Keep every "## " heading
