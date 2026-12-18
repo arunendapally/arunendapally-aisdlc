@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { STAGES, root, git, loadConfig, readState, writeState, missingHeadings, isFrozen, createFeature, copyTemplate,
-  readTrust, writeTrust, promotable, readStdin, audit, lessonPaid, overduePostmortems, parseIntent, INTENT_PARTS, runtimePath, featureDir, setCheck, shapeOf, laneName } from '../lib.mjs'
+  readTrust, writeTrust, promotable, readStdin, audit, lessonPaid, overduePostmortems, parseIntent, INTENT_PARTS, runtimePath, featureDir, setCheck, shapeOf, laneName, fromPerson } from '../lib.mjs'
 import { advanceFeature, gateFingerprint } from '../loop.mjs'
 
 const input = readStdin()
@@ -22,9 +22,10 @@ const say = msg => {
   process.exit(0)
 }
 
-// A human typed something, so a session held after repeated denials may act again (ADR-0004).
+// A human typed something, so a session held after repeated denials may act again (ADR-0004). A relay, a
+// system wake or a GitHub event is not a person, so it releases nothing (relay-hold).
 const denialsFile = runtimePath(dir, 'denials.json')
-if (fs.existsSync(denialsFile)) {
+if (fs.existsSync(denialsFile) && fromPerson(text)) {
   try {
     const all = JSON.parse(fs.readFileSync(denialsFile, 'utf8'))
     delete all[input.session_id ?? 'default']
