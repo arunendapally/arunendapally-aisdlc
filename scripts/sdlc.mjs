@@ -411,18 +411,26 @@ const commands = {
       })
       .join('').replace(/\n{3,}/g, '\n\n').trim() + '\n'
     if (empty.length) console.log(`Not filled in: ${empty.join(', ')}. The PR body says so: fill them in there, or in the document before the PR.`)
-    // A bug or task document has no Summary: its Fix or Change says what the PR does.
+    // One-line markers above the first heading (a project's attribution lines) lead the body (pr-title);
+    // the template's guidance, a comment over several lines, does not.
+    const raw = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n')
+    const markers = raw.slice(0, Math.max(0, raw.search(/^## /m))).replace(/<!--[\s\S]*?-->/g, c => (c.includes('\n') ? '' : c))
+      .split('\n').filter(l => l.trim() && !l.startsWith('# ')).join('\n')
+    // A bug or task document has no Summary: its Fix or Change says what the PR does. The title is its first
+    // sentence, cut at a word to fit a PR list (pr-title).
     const firstLine = h => (section(text, h) ?? '').trim().split('\n')[0]?.trim()
-    const title = firstLine('## Summary') || firstLine('## Fix') || firstLine('## Change') || feature
+    const sentence = (firstLine('## Summary') || firstLine('## Fix') || firstLine('## Change') || '').split(/(?<=[.!?])\s/)[0].replace(/[.!?]$/, '')
+    let title = sentence ? `${feature}: ${sentence}` : feature
+    if (title.length > 72) title = `${title.slice(0, 71).replace(/\s+\S*$/, '')}…`
     const bodyFile = path.join(os.tmpdir(), `sdlc-pr-${feature}.md`)
-    fs.writeFileSync(bodyFile, body)
+    fs.writeFileSync(bodyFile, markers ? `${markers}\n\n${body}` : body)
     const run = args => spawnSync('gh', args, { cwd: dir, encoding: 'utf8' })
     const push = spawnSync('git', ['push', '-u', 'origin', state.branch], { cwd: dir, encoding: 'utf8' })
     if (push.status !== 0) fail(`git push failed: ${(push.stderr || push.stdout).trim()}`)
     // Through the REST API (sdlc-pr-rest): cloud and project sessions refuse gh pr and gh label, which use GraphQL.
     const slug = githubRepo()
     if (!slug) fail('Cannot tell the GitHub repo from the origin remote. Set origin to the GitHub repo and run sdlc pr again.')
-    const r = run(['api', `repos/${slug}/pulls`, '-f', `title=${`${feature}: ${title}`.slice(0, 200)}`, '-f', `head=${state.branch}`,
+    const r = run(['api', `repos/${slug}/pulls`, '-f', `title=${title}`, '-f', `head=${state.branch}`,
       '-f', `base=${cfg.protectedBranches[0]}`, '-F', `body=@${bodyFile}`, '--jq', '.number, .html_url'])
     if (r.status !== 0) fail(`Opening the PR failed: ${(r.stderr || r.stdout).trim()}`)
     const [number, url] = r.stdout.trim().split('\n')
