@@ -1,4 +1,4 @@
-# Review: <feature>
+# Review: light-prd-weight
 
 <!-- Verify. Owner: pre-reviewer agent. Gate: with pr.md; the gate reads every row and refuses an open blocker, major or minor.
      The findings ledger: one table row per finding, from the pre-reviewer, every lens and every human.
@@ -27,3 +27,5 @@
 
 | ID | Severity | Location | Checklist | Finding | Status | Source |
 |---|---|---|---|---|---|---|
+| F1 | major | scripts/sdlc.mjs:668 | 2 | When autonomy moved a light feature to the full lane for a security need, the PRD gaps stayed warnings, so a full-lane feature passed Define with no Problem or Outcome metric. | fixed: 647666f | pre-review |
+| F2 | nit | scripts/sdlc.mjs:589 | 25 | The optional-section warnings are picked out of missingHeadings by matching the quoted heading in its message text; a reworded message would drop them silently. | wontfix: tests/light-prd-weight.test.mjs AC-1 asserts the warning text, so a reword fails the suite | pre-review |
