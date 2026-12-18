@@ -14,7 +14,8 @@
       "leftAt": "2026-12-18T05:07:30.530Z"
     },
     "5": {
-      "enteredAt": "2026-12-18T05:07:30.530Z"
+      "enteredAt": "2026-12-18T05:07:30.530Z",
+      "leftAt": "2026-12-18T05:09:24.784Z"
     }
   },
   "gates": {
@@ -33,11 +34,19 @@
       "approvedAt": "2026-12-18T05:07:30.358Z",
       "auto": true,
       "fingerprint": "1cb2801654225d96"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-18T05:09:24.482Z",
+      "approvedAt": "2026-12-18T05:09:24.482Z",
+      "auto": true,
+      "fingerprint": "1cb2801654225d96"
     }
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-18T05:09:07.869Z",
+  "updatedAt": "2026-12-18T05:09:24.784Z",
   "revisions": {
     "1": 1
   },
@@ -82,6 +91,82 @@
     },
     "at": "2026-12-18T05:08:51.971Z"
   },
-  "lastPacketHead": "ee20591",
-  "ledgerIds": []
+  "lastPacketHead": "386c4f2",
+  "ledgerIds": [
+    "F1"
+  ],
+  "riskTier": "medium",
+  "reviewedSha": "386c4f24c4805e64d99a24d19ec5dfaf21afc0ee",
+  "reviewedFiles": [
+    ".claude/rules/ai-sdlc.md",
+    "README.md",
+    "changelog.d/two-lanes.md",
+    "commands/bug.md",
+    "commands/hotfix.md",
+    "commands/incident.md",
+    "commands/task.md",
+    "docs/coming-from-scrum.md",
+    "docs/org-ai-sdlc-process.md",
+    "evals/golden/03-bug-stays-small.json",
+    "evals/golden/04-hotfix-is-human-declared.json",
+    "knowledge/lanes-and-kinds.md",
+    "scripts/hooks/pre-tool.mjs",
+    "scripts/hooks/session-start.mjs",
+    "scripts/hooks/user-prompt.mjs",
+    "scripts/lib.mjs",
+    "scripts/loop.mjs",
+    "scripts/retro.mjs",
+    "scripts/review.mjs",
+    "scripts/sdlc.mjs",
+    "skills/org-ai-sdlc/SKILL.md",
+    "skills/org-ai-sdlc/templates/bug.md",
+    "skills/org-ai-sdlc/templates/task.md",
+    "specs/two-lanes/acceptance.feature",
+    "specs/two-lanes/pr.md",
+    "specs/two-lanes/prd.md",
+    "specs/two-lanes/review-packet.md",
+    "specs/two-lanes/review.md",
+    "specs/two-lanes/state.json",
+    "specs/two-lanes/tasks.md",
+    "templates/repo/.claude/rules/ai-sdlc.md",
+    "templates/repo/.github/scripts/check-pr-size.mjs",
+    "tests/cli-edges.test.mjs",
+    "tests/lanes.test.mjs",
+    "tests/sdlc-pr-rest.test.mjs",
+    "tests/smooth.test.mjs",
+    "tests/two-lanes.test.mjs"
+  ],
+  "reviewedHashes": {
+    ".claude/rules/ai-sdlc.md": "a7e201a3a4bd6fbc",
+    "README.md": "439d778366d55292",
+    "changelog.d/two-lanes.md": "216bd59ab16530a5",
+    "commands/bug.md": "62d421d4568619e1",
+    "commands/hotfix.md": "78d510c432bfa82a",
+    "commands/incident.md": "0b60bf1aacd756ae",
+    "commands/task.md": "973f8e9d46bb7db1",
+    "docs/coming-from-scrum.md": "0c117ea8f3ef2aff",
+    "docs/org-ai-sdlc-process.md": "bfec76c726093ecd",
+    "evals/golden/03-bug-stays-small.json": "8e5098552b867cb1",
+    "evals/golden/04-hotfix-is-human-declared.json": "5432247689e631d7",
+    "knowledge/lanes-and-kinds.md": "b1d0a67b779c2b63",
+    "scripts/hooks/pre-tool.mjs": "96f9c6a938407b8c",
+    "scripts/hooks/session-start.mjs": "18a98d32a2aa41c5",
+    "scripts/hooks/user-prompt.mjs": "ffb08e14f97ff7ae",
+    "scripts/lib.mjs": "0ed128bd058a2a69",
+    "scripts/loop.mjs": "8b75e55accada3b3",
+    "scripts/retro.mjs": "7e134508455230f0",
+    "scripts/review.mjs": "e59aacce9ad460b3",
+    "scripts/sdlc.mjs": "ff56c11f7a5bf1ae",
+    "skills/org-ai-sdlc/SKILL.md": "d2782a151d4d3eb1",
+    "skills/org-ai-sdlc/templates/bug.md": "19a7aed4707eff90",
+    "skills/org-ai-sdlc/templates/task.md": "a940cac2ad114448",
+    "templates/repo/.claude/rules/ai-sdlc.md": "35dc76106214d3dd",
+    "templates/repo/.github/scripts/check-pr-size.mjs": "f6e39dda214bdce2",
+    "tests/cli-edges.test.mjs": "6f650a88fd8eb5fd",
+    "tests/lanes.test.mjs": "2e536a18252d64a2",
+    "tests/sdlc-pr-rest.test.mjs": "d8ab45ea32d04039",
+    "tests/smooth.test.mjs": "7f0a91b2a6c723f0",
+    "tests/two-lanes.test.mjs": "455e36bf9c6849ee"
+  },
+  "closedAt": "2026-12-18T05:09:24.784Z"
 }
