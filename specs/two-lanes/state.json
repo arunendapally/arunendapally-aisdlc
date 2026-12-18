@@ -1,7 +1,7 @@
 {
   "feature": "two-lanes",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-0x3yhb-two-lanes",
   "createdAt": "2026-12-18T05:04:42.237Z",
   "stages": {
@@ -10,7 +10,11 @@
       "leftAt": "2026-12-18T05:05:03.651Z"
     },
     "4": {
-      "enteredAt": "2026-12-18T05:05:03.651Z"
+      "enteredAt": "2026-12-18T05:05:03.651Z",
+      "leftAt": "2026-12-18T05:07:30.530Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-18T05:07:30.530Z"
     }
   },
   "gates": {
@@ -21,12 +25,63 @@
       "approvedAt": "2026-12-18T05:05:03.640Z",
       "auto": true,
       "fingerprint": "f14eca436c8b39b5"
+    },
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-18T05:07:30.358Z",
+      "approvedAt": "2026-12-18T05:07:30.358Z",
+      "auto": true,
+      "fingerprint": "1cb2801654225d96"
     }
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-18T05:05:03.651Z",
+  "updatedAt": "2026-12-18T05:09:07.869Z",
   "revisions": {
     "1": 1
-  }
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 434,
+      "at": "2026-12-18T05:07:29.274Z",
+      "tree": "05e2771bc29c5903",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 434,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "0036ca5306f0da2bcb0a87a0c09479b6aaa6ebcc",
+  "sizeChecked": 91,
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "0036ca5",
+    "files": {
+      "tests/two-lanes.test.mjs": "455e36bf9c6849ee",
+      "tests/sdlc-pr-rest.test.mjs": "d8ab45ea32d04039",
+      "tests/lanes.test.mjs": "2e536a18252d64a2"
+    },
+    "acs": [
+      "AC-1",
+      "AC-2",
+      "AC-3",
+      "AC-4",
+      "AC-5"
+    ],
+    "perTest": false,
+    "at": "2026-12-18T05:08:51.971Z"
+  },
+  "lock": {
+    "files": {
+      "tests/two-lanes.test.mjs": "455e36bf9c6849ee",
+      "tests/sdlc-pr-rest.test.mjs": "d8ab45ea32d04039",
+      "tests/lanes.test.mjs": "2e536a18252d64a2"
+    },
+    "at": "2026-12-18T05:08:51.971Z"
+  },
+  "lastPacketHead": "ee20591",
+  "ledgerIds": []
 }
