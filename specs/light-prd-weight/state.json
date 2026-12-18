@@ -37,7 +37,7 @@
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-18T04:33:32.695Z",
+  "updatedAt": "2026-12-18T04:36:18.734Z",
   "revisions": {
     "1": 2
   },
@@ -53,7 +53,7 @@
     "5": {
       "ok": true,
       "count": 436,
-      "at": "2026-12-18T04:33:32.605Z",
+      "at": "2026-12-18T04:35:49.362Z",
       "tree": "f2552049dc8df39e",
       "runs": 1,
       "runtime": "v22.23.5"
@@ -63,6 +63,45 @@
   "baselineRuntime": "v22.23.5",
   "proofBase": "0036ca5306f0da2bcb0a87a0c09479b6aaa6ebcc",
   "sizeChecked": 18,
-  "lastPacketHead": "4ce2150",
-  "ledgerIds": []
+  "lastPacketHead": "0f6b1e9",
+  "ledgerIds": [
+    "F1",
+    "F2"
+  ],
+  "riskTier": "medium",
+  "lastRefusal": {
+    "stage": 5,
+    "at": "2026-12-18T04:35:51.310Z",
+    "reasons": [
+      "the test proof has not run: sdlc proof light-prd-weight"
+    ]
+  },
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "0036ca5",
+    "files": {
+      "tests/do-later-defects.test.mjs": "374e07959908f3b1",
+      "tests/light-prd-weight.test.mjs": "fc5086b16154f392",
+      "tests/nonfunctional.test.mjs": "865bbdf4fbf5ad43"
+    },
+    "acs": [
+      "AC-1",
+      "AC-2",
+      "AC-3",
+      "AC-4",
+      "AC-5",
+      "AC-6"
+    ],
+    "perTest": false,
+    "at": "2026-12-18T04:36:18.715Z"
+  },
+  "lock": {
+    "files": {
+      "tests/do-later-defects.test.mjs": "374e07959908f3b1",
+      "tests/light-prd-weight.test.mjs": "fc5086b16154f392",
+      "tests/nonfunctional.test.mjs": "865bbdf4fbf5ad43"
+    },
+    "at": "2026-12-18T04:36:18.715Z"
+  }
 }
