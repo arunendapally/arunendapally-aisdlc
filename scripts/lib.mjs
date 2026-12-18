@@ -759,6 +759,17 @@ export function relPath(dir, file) {
   return path.relative(dir, path.resolve(dir, file)).split(path.sep).join('/')
 }
 
+// Whether a prompt carries a person's own words (relay-hold). In a Claude project, coordinator relays, system
+// wakes and GitHub events arrive as prompts too: a wake counts only when its triggering message is a person's
+// (from="human", trust="principal"). Plain text is what a person typed.
+export function fromPerson(text) {
+  const t = text.trim()
+  if (/^<(agent-message|coordinator-relay|relay|task-notification)\b/.test(t)) return false
+  if (!/^<wake\b/.test(t)) return true
+  const trigger = t.match(/<message\b(?=[^>]*\btrigger="true")[^>]*>/)?.[0] ?? ''
+  return /\bfrom="human"/.test(trigger) && /\btrust="principal"/.test(trigger)
+}
+
 export function readStdin() {
   try {
     return JSON.parse(fs.readFileSync(0, 'utf8') || '{}')
