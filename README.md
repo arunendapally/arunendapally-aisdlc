@@ -1,6 +1,6 @@
 # ai-sdlc: the AI software development cycle for teams
 
-A Claude Code plugin. A checks kit: 13 expert agents, stage commands and CI checks take work from idea to a raised PR in lanes from hotfix to full feature, alone or inside Claude projects. A person answers the intent, then reviews the PR: Define and Design pass on their checks on the feature's own branch unless the repo names a person for them (ADR-0007), and merge, deploy and release are the org's own process (ADR-0008). A bug or task waits only for its PR review. Agents write tests first and prove each one fails without the change. Everything beyond the safety core is optional until the risk calls for it.
+A Claude Code plugin. A checks kit: 4 expert agents, stage commands and CI checks take work from idea to a raised PR in lanes from hotfix to full feature, alone or inside Claude projects. A person answers the intent, then reviews the PR: Define and Design pass on their checks on the feature's own branch unless the repo names a person for them (ADR-0007), and merge, deploy and release are the org's own process (ADR-0008). A bug or task waits only for its PR review. Agents write tests first and prove each one fails without the change. Everything beyond the safety core is optional until the risk calls for it.
 
 ## Try it
 
@@ -222,7 +222,7 @@ The cycle is the same one we've always had. My job now is to design the system t
 |---|---|
 | [`docs/first-principles.md`](docs/first-principles.md) | A companion post: the first principles behind the cycle |
 | [`docs/org-ai-sdlc-process.md`](docs/org-ai-sdlc-process.md) | The same cycle for an organisation: every kind of work routed to the lightest safe lane, a small mandatory core with optional steps, a test-and-fix loop, and a knowledge base agents learn from |
-| [`agents/`](agents/) | 13 expert subagents: product owner, UI/UX, architect, design reviewer, tech lead, builder, pre-reviewer, QA, performance, DBA, SRE, safe AI SDLC, agentic AI |
+| [`agents/`](agents/) | 4 expert subagents: product owner, architect, pre-reviewer (with tests, data, performance and operability lenses) and safe AI SDLC. The session itself builds, tests and runs hotfixes. |
 | [`commands/`](commands/) | the stages (`plan`, `define`, `design`, `build`, `verify`), `pre-review`, the small lanes (`bug`, `hotfix`, `task`), `learn`, `incident`, `retro` |
 | [`hooks/`](hooks/) and [`scripts/`](scripts/) | Guardrail hooks and the `sdlc.mjs` CLI: human-only approvals, lanes, the test proof, PR size, review deadlines, the knowledge base, the kill switch |
 | [`skills/org-ai-sdlc/`](skills/org-ai-sdlc/) | The working summary agents follow, plus a template for every artefact: PRD, Gherkin acceptance criteria, facts, plan, ADR, OpenAPI with a Swagger viewer, review ledger, release, and test scaffolds for unit, subsystem, Postman and Playwright |

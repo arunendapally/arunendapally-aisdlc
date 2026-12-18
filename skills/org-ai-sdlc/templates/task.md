@@ -1,4 +1,4 @@
-<!-- Task lane. Owner: builder agent; the pre-reviewer agent writes Pre-review. Gate: passes on its checks; a person decides at the PR review.
+<!-- Task lane. Owner: the session; the pre-reviewer agent writes Pre-review. Gate: passes on its checks; a person decides at the PR review.
      No new behaviour: a dependency bump, config, a refactor, docs, tooling. If a user could notice the
      change, stop: it is a bug or a feature. This file is the PR body; the line limit is 200.
      A required section with only a comment in it is empty: the gate warns, and the PR body marks it "Not filled in". Keep every "## " heading

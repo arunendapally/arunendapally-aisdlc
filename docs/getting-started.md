@@ -70,7 +70,7 @@ You answer the intent, then review the PR: Define and Design pass on their check
 |---|---|---|---|
 | Start | `sdlc worktree light saved-items` | The route and lane, a feature branch and `specs/saved-items/` | Your intent: `sdlc intent saved-items change: ...; smallest: ...; drop if: ...` |
 | 1 Define | `/ai-sdlc:define saved-items` | Their questions first (you answer them), then a short `prd.md` and `acceptance.feature`: a Gherkin scenario per requirement | Nothing on its own branch; `sdlc approve saved-items 1` when `gateOwners` names you |
-| 4 Build | `/ai-sdlc:build saved-items` | Tests first, then code from the builder, reviewed by the tech lead. Passes on checks | Nothing: no wait |
+| 4 Build | `/ai-sdlc:build saved-items` | Tests first, then the code in small batches, each reviewed against the checklist. Passes on checks | Nothing: no wait |
 | 5 Verify | `/ai-sdlc:verify saved-items` | The test proof, the review packet, the findings ledger `review.md`, and a PR whose body says what was not verified | Review the PR from "Look here first", add what you find to `review.md` as H rows; merging is your org's process |
 
 **The full lane** adds stage 3 Design (`/ai-sdlc:design`: the plan, and an ADR with its review for each new datastore, dependency or service), which waits for a person on data work or a risky Security and privacy section. Triage picks it for a migration that alters or drops data, a high-risk path, or a new component; you can also type `sdlc lane saved-items full` at any point before Verify.

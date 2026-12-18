@@ -1,6 +1,6 @@
 # Incident: <title>
 
-<!-- A record, not a stage. Owner: sre agent. Gate: none; overdue check only.
+<!-- A record, not a stage. Owner: the session. Gate: none; overdue check only.
      Blameless postmortem, made by "sdlc incident <slug>"; keep the file name, the overdue check matches
      "-<slug>.md". Due within postmortemDays (2 by default) of the hotfix shipping.
      Or: None, because <reason>, where a section does not apply. Tie every claim to its source (a log or

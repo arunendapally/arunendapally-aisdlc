@@ -1,6 +1,6 @@
 # Tasks: <feature>
 
-<!-- Build. Owner: tech-lead agent. Gate: none, it passes on checks (the gate green at or above the
+<!-- Build. Owner: the session. Gate: none, it passes on checks (the gate green at or above the
      baseline, the diff under the lane limit, every task line valid).
      Written before any code. A required section with only a comment in it is empty, and the gate refuses it.
      Never start a line with "# " or "## " inside a section. Link the PRD and plan; do not restate them.
@@ -34,7 +34,7 @@ always shows today's price; the other option, keeping the price seen, needs a pr
        - traps: <names from standards/traps.md>, or none
      The gate enforces: every task line has "depends-on: [...]" ("depends-on: []" for none), names only
      tasks in this file, and has no loop.
-     The tech lead enforces: a task touches only its files; it proves an AC that already exists in
+     The session enforces: a task touches only its files; it proves an AC that already exists in
      acceptance.feature (a new AC changes the spec and sends it back to Define: stop and escalate); its diff
      fits on one screen.
      A task in another repo adds "repos: [<repo>]" after its ID; in the light lane that moves the work to
