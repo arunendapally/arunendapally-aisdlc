@@ -414,8 +414,14 @@ const commands = {
     // One-line markers above the first heading (a project's attribution lines) lead the body (pr-title);
     // the template's guidance, a comment over several lines, does not.
     const raw = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n')
-    const markers = raw.slice(0, Math.max(0, raw.search(/^## /m))).replace(/<!--[\s\S]*?-->/g, c => (c.includes('\n') ? '' : c))
-      .split('\n').filter(l => l.trim() && !l.startsWith('# ')).join('\n')
+    // Read line by line: a line inside a comment that spans lines is guidance; a whole comment on one line is a marker.
+    let inComment = false
+    const markers = raw.slice(0, Math.max(0, raw.search(/^## /m))).split('\n').filter(l => {
+      const t = l.trim()
+      if (inComment) { inComment = !t.includes('-->'); return false }
+      if (t.startsWith('<!--') && !t.includes('-->')) { inComment = true; return false }
+      return t && !t.startsWith('# ')
+    }).join('\n')
     // A bug or task document has no Summary: its Fix or Change says what the PR does. The title is its first
     // sentence, cut at a word to fit a PR list (pr-title).
     const firstLine = h => (section(text, h) ?? '').trim().split('\n')[0]?.trim()
