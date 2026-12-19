@@ -597,9 +597,18 @@ const commands = {
     const advisory = ['bug', 'task'].includes(shapeOf(state))
     const warnings = advisory ? missingHeadings(dir, state) : []
     const missing = advisory ? [] : missingHeadings(dir, state)
+    // The light lane's Define needs only Intent, Requirements and Out of scope (light-prd-weight): the rest of
+    // the PRD warns. `light` collects what would refuse in the full lane; it warns unless the work moves to full.
+    const lightDefine = (LANES[shapeOf(state)]?.advisory ?? []).includes(state.stage)
+    const softened = []
+    const light = lightDefine ? softened : missing
+    if (lightDefine) {
+      const optional = STAGES[1].headings.filter(h => !spec.headings.includes(h))
+      softened.push(...missingHeadings(dir, { ...state, lane: 'full' }).filter(p => optional.some(h => p.includes(`"${h}"`))))
+    }
     // R2: the stage's definition of done, when its document has one, has no item left open.
     const doneFile = path.join(dir, cfg.specsDir, feature, spec.artefact)
-    if ([1, 3, 4, 5].includes(state.stage) && fs.existsSync(doneFile)) missing.push(...openDoneItems(fs.readFileSync(doneFile, 'utf8'), spec.artefact))
+    if ([1, 3, 4, 5].includes(state.stage) && fs.existsSync(doneFile)) light.push(...openDoneItems(fs.readFileSync(doneFile, 'utf8'), spec.artefact))
     // A spec or design approved before comes back as the next revision, and says what changed and why.
     const revision = state.revisions?.[state.stage] ?? 0
     if ([1, 3].includes(state.stage) && revision) {
@@ -658,16 +667,18 @@ const commands = {
       else if (!granted && !state.intent) missing.push(`no intent from a person yet. Run "sdlc ask ${feature}" and ask its three questions with the question tool`)
       const slices = state.capability && path.join(dir, cfg.specsDir, state.capability, 'slices.md')
       if (slices && fs.existsSync(slices)) missing.push(...roadmapProblems(fs.readFileSync(slices, 'utf8'), feature).map(p => `${state.capability}/slices.md: ${p}`))
-      if (fs.existsSync(prd)) missing.push(...assumptionProblems(fs.readFileSync(prd, 'utf8')).map(p => `prd.md: ${p}`))
+      if (fs.existsSync(prd)) light.push(...assumptionProblems(fs.readFileSync(prd, 'utf8')).map(p => `prd.md: ${p}`))
       // The same route as a high-risk path at Build: a person moves it, or autonomy does, since it only adds checks.
       const nfr = nonFunctionalProblems(prdText)
-      missing.push(...nfr.problems)
+      light.push(...nfr.problems)
       if (nfr.risky && shapeOf(state) === 'light' && granted) {
         Object.assign(state, { lane: 'full', laneSetBy: `autonomy granted by ${granted.by}` })
         writeState(dir, state)
         audit(dir, { event: 'lane', feature, lane: 'full', by: `autonomy granted by ${granted.by}` })
         console.log(`Security and privacy touches ${nfr.risky}, so ${feature} moves to the full lane: Design follows Define.`)
       } else if (nfr.risky && shapeOf(state) === 'light') missing.push(`Security and privacy touches ${nfr.risky}, which needs the full lane: ask a human to type "sdlc lane ${feature} full"`)
+      // Moved to the full lane above, the PRD answers to the full lane's checks.
+      ;(state.lane === 'full' ? missing : warnings).push(...softened)
       missing.push(...acceptanceProblems(state))
       // Slice before building, not after: the PR line limit otherwise fires at the end of Build.
       const feat = path.join(dir, cfg.specsDir, feature, 'acceptance.feature')
