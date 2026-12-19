@@ -1,20 +1,33 @@
 {
   "feature": "release-v0-13-0",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-0x3yhb-release",
   "createdAt": "2026-12-19T13:10:09.783Z",
   "stages": {
     "4": {
-      "enteredAt": "2026-12-19T13:10:09.783Z"
+      "enteredAt": "2026-12-19T13:10:09.783Z",
+      "leftAt": "2026-12-19T13:16:17.540Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-19T13:16:17.540Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-19T13:16:17.327Z",
+      "approvedAt": "2026-12-19T13:16:17.327Z",
+      "auto": true,
+      "fingerprint": "a1c3fa595e81f889"
+    }
+  },
   "retries": {},
   "kinds": [
     "task"
   ],
-  "updatedAt": "2026-12-19T13:15:49.682Z",
+  "updatedAt": "2026-12-19T13:16:20.966Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -27,5 +40,8 @@
   },
   "baseline": 451,
   "baselineRuntime": "v22.23.5",
-  "proofBase": "e900f744ef4242a97cee43194e01f90f72251803"
+  "proofBase": "e900f744ef4242a97cee43194e01f90f72251803",
+  "sizeChecked": 1,
+  "lastPacketHead": "2f84ebf",
+  "ledgerIds": []
 }
