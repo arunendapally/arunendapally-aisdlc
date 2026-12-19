@@ -32,11 +32,16 @@ test('the PRD template and the Plan gate ask for non-functional requirements, wi
 })
 
 test('each non-functional need is a requirement or says why not', () => {
-  const missing = planRequest('- Performance: fast\n- Accessibility: None, because no screen\n')
+  const missing = planRequest('- Performance: fast\n- Accessibility: None, because no screen\n', { lane: 'full' })
   assert.notEqual(missing.status, 0)
   assert.match(missing.out, /"Performance: fast" is neither a requirement \(R1, R2, \.\.\.\) nor "None, because \.\.\."/)
   assert.match(missing.out, /no "- Security and privacy:" line/)
   assert.match(missing.out, /no "- Limits and quotas:" line/)
+
+  // light-prd-weight: in the light lane the same gaps warn, and Define still passes.
+  const light = planRequest('- Performance: fast\n- Accessibility: None, because no screen\n')
+  assert.equal(light.status, 0, light.out)
+  assert.match(light.out, /WARNING: prd.md: "Performance: fast" is neither a requirement/)
 
   const unknown = planRequest(NONE.replace('Performance: None, because a list of ten items', 'Performance: R9'))
   assert.match(unknown.out, /Performance names R9, which is not in "## Requirements"/)

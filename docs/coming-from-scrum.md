@@ -27,7 +27,7 @@ Work lives on an ordinary git branch named by convention: `feature/`, `bugfix/`,
 
 ## What will feel heavy, and what to do about it
 
-- **A light feature asks for a full PRD.** It has ten required sections and four non-functional lines. When your story already says it, paste the story and let the agent fill the PRD from it; you only answer what is missing. For a one-line change that users would not notice, start it as a task (light lane, task kind) instead.
+- **A light feature asks for a PRD.** In the light lane only three sections are required: Intent, Requirements (your story's acceptance criteria) and Out of scope. The other sections, the Definition of done and the non-functional lines are named as warnings, not refusals, so fill them when they help the reviewer. The full lane still requires them all. For a one-line change that users would not notice, start it as a task (light lane, task kind) instead.
 - **Every item leaves a folder in `specs/`.** That folder is the item's record and its PR body. It is small, and it is what the next agent reads when the area changes again.
 - **Some steps are yours to type.** The guards refuse agents a few commands on purpose (the intent, a hotfix, pause). Type them in the Claude Code prompt as a message of their own.
 - **A guard refuses something normal.** Read the reason it gives. If it is wrong, it is a plugin bug: tell the plugin owner, so the retro can fix it.

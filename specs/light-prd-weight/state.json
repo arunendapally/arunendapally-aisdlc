@@ -1,0 +1,148 @@
+{
+  "feature": "light-prd-weight",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-0x3yhb",
+  "createdAt": "2026-12-18T04:23:02.038Z",
+  "stages": {
+    "1": {
+      "enteredAt": "2026-12-18T04:24:00.360Z",
+      "leftAt": "2026-12-18T04:24:05.620Z"
+    },
+    "4": {
+      "enteredAt": "2026-12-18T04:24:05.620Z",
+      "leftAt": "2026-12-18T04:29:39.624Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-18T04:29:39.624Z",
+      "leftAt": "2026-12-18T04:36:23.261Z"
+    }
+  },
+  "gates": {
+    "1": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-18T04:24:05.612Z",
+      "approvedAt": "2026-12-18T04:24:05.612Z",
+      "auto": true,
+      "fingerprint": "d64c7c9827c3f873"
+    },
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-18T04:29:39.487Z",
+      "approvedAt": "2026-12-18T04:29:39.487Z",
+      "auto": true,
+      "fingerprint": "3cd292898eafc817"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-18T04:36:22.978Z",
+      "approvedAt": "2026-12-18T04:36:22.978Z",
+      "auto": true,
+      "fingerprint": "dffd8ae72a93a197"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-18T04:36:23.262Z",
+  "revisions": {
+    "1": 2
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 436,
+      "at": "2026-12-18T04:29:38.470Z",
+      "tree": "26b1ace44a3d5ced",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 436,
+      "at": "2026-12-18T04:35:49.362Z",
+      "tree": "f2552049dc8df39e",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 436,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "0036ca5306f0da2bcb0a87a0c09479b6aaa6ebcc",
+  "sizeChecked": 18,
+  "lastPacketHead": "0d53d6a",
+  "ledgerIds": [
+    "F1",
+    "F2"
+  ],
+  "riskTier": "medium",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "0036ca5",
+    "files": {
+      "tests/do-later-defects.test.mjs": "374e07959908f3b1",
+      "tests/light-prd-weight.test.mjs": "fc5086b16154f392",
+      "tests/nonfunctional.test.mjs": "865bbdf4fbf5ad43"
+    },
+    "acs": [
+      "AC-1",
+      "AC-2",
+      "AC-3",
+      "AC-4",
+      "AC-5",
+      "AC-6"
+    ],
+    "perTest": false,
+    "at": "2026-12-18T04:36:18.715Z"
+  },
+  "lock": {
+    "files": {
+      "tests/do-later-defects.test.mjs": "374e07959908f3b1",
+      "tests/light-prd-weight.test.mjs": "fc5086b16154f392",
+      "tests/nonfunctional.test.mjs": "865bbdf4fbf5ad43"
+    },
+    "at": "2026-12-18T04:36:18.715Z"
+  },
+  "reviewedSha": "0d53d6ab3f73bf47635df351825043406ce85cda",
+  "reviewedFiles": [
+    "changelog.d/light-prd-weight.md",
+    "docs/coming-from-scrum.md",
+    "knowledge/gates.md",
+    "knowledge/lanes-and-kinds.md",
+    "scripts/lib.mjs",
+    "scripts/loop.mjs",
+    "scripts/sdlc.mjs",
+    "skills/org-ai-sdlc/SKILL.md",
+    "skills/org-ai-sdlc/templates/prd.md",
+    "specs/light-prd-weight/acceptance.feature",
+    "specs/light-prd-weight/pr.md",
+    "specs/light-prd-weight/prd.md",
+    "specs/light-prd-weight/review-packet.md",
+    "specs/light-prd-weight/review.md",
+    "specs/light-prd-weight/state.json",
+    "specs/light-prd-weight/tasks.md",
+    "tests/definition-of-done.test.mjs",
+    "tests/do-later-defects.test.mjs",
+    "tests/light-prd-weight.test.mjs",
+    "tests/nonfunctional.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/light-prd-weight.md": "264b625458393127",
+    "docs/coming-from-scrum.md": "9405f04e2246e6f3",
+    "knowledge/gates.md": "29dff18987d44f86",
+    "knowledge/lanes-and-kinds.md": "ff29a1be98a6abde",
+    "scripts/lib.mjs": "8faeaea84f4c0a01",
+    "scripts/loop.mjs": "0519b895de308514",
+    "scripts/sdlc.mjs": "c3e76c7582202279",
+    "skills/org-ai-sdlc/SKILL.md": "7874184659b54140",
+    "skills/org-ai-sdlc/templates/prd.md": "647f12571f1bf337",
+    "tests/definition-of-done.test.mjs": "fdc7bfa007ca27b5",
+    "tests/do-later-defects.test.mjs": "374e07959908f3b1",
+    "tests/light-prd-weight.test.mjs": "fc5086b16154f392",
+    "tests/nonfunctional.test.mjs": "865bbdf4fbf5ad43"
+  },
+  "closedAt": "2026-12-18T04:36:23.261Z"
+}
