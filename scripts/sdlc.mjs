@@ -924,6 +924,10 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
   advance() {
     const state = need()
     if (state.closedAt) fail(`${feature} is complete.`)
+    // A request that passes on checks already moved the work (cli-friction, critic item 4): say so, not "not approved".
+    const stages = LANES[shapeOf(state)]?.stages ?? []
+    const before = stages[stages.indexOf(state.stage) - 1]
+    if (state.gates[state.stage]?.status !== 'approved' && before && state.gates[before]?.status === 'approved') return console.log(`${feature} is already at ${STAGES[state.stage].name}: its request moved it there. Nothing to advance.`)
     if (state.stage !== 6 && state.gates[state.stage]?.status !== 'approved') fail(`${STAGES[state.stage].name} is not approved. Nothing moved.`)
     console.log(advanceFeature(dir, state))
   },
@@ -933,6 +937,9 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
   gate() {
     const state = need()
     onBranch(state)
+    // The PR size is measured against the remote base as it is now, not a stale local copy (cli-friction,
+    // critic item 5). Offline, or with no remote, the fetch fails quietly and the local base is used.
+    for (const b of loadConfig(dir).protectedBranches) spawnSync('git', ['fetch', '--quiet', 'origin', `+${b}:refs/remotes/origin/${b}`], { cwd: dir, stdio: 'ignore', timeout: 20000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } })
     const { gateCommand, testCountPattern, dataCheckCommand, gateRepeats } = loadConfig(dir)
     if (!gateCommand) fail(`No gateCommand in ${relPath(dir, configFile(dir))}. Run "sdlc ask" and put its question, so the person sets it with one click, or they type one of these; every worktree then uses it.
   PowerShell: node "${path.join(PLUGIN, 'scripts', 'sdlc.mjs')}" gate-command "npm test"
@@ -1462,7 +1469,21 @@ if (HUMAN_VERBS.includes(cmd)) {
   process.exit(0)
 }
 
+// The few commands a person needs day to day (cli-friction, critic item 3); "help all" lists every one.
+const SHORT_HELP = `The commands you need:
+  sdlc worktree <light|full> <slug> [--kind bug|task]   start work on its own branch
+  sdlc status                                         where every piece of work stands
+  sdlc gate <slug>                                    run the tests and checks
+  sdlc request <slug>                                 pass the stage's gate; it moves the work on
+  sdlc ship <slug>                                    after the pre-review: gate, Build, Verify and the PR in one go
+  sdlc cleanup                                        remove worktrees whose PR is merged
+Every command: sdlc help all`
+const FULL_HELP = `Usage: sdlc <init|bug|task|kind|request|cr|amend|advance|gate|tests|trace|proof|conflict|spike|review|gherkin|api|packets|tickets|retry|status|outcome|trust|metrics|retro|incident|knowledge|init-repo|pr|worktree|cleanup|ship|changelog|next> [feature] [...]\nA person, in their own terminal: sdlc <${[...HUMAN_VERBS, 'gate-command', 'proof-command'].join('|')}> ...`
+if (cmd === 'help') {
+  console.log(feature === 'all' ? FULL_HELP : SHORT_HELP)
+  process.exit(0)
+}
 if (!commands[cmd]) {
-  fail(`${cmd ? `Unknown command: ${cmd}.\n` : ''}Usage: sdlc <init|bug|task|kind|request|cr|amend|advance|gate|tests|trace|proof|conflict|spike|review|gherkin|api|packets|tickets|retry|status|outcome|trust|metrics|retro|incident|knowledge|init-repo|pr|worktree|cleanup|ship|changelog|next> [feature] [...]\nA person, in their own terminal: sdlc <${[...HUMAN_VERBS, 'gate-command', 'proof-command'].join('|')}> ...`)
+  fail(cmd ? `Unknown command: ${cmd}.\n${SHORT_HELP}` : SHORT_HELP)
 }
 commands[cmd]()
