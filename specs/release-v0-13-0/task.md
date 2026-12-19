@@ -1,62 +1,47 @@
-<!-- Task lane. Owner: the session; the pre-reviewer agent writes Pre-review. Gate: passes on its checks; a person decides at the PR review.
-     No new behaviour: a dependency bump, config, a refactor, docs, tooling. If a user could notice the
-     change, stop: it is a bug or a feature. This file is the PR body; the line limit is 200.
-     A required section with only a comment in it is empty: the gate warns, and the PR body marks it "Not filled in". Keep every "## " heading
-     exactly as written; never start a line with "# " or "## " inside a section.
-     Every line states a fact with its source: a test, a command run on this commit, a file:line or a link;
-     end one you did not check with [unconfirmed]. -->
+<!-- claude-projects-attribution: {"github_login":"arunendapally"} -->
+_Requested by **Arun** · [project thread](https://claude.ai/code/project/chan_018U8BMGZVhUC3ZYj9nvZjyB?thread=cmsg_018U8BMGZVhUC3ZYj9nvZjyBBm8Kssu4hLmSGCPWwkmkT4)_
+
+<!-- Task lane. Owner: the session; the pre-reviewer agent writes Pre-review. Gate: passes on its checks; a person decides at the PR review. This file is the PR body; the line limit is 200. -->
 
 ## Summary
 
-<!-- One sentence. CI requires this heading until it knows the task kind. Example:
-Bump lodash 4.17.20 to 4.17.21 to close CVE-2021-23337. -->
+Prepare the v0.13.0 release: the version is 0.13.0, the 8 changelog fragments from PRs #106 to #113 are folded into a dated 0.13.0 section with a line for PR #105, and the release notes cover them all.
 
 ## Change
 
-<!-- One line per file or group. Example:
-package.json, package-lock.json: lodash 4.17.20 to 4.17.21 (patch) -->
+.claude-plugin/plugin.json: version 0.12.0 to 0.13.0 (minor: nine agents are removed and bug, task and hotfix become kinds of the light lane)
+changelog.d/: 8 fragments folded by sdlc changelog
+CHANGELOG.md: a dated 0.13.0 section, plus a line for PR #105 (guard-friction), which had no fragment
+docs/releases/v0.13.0.md: release notes, with what breaks and how to update
 
 ## Why
 
-<!-- The reason and its link. "Cleanup" is not a reason: say what it prevents or unblocks. Example:
-CVE-2021-23337 (command injection in template): Dependabot alert #14 -->
+The 0.13.0 scope Arun set on 2026-12-15 is in main (PRs #108 to #113, all in by 2026-12-19). Arun publishes the release and syncs the marketplace in claude.ai.
 
 ## Behaviour change
 
-<!-- "None, because" with its evidence. Anything else means this is not a task. Example:
-None, because all 140 existing tests pass unchanged and no test file is in the diff. -->
+None, because only the version string, the changelog and release notes change.
 
 ## Test results
 
-<!-- One line per fact, each from a command run on this commit. Any line that is not all green or "none"
-     names the test and the reason. Example:
-Suite: 140 passed, 0 failed, 0 skipped (baseline 140)
-Gate: types, lint and secret scan clean (sdlc gate <slug>)
-Removed, skipped or quarantined: none -->
+Suite: 451 passed, 0 failed, 0 skipped (sdlc gate release-v0-13-0; baseline 451)
+Removed, skipped or quarantined: none
 
 ## Pre-review
 
-<!-- Written by the pre-reviewer agent before any human looks. Keep each line prefix exactly as shown: the gate reads them. Example:
-Risk: medium, because package.json and package-lock.json are code, not documents
+Risk: medium, because .claude-plugin/plugin.json is the plugin's manifest
 Open findings: 0
-Look here first: package-lock.json (is 4.17.21 the only version in the tree?)
-Lenses run: correctness, dependencies
-Revert: git revert of the merge commit; no data to back out
-Checked mechanically: npm ls lodash shows one version; npm audit clean; no secrets
-Could not check: lodash in the browser bundle
-
-Risk: never below the floor the change sets; the gate refuses a lower label.
-  low     only *.md, *.txt, docs/ and specs/ files (a file on a high path stays high)
-  medium  any other change, behind a flag or not, including copy inside code files
-  high    auth, payments or migrations folders, infra/, terraform/, .github/, CODEOWNERS, .claude/agents/, .claude/hooks/, .mcp.json,
-          a .sql or Prisma schema that drops, renames or alters, and any path in the repo's highRiskPaths or askPaths
-Open findings: open blocker, major and minor rows in specs/<feature>/review.md. Must be 0; open nits may stay, named: "Open findings: 0 (nits left open: F5)".
-Look here first: two or three file:line places that need human judgement, each with the question to decide. Never a place you already proved.
-Lenses run: the lenses that ran, by name. An empty ledger is valid; this line says what was looked at.
-Revert: the one step that undoes this (git revert of the merge, a flag off), and whether data must be backed out first. -->
+Look here first: docs/releases/v0.13.0.md (does the Breaking line say what users must know?)
+Lenses run: release notes match the PRs in main
+Revert: git revert of the commit on main; no data to back out
+Checked mechanically: changelog.d/ is empty after folding; plugin.json parses; no other file carries the version
+Could not check: the agent evals (npm run eval:agents:check) against the four-agent plugin
 
 ## Not verified
 
-<!-- What nobody checked, and why, one line each. The gate prints this section to the approver. Example:
-lodash in the browser bundle: only the Node tests ran.
-     Or: None, because no behaviour changed and every changed line is covered by the suite above. -->
+The release itself: Arun publishes it with gh release create once this is in main.
+Agent evals were not run on 0.13.0; they need a Claude Code session.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01D7nWp6ucWNYmxMAvNYnDZL
