@@ -10,7 +10,8 @@
       "leftAt": "2026-12-19T13:16:17.540Z"
     },
     "5": {
-      "enteredAt": "2026-12-19T13:16:17.540Z"
+      "enteredAt": "2026-12-19T13:16:17.540Z",
+      "leftAt": "2026-12-19T13:18:42.205Z"
     }
   },
   "gates": {
@@ -21,13 +22,21 @@
       "approvedAt": "2026-12-19T13:16:17.327Z",
       "auto": true,
       "fingerprint": "a1c3fa595e81f889"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-19T13:18:41.815Z",
+      "approvedAt": "2026-12-19T13:18:41.815Z",
+      "auto": true,
+      "fingerprint": "a1c3fa595e81f889"
     }
   },
   "retries": {},
   "kinds": [
     "task"
   ],
-  "updatedAt": "2026-12-19T13:16:20.966Z",
+  "updatedAt": "2026-12-19T13:18:42.205Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -36,12 +45,45 @@
       "tree": "7a5f0ad9bcd2f195",
       "runs": 1,
       "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 451,
+      "at": "2026-12-19T13:18:40.594Z",
+      "tree": "44f3a749fbfd8a4e",
+      "runs": 1,
+      "runtime": "v22.23.5"
     }
   },
   "baseline": 451,
   "baselineRuntime": "v22.23.5",
   "proofBase": "e900f744ef4242a97cee43194e01f90f72251803",
   "sizeChecked": 1,
-  "lastPacketHead": "2f84ebf",
-  "ledgerIds": []
+  "lastPacketHead": "948e287",
+  "ledgerIds": [],
+  "riskTier": "medium",
+  "reviewedSha": "948e287bface53a0bf46fd4a23329c96bc98d27a",
+  "reviewedFiles": [
+    ".claude-plugin/plugin.json",
+    "CHANGELOG.md",
+    "changelog.d/branch-convention.md",
+    "changelog.d/cli-friction.md",
+    "changelog.d/fewer-agents.md",
+    "changelog.d/first-week-friction.md",
+    "changelog.d/light-prd-weight.md",
+    "changelog.d/pr-title.md",
+    "changelog.d/relay-hold.md",
+    "changelog.d/two-lanes.md",
+    "docs/releases/v0.13.0.md",
+    "specs/release-v0-13-0/review-packet.md",
+    "specs/release-v0-13-0/review.md",
+    "specs/release-v0-13-0/state.json",
+    "specs/release-v0-13-0/task.md"
+  ],
+  "reviewedHashes": {
+    ".claude-plugin/plugin.json": "10ac9ca2b7e29120",
+    "CHANGELOG.md": "d23da6cb3e1aa58d",
+    "docs/releases/v0.13.0.md": "d0819c977290481e"
+  },
+  "closedAt": "2026-12-19T13:18:42.205Z"
 }
