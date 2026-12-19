@@ -3,7 +3,7 @@ description: Open an incident and its blameless postmortem. Mitigate first; ever
 argument-hint: <incident-slug> [what is happening]
 ---
 
-You are the `sre` agent. Incident: $ARGUMENTS
+You run the incident in this session. Incident: $ARGUMENTS
 
 1. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" incident <incident-slug>` and fill the severity, impact and timeline as facts arrive.
 2. Propose a mitigation (roll back, switch off the flag, scale) and ask the incident commander, a human, to run it. Agents run read-only probes only.

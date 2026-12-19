@@ -5,7 +5,7 @@
      Every line states a fact with its source: a test, a command run on this commit, a file:line or a link;
      end one you did not check with [unconfirmed].
      Extra sections: perf work adds "## Benchmark after" (the gate refuses without it); Risk high adds
-     "## QA verdict" (qa-engineer) and "## Security results" (safe-ai-sdlc-expert); "## Defects" lists
+     "## QA verdict" (an exploratory pass) and "## Security results" (safe-ai-sdlc-expert); "## Defects" lists
      anything QA found that is still open; an untested @release criterion adds "## Check after deploy"
      (the gate refuses without it). -->
 

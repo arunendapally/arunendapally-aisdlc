@@ -1,4 +1,4 @@
-<!-- Hotfix lane, declared only by a person. Owner: builder agent; the sre agent writes Probes and Follow-up. Gate: the on-call engineer (CODEOWNER), asked with "sdlc ask <feature>"; then the incident commander at Release.
+<!-- Hotfix lane, declared only by a person. Owner: the session, which also writes Probes and Follow-up. Gate: the on-call engineer (CODEOWNER), asked with "sdlc ask <feature>"; then the incident commander at Release.
      This file is the PR body. Review deadline 1 h; line limit 100. Incident, Fix and
      Rollback come before the PR; Probes and Follow-up come after the deploy from main.
      A required section with only a comment in it is empty, and the gate refuses it. Keep every "## " heading

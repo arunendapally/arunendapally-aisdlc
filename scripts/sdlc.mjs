@@ -873,10 +873,10 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
       return console.log(JSON.stringify({
         questions: [{
           header: `Conflict ${open[0]}`,
-          question: `The builder says the test for ${open[0]} of ${feature} contradicts the spec: "${open[1].reason}". Change the test, or keep it? [conflict ${feature} ${open[0]} ${open[1].at.replace(/\D/g, '')}]`,
+          question: `The test for ${open[0]} of ${feature} is said to contradict the spec: "${open[1].reason}". Change the test, or keep it? [conflict ${feature} ${open[0]} ${open[1].at.replace(/\D/g, '')}]`,
           multiSelect: false,
           options: [
-            { label: 'Change the test', description: 'The spec is right: the builder may change this test, then prove it again.' },
+            { label: 'Change the test', description: 'The spec is right: the test may be changed, then prove it again.' },
             { label: 'Keep the test', description: 'The test is right: the code must meet it.' },
           ],
         }],
