@@ -1,1 +1,0 @@
-- **Only a person lifts the denial hold** (relay-hold). In a Claude project, coordinator relays, system wakes, GitHub events and other agents' messages arrive as prompts; they no longer clear a session held after repeated refusals. A wake counts only when its triggering message is from a person with principal trust. Test in `tests/relay-hold.test.mjs`.
