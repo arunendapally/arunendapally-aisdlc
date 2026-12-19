@@ -1,0 +1,18 @@
+{
+  "feature": "release-v0-13-0",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-0x3yhb-release",
+  "createdAt": "2026-12-19T13:10:09.783Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-19T13:10:09.783Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [
+    "task"
+  ],
+  "updatedAt": "2026-12-19T13:10:09.786Z"
+}
