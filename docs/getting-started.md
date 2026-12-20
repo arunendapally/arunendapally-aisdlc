@@ -1,6 +1,6 @@
 # Getting started with the AI SDLC plugin
 
-From install to your first feature. You need Claude Code, Node 22, git and the GitHub CLI (`gh`) in the product repo you want to run it in. Sections 1 to 3 are all you need to start; section 6 sets it up for a team. Used to Scrum or SAFe? Read [coming-from-scrum.md](coming-from-scrum.md) first: it maps stories, acceptance criteria and the Definition of Done onto the plugin. The full process, and why it works the way it does, is in [org-ai-sdlc-process.md](org-ai-sdlc-process.md).
+From install to your first feature. You need Claude Code, Node 22 or later, git and the GitHub CLI (`gh`) signed in, in the product repo you want to run it in; Windows (PowerShell), macOS and Linux all work. It runs on your Claude Code subscription: no API key. Sections 1 to 3 are all you need to start; section 6 sets it up for a team. Rolling it out across teams? Read the [enterprise adoption guide](enterprise-adoption.md) and [security and governance](security-and-governance.md). Used to Scrum or SAFe? Read [coming-from-scrum.md](coming-from-scrum.md) first: it maps stories, acceptance criteria and the Definition of Done onto the plugin. The full process, and why it works the way it does, is in [org-ai-sdlc-process.md](org-ai-sdlc-process.md).
 
 ## 1. Install
 
@@ -120,7 +120,7 @@ When more than one person uses it, or before the first release, a human does the
 
 1. **Name who approves what**, by git user name. Leave a list empty to let anyone at the keyboard approve.
    - `"gateOwners": { "1": ["Product Lead"], "3": ["Architect"], "5": ["Tech Lead"] }`
-   - `"trustOwners": ["CTO"]` for who may promote gates, if you turn earned trust on.
+   - `"trustOwners": ["Head of Engineering"]` for who may promote gates, if you turn earned trust on.
    - `"wipLimit": 3`, optional: while that many gates wait on a person, `sdlc init` refuses a new feature, so the queue clears before more work starts. Bugs and tasks stay open. `sdlc status` always shows the queue.
 2. **Set your proof command**, so a feature's tests prove they depend on the change (ADR-0002). `sdlc proof` runs it twice on the test files that name the feature's criteria: on your branch, where they must pass, and on the base commit's code, where they must fail. `{files}` becomes the quoted test files. Examples: `"proofCommand": "npx jest {files}"`, `"pytest {files}"`, `"node --test {files}"`. To judge each criterion on its own, also write a JUnit report to `{report}`, for example `"npx jest {files} --reporters=jest-junit"` with `JEST_JUNIT_OUTPUT_FILE={report}`. Without it, Verify is refused for a full or light feature, unless you waive the proof for the repo with a reason (`"proofWaived": "<why>"`); then the PR must say under `## Not verified` that the proof did not run. If one level needs tools the proof command lacks (a browser suite), list it in `"proofSkipLevels": ["e2e"]`: the proof leaves those tests to their own run and says which criteria it did not prove.
 3. **Replace the teams** in `.github/CODEOWNERS` with your own.
