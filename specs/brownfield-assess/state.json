@@ -14,7 +14,8 @@
       "leftAt": "2026-12-20T04:04:44.000Z"
     },
     "5": {
-      "enteredAt": "2026-12-20T04:04:44.000Z"
+      "enteredAt": "2026-12-20T04:04:44.000Z",
+      "leftAt": "2026-12-20T06:04:52.743Z"
     }
   },
   "gates": {
@@ -33,11 +34,19 @@
       "approvedAt": "2026-12-20T04:04:43.757Z",
       "auto": true,
       "fingerprint": "deda29ba852f7d57"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-20T06:04:52.261Z",
+      "approvedAt": "2026-12-20T06:04:52.261Z",
+      "auto": true,
+      "fingerprint": "1e3c992751da3d8c"
     }
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-20T06:04:40.493Z",
+  "updatedAt": "2026-12-20T06:04:52.744Z",
   "revisions": {
     "1": 1
   },
@@ -63,6 +72,80 @@
   "baselineRuntime": "v22.23.5",
   "proofBase": "a9d52dcac4991bda125de235d83160d3cf25dd99",
   "sizeChecked": 246,
-  "lastPacketHead": "a9d52dc",
-  "ledgerIds": []
+  "lastPacketHead": "7cbb467",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4"
+  ],
+  "riskTier": "medium",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "a9d52dc",
+    "files": {
+      "tests/brownfield-assess.test.mjs": "72c5e90bd757f58b"
+    },
+    "acs": [
+      "AC-1",
+      "AC-2",
+      "AC-3",
+      "AC-4",
+      "AC-5",
+      "AC-6",
+      "AC-7",
+      "AC-8"
+    ],
+    "perTest": false,
+    "at": "2026-12-20T06:04:50.061Z"
+  },
+  "lock": {
+    "files": {
+      "tests/brownfield-assess.test.mjs": "72c5e90bd757f58b"
+    },
+    "at": "2026-12-20T06:04:50.061Z"
+  },
+  "reviewedSha": "7cbb467434d69f2d0011fcf0eba5c038ffe2bd6b",
+  "reviewedFiles": [
+    "README.md",
+    "changelog.d/brownfield-assess.md",
+    "commands/assess.md",
+    "docs/getting-started.md",
+    "docs/org-ai-sdlc-process.md",
+    "knowledge/lanes-and-kinds.md",
+    "knowledge/plugin-structure.md",
+    "scripts/assess.mjs",
+    "scripts/sdlc.mjs",
+    "skills/org-ai-sdlc/SKILL.md",
+    "specs/brownfield-assess/acceptance.feature",
+    "specs/brownfield-assess/pr.md",
+    "specs/brownfield-assess/prd.md",
+    "specs/brownfield-assess/review-packet.md",
+    "specs/brownfield-assess/review.md",
+    "specs/brownfield-assess/state.json",
+    "specs/brownfield-assess/tasks.md",
+    "tests/brownfield-assess.test.mjs"
+  ],
+  "reviewedHashes": {
+    "README.md": "64da41b96d13f14e",
+    "changelog.d/brownfield-assess.md": "df2cfabdd2777d1f",
+    "commands/assess.md": "0ac6edda11726eca",
+    "docs/getting-started.md": "7797ef90c26df80e",
+    "docs/org-ai-sdlc-process.md": "adc32cd7d619cf01",
+    "knowledge/lanes-and-kinds.md": "55aeab17aa36e106",
+    "knowledge/plugin-structure.md": "e53aee1eb0a2a32b",
+    "scripts/assess.mjs": "f3cbc74e67ce24fd",
+    "scripts/sdlc.mjs": "8053950ffe6ea3fa",
+    "skills/org-ai-sdlc/SKILL.md": "c54d01f2b8ec9640",
+    "tests/brownfield-assess.test.mjs": "72c5e90bd757f58b"
+  },
+  "closedAt": "2026-12-20T06:04:52.743Z",
+  "outcome": {
+    "metric": "backlog items from an assessment that a team starts within 30 days",
+    "owner": "Arun, plugin owner",
+    "due": "2026-12-27T06:04:52.744Z",
+    "status": "open",
+    "openedAt": "2026-12-20T06:04:52.744Z"
+  }
 }
