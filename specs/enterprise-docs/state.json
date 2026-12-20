@@ -1,0 +1,18 @@
+{
+  "feature": "enterprise-docs",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-x41m8m",
+  "createdAt": "2026-12-20T07:59:25.662Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-20T07:59:25.662Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [
+    "task"
+  ],
+  "updatedAt": "2026-12-20T07:59:25.664Z"
+}
