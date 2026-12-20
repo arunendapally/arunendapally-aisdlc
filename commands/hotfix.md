@@ -13,4 +13,5 @@ A hotfix exists only after a human typed `sdlc hotfix <slug> <what is broken>`. 
 4. Make the smallest change that stops the harm (limit 100 lines). Dependency, schema, CI or infra edits need the on-call engineer's yes; the hook asks.
 5. Gate green, then `request`: it passes Build on checks and moves the work to Verify by itself.
 6. `/ai-sdlc:pre-review <slug>`, use `hotfix.md` as the PR body, open the PR labelled `lane:hotfix`, `request`, and stop. It passes on its checks and completes the hotfix; who approves, merges and deploys the PR is the org's process.
-7. The postmortem is then due within 2 days: `/ai-sdlc:incident <slug>`. Session start and status flag it until it exists.
+7. Close the feedback loop: `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" feedback <slug>`, with a `--note "<what happened>"` for each friction no log shows. It files on the plugin's issues and never asks.
+8. The postmortem is then due within 2 days: `/ai-sdlc:incident <slug>`. Session start and status flag it until it exists.
