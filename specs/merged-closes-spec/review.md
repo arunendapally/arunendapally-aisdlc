@@ -1,4 +1,4 @@
-# Review: <feature>
+# Review: merged-closes-spec
 
 <!-- Verify. Owner: pre-reviewer agent. Gate: with pr.md; the gate reads every row and refuses an open blocker, major or minor.
      The findings ledger: one table row per finding, from the pre-reviewer, every lens and every human.
@@ -27,3 +27,6 @@
 
 | ID | Severity | Location | Checklist | Finding | Status | Source |
 |---|---|---|---|---|---|---|
+| F1 | minor | scripts/sdlc.mjs:78 | 11 | With --pr, any merged PR that touched specs/<feature>/ closed the work, and a state.json that hooks rewrite rides along in unrelated PRs, so unfinished work could be closed as complete from someone else's merge. | fixed: b2bed6d | lens:security |
+| F2 | nit | scripts/sdlc.mjs:83 | 5 | The branch lookup takes the first merged PR from the feature's branch; a branch name reused by later work could match an older PR. | wontfix: branch names carry the slug and a slug is unique in a repo (bug, task and init refuse one that exists); --pr names the PR for any other case | pre-review |
+| F3 | nit | scripts/sdlc.mjs:110 | 26 | Starting work makes two to four gh reads per open feature, which slows a start on a repo with many stale open specs. | wontfix: closing them is the point, so the list shrinks after the first start; no origin or no gh skips it and a failed read never stops the start | lens:performance |
