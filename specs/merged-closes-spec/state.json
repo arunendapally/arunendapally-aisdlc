@@ -1,0 +1,34 @@
+{
+  "feature": "merged-closes-spec",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-4ibcah",
+  "createdAt": "2026-12-20T03:24:19.018Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-20T03:24:19.018Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [
+    "bug"
+  ],
+  "updatedAt": "2026-12-20T03:31:13.220Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 459,
+      "at": "2026-12-20T03:31:07.430Z",
+      "tree": "80a9c7e9ca84b6d7",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 459,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "22d5ac2f1590bcb8a132fccadeedfa367469f49d",
+  "reproRedAt": "2026-12-20T03:27:07.229Z",
+  "lastPacketHead": "22d5ac2",
+  "ledgerIds": []
+}

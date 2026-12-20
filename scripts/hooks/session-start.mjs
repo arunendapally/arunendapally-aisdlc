@@ -10,10 +10,13 @@ const { configError } = loadConfig(dir)
 if (configError) lines.push(`CONFIG BROKEN: ${configError}`)
 if (isPaused(dir)) lines.push('AGENTS ARE PAUSED by a human. Do not write or run anything until a human resumes them.')
 if (isFrozen(dir)) lines.push('The error budget is spent: no new full or light features (sdlc init is refused); bug, hotfix and reliability work comes first.')
-for (const s of listFeatures(dir).filter(s => !s.closedAt)) {
+const open = listFeatures(dir).filter(s => !s.closedAt)
+for (const s of open) {
   const gate = s.gates[s.stage]?.status ?? 'not requested'
   lines.push(`- ${s.feature}: ${STAGES[s.stage].name}, ${laneName(s)}, branch ${s.branch}, gate ${gate} (owner: ${stageSpec(s).owner})`)
 }
+// Finished work closes from its merged PR (merged-closes-spec): no one types a close for it.
+if (open.length) lines.push('If any of these has merged, "sdlc merged" closes it from its PR and green checks; starting new work does the same.')
 const kb = check(dir)
 if (kb.count) {
   lines.push(`Knowledge: ${kb.count} pages in knowledge/ (index: knowledge/index.md), ${kb.stale.length} stale. Before changing an area, run "sdlc.mjs knowledge for <files>" and read what it lists.`)
