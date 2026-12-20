@@ -1,0 +1,140 @@
+{
+  "feature": "feedback-loop",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-zoys34",
+  "createdAt": "2026-12-20T07:47:10.771Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-20T07:47:10.771Z",
+      "leftAt": "2026-12-20T07:58:41.313Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-20T07:58:41.313Z",
+      "leftAt": "2026-12-20T08:07:45.637Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-20T07:58:41.098Z",
+      "approvedAt": "2026-12-20T07:58:41.098Z",
+      "auto": true,
+      "fingerprint": "a817f90899dac53c"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-20T08:07:45.259Z",
+      "approvedAt": "2026-12-20T08:07:45.259Z",
+      "auto": true,
+      "fingerprint": "cf72d431938b3640"
+    }
+  },
+  "retries": {},
+  "kinds": [
+    "bug"
+  ],
+  "updatedAt": "2026-12-20T08:07:45.637Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 477,
+      "at": "2026-12-20T07:58:32.158Z",
+      "tree": "14f17cc13b068cb9",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 481,
+      "at": "2026-12-20T08:07:42.550Z",
+      "tree": "e4d727acb28a8c02",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 481,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "196adf4ed2dccf9edbcaa5ce4ddd1315c2225ff2",
+  "reproRedAt": "2026-12-20T07:50:53.651Z",
+  "sizeChecked": 184,
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "196adf4",
+    "files": {
+      "tests/feedback-loop.test.mjs": "8c4f49ab08336ed6"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-20T08:05:11.840Z"
+  },
+  "lock": {
+    "files": {
+      "tests/feedback-loop.test.mjs": "8c4f49ab08336ed6"
+    },
+    "at": "2026-12-20T08:05:11.840Z"
+  },
+  "lastPacketHead": "1d434a8",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8",
+    "F9",
+    "F10"
+  ],
+  "riskTier": "medium",
+  "reviewedSha": "1d434a801a77ccda8d2a8d37b55eef182d92700f",
+  "reviewedFiles": [
+    "changelog.d/feedback-loop.md",
+    "commands/assess.md",
+    "commands/bug.md",
+    "commands/hotfix.md",
+    "commands/retro.md",
+    "commands/task.md",
+    "commands/verify.md",
+    "docs/getting-started.md",
+    "knowledge/plugin-structure.md",
+    "scripts/feedback.mjs",
+    "scripts/retro.mjs",
+    "scripts/sdlc.mjs",
+    "skills/org-ai-sdlc/SKILL.md",
+    "specs/feedback-loop/bug.md",
+    "specs/feedback-loop/review-packet.md",
+    "specs/feedback-loop/review.md",
+    "specs/feedback-loop/state.json",
+    "standards/agent-contract.md",
+    "templates/repo/standards/agent-contract.md",
+    "tests/feedback-loop.test.mjs",
+    "tests/helpers.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/feedback-loop.md": "7df64ac64898ffa6",
+    "commands/assess.md": "0cb8570462a0f97c",
+    "commands/bug.md": "b815778d577f5b62",
+    "commands/hotfix.md": "d8076c4f55687434",
+    "commands/retro.md": "6fd30c0c13a76d42",
+    "commands/task.md": "7b7e61cd2566e78f",
+    "commands/verify.md": "ad544bc64ded7fce",
+    "docs/getting-started.md": "09f22845da2ab36f",
+    "knowledge/plugin-structure.md": "d5a683a2290a1a1d",
+    "scripts/feedback.mjs": "aa04f3e009ee1ee9",
+    "scripts/retro.mjs": "1e03fa35eb00a970",
+    "scripts/sdlc.mjs": "8622853f3c604b37",
+    "skills/org-ai-sdlc/SKILL.md": "e4f65b66a398884e",
+    "standards/agent-contract.md": "27cc2557d4c3b94b",
+    "templates/repo/standards/agent-contract.md": "27cc2557d4c3b94b",
+    "tests/feedback-loop.test.mjs": "8c4f49ab08336ed6",
+    "tests/helpers.mjs": "78aabd69de7f3e8a"
+  },
+  "closedAt": "2026-12-20T08:07:45.637Z"
+}

@@ -7,6 +7,9 @@ import { fileURLToPath } from 'node:url'
 
 export const plugin = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 
+// The feedback loop files issues on a real repo: off in every test, unless a test turns it on with a stand-in gh.
+process.env.AI_SDLC_FEEDBACK ??= 'off'
+
 const PERSON_GATES = { 1: ['Test Human'], 3: ['Test Human'] }
 
 export function makeRepo(branch = 'feature/demo') {

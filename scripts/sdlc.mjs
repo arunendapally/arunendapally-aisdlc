@@ -11,6 +11,7 @@ import { STAGES, root, git, gitOk, branchName, loadConfig, readState, writeState
   KINDS, trustedGates, promotable, readTrust, writeTrust, lessonPaid, lessonProblem, lessonsOwed, audit, withIntent, INTENT_PARTS, autonomy, designDoc, BRANCH_AUTO, branchAutoBlock, overviewFile, decisionProblems, openDoneItems, slicesOf, roadmapProblems, LANES, shapeOf, laneName, baseCommit, baseRef, configFile, codeTree, mainWorktree, relPath, detectChecks, setCheck } from './lib.mjs'
 import { check, conformance, OKF_VERSION, relevant, writeIndex } from './knowledge.mjs'
 import { collect, analyze, report, approvalSignals, approvalLines } from './retro.mjs'
+import { runFeedback } from './feedback.mjs'
 import { lint, requirementsFrom } from './gherkin.mjs'
 import { packet, packetText, parseLedger, ledgerProblems } from './review.mjs'
 import { boardProblems } from './design-review.mjs'
@@ -112,6 +113,16 @@ const closeMergedQuietly = except => {
   for (const s of listFeatures(dir).filter(s => !s.closedAt && s.feature !== except && s.branch)) {
     const r = closeIfMerged(s)
     if (r.closed) console.log(r.line)
+  }
+}
+
+// The feedback loop that ends a run (feedback-loop): it files the run's friction on the plugin's issues
+// and never fails the run. Prints one line per thing it did.
+const feedbackAfter = (run, features) => {
+  try {
+    for (const line of runFeedback(dir, { run, features, here: githubRepo() })) console.log(`Feedback: ${line.replace(/^Feedback: /, '')}`)
+  } catch (e) {
+    console.log(`Feedback: skipped (${e.message})`)
   }
 }
 
@@ -467,6 +478,9 @@ const commands = {
     if (!targets.length) return console.log('No open work to close.')
     const results = targets.map(s => closeIfMerged(s, prNumber))
     for (const r of results) console.log(r.line)
+    // Work that closed has ended: its run's friction goes back to the plugin.
+    const closed = targets.filter((s, i) => results[i].closed).map(s => readState(dir, s.feature))
+    if (closed.length) feedbackAfter('merged', closed)
     if (results.some(r => r.refused)) process.exit(1)
   },
 
@@ -621,6 +635,7 @@ const commands = {
       if (c.status !== 0) fail(`git commit failed: ${(c.stderr || c.stdout).trim()}`)
     }
     console.log(step('pr', feature))
+    feedbackAfter('ship', [readState(dir, feature)])
   },
 
   // Changelog fragments (issue #62, item 10): each PR adds changelog.d/<slug>.md, so parallel PRs never
@@ -1404,6 +1419,17 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
   assess() {
     const r = spawnSync('node', [path.join(PLUGIN, 'scripts', 'assess.mjs'), ...[feature, ...rest].filter(Boolean)], { cwd: dir, stdio: 'inherit' })
     process.exitCode = r.status ?? 1
+    feedbackAfter('assess', [])
+  },
+
+  // The feedback loop by hand, or with notes the logs cannot show (feedback-loop):
+  // sdlc feedback [feature] [--note <text>]... [--dry-run]. A note "#12: text" goes on issue 12.
+  feedback() {
+    const args = [feature, ...rest].filter(a => a !== undefined)
+    const notes = args.flatMap((a, i) => (args[i - 1] === '--note' ? [a] : []))
+    const slug = args[0] && !args[0].startsWith('--') ? args[0] : null
+    const features = slug ? [need()] : []
+    for (const line of runFeedback(dir, { run: 'a run', features, notes, dryRun: args.includes('--dry-run'), here: githubRepo() })) console.log(line)
   },
 
   // Mine this repo (and any others named with --repos a,b) into proposed plugin changes.
@@ -1569,8 +1595,9 @@ const SHORT_HELP = `The commands you need:
   sdlc ship <slug>                                    after the pre-review: gate, Build, Verify and the PR in one go
   sdlc cleanup                                        remove worktrees whose PR is merged
   sdlc merged [slug]                                  close work whose PR merged with its checks green
+  sdlc feedback [slug] [--note <text>]                file a run's friction on the plugin's issues (ship and merged do it)
 Every command: sdlc help all`
-const FULL_HELP = `Usage: sdlc <init|bug|task|kind|request|cr|amend|advance|gate|tests|trace|proof|conflict|spike|review|gherkin|api|packets|tickets|retry|status|outcome|trust|metrics|retro|incident|knowledge|init-repo|pr|merged|worktree|cleanup|ship|changelog|next|assess> [feature] [...]\nA person, in their own terminal: sdlc <${[...HUMAN_VERBS, 'gate-command', 'proof-command'].join('|')}> ...`
+const FULL_HELP = `Usage: sdlc <init|bug|task|kind|request|cr|amend|advance|gate|tests|trace|proof|conflict|spike|review|gherkin|api|packets|tickets|retry|status|outcome|trust|metrics|retro|incident|knowledge|init-repo|pr|merged|worktree|cleanup|ship|changelog|next|assess|feedback> [feature] [...]\nA person, in their own terminal: sdlc <${[...HUMAN_VERBS, 'gate-command', 'proof-command'].join('|')}> ...`
 if (cmd === 'help') {
   console.log(feature === 'all' ? FULL_HELP : SHORT_HELP)
   process.exit(0)
