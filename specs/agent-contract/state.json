@@ -14,7 +14,7 @@
   "kinds": [
     "task"
   ],
-  "updatedAt": "2026-12-20T03:26:58.247Z",
+  "updatedAt": "2026-12-20T03:28:00.737Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -27,5 +27,7 @@
   },
   "baseline": 451,
   "baselineRuntime": "v22.23.5",
-  "proofBase": "22d5ac2f1590bcb8a132fccadeedfa367469f49d"
+  "proofBase": "22d5ac2f1590bcb8a132fccadeedfa367469f49d",
+  "lastPacketHead": "69103ab",
+  "ledgerIds": []
 }
