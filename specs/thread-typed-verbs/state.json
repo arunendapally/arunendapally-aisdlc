@@ -1,0 +1,109 @@
+{
+  "feature": "thread-typed-verbs",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-h1uwkf",
+  "createdAt": "2026-12-20T06:06:54.857Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-20T06:06:54.857Z",
+      "leftAt": "2026-12-20T06:15:26.332Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-20T06:15:26.332Z",
+      "leftAt": "2026-12-20T06:19:06.097Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-20T06:15:26.072Z",
+      "approvedAt": "2026-12-20T06:15:26.072Z",
+      "auto": true,
+      "fingerprint": "68ab5d5d8da29920"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-20T06:19:05.690Z",
+      "approvedAt": "2026-12-20T06:19:05.690Z",
+      "auto": true,
+      "fingerprint": "140d581a96d2371d"
+    }
+  },
+  "retries": {},
+  "kinds": [
+    "bug"
+  ],
+  "updatedAt": "2026-12-20T06:19:06.097Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 463,
+      "at": "2026-12-20T06:15:24.716Z",
+      "tree": "42e6b4ce98f82b1f",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 463,
+      "at": "2026-12-20T06:19:04.363Z",
+      "tree": "0f8c1d38236cd77f",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 463,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "a9d52dcac4991bda125de235d83160d3cf25dd99",
+  "reproRedAt": "2026-12-20T06:09:22.092Z",
+  "sizeChecked": 19,
+  "lastPacketHead": "a9d52dc",
+  "ledgerIds": [
+    "F1"
+  ],
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "a9d52dc",
+    "files": {
+      "tests/thread-typed-verbs.test.mjs": "097f7a8e24e130c7"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-20T06:15:33.281Z"
+  },
+  "lock": {
+    "files": {
+      "tests/thread-typed-verbs.test.mjs": "097f7a8e24e130c7"
+    },
+    "at": "2026-12-20T06:15:33.281Z"
+  },
+  "riskTier": "medium",
+  "reviewedSha": "a9d52dcac4991bda125de235d83160d3cf25dd99",
+  "reviewedFiles": [
+    "commands/define.md",
+    "scripts/hooks/user-prompt.mjs",
+    "scripts/lib.mjs",
+    "standards/traps.md",
+    "changelog.d/thread-typed-verbs.md",
+    "specs/thread-typed-verbs/bug.md",
+    "specs/thread-typed-verbs/review-packet.md",
+    "specs/thread-typed-verbs/review.md",
+    "specs/thread-typed-verbs/state.json",
+    "tests/thread-typed-verbs.test.mjs"
+  ],
+  "reviewedHashes": {
+    "commands/define.md": "c842d084bc1fa936",
+    "scripts/hooks/user-prompt.mjs": "0cb7d386e6c10df5",
+    "scripts/lib.mjs": "8ad7981bb9cc6546",
+    "standards/traps.md": "e6c73f2389f982bf",
+    "changelog.d/thread-typed-verbs.md": "c9cc5309e2e742a0",
+    "tests/thread-typed-verbs.test.mjs": "097f7a8e24e130c7"
+  },
+  "closedAt": "2026-12-20T06:19:06.097Z"
+}
