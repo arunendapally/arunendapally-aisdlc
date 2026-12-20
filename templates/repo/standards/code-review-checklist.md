@@ -49,6 +49,10 @@ The reviewer runs this on every batch and again before merge. Report findings by
 25. No hand-rolled code for what the standard library, the platform or an existing dependency or helper in this repo already does (deep copy, dates, retries, unique lists, HTTP clients, parsing).
 26. No speculative generality: no option, flag, abstraction, interface or extension point the spec does not ask for, and no code larger than the requirement it serves. What it keeps: validation, error handling, security and accessibility.
 
+## H. Ratchets
+
+27. No floor went down: the coverage threshold, the lint or type strictness, a guard test or a trap's guard. Lowering one is a person's decision, named in the PR, never a way to get green.
+
 ## The reviewer's honesty check
 
 Before you approve, answer in writing: "Did I review every phase at the same depth, or did I take any result on the worker's word?" If it was the second, go back and review properly.
