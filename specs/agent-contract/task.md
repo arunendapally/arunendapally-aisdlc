@@ -1,62 +1,47 @@
-<!-- Task lane. Owner: the session; the pre-reviewer agent writes Pre-review. Gate: passes on its checks; a person decides at the PR review.
-     No new behaviour: a dependency bump, config, a refactor, docs, tooling. If a user could notice the
-     change, stop: it is a bug or a feature. This file is the PR body; the line limit is 200.
-     A required section with only a comment in it is empty: the gate warns, and the PR body marks it "Not filled in". Keep every "## " heading
-     exactly as written; never start a line with "# " or "## " inside a section.
-     Every line states a fact with its source: a test, a command run on this commit, a file:line or a link;
-     end one you did not check with [unconfirmed]. -->
+<!-- claude-projects-attribution: {"github_login":"arunendapally"} -->
+_Requested by **Arun** · [project thread](https://claude.ai/code/project/chan_018U8BMGZVhUC3ZYj9nvZjyB?thread=cmsg_018U8BMGZVhUC3ZYj9nvZjyB8aSNffmqB27agsKwZQJt7U)_
 
 ## Summary
 
-<!-- One sentence. CI requires this heading until it knows the task kind. Example:
-Bump lodash 4.17.20 to 4.17.21 to close CVE-2021-23337. -->
+Add `standards/agent-contract.md`: an "autonomous spec-driven development contract" Arun found, rewritten so every line maps to a gate, command or file this plugin already has, plus two new ratchets (coverage floor, guards from failures).
 
 ## Change
 
-<!-- One line per file or group. Example:
-package.json, package-lock.json: lodash 4.17.20 to 4.17.21 (patch) -->
+- standards/agent-contract.md, templates/repo/standards/agent-contract.md: new. Goal is the spec, where to stop (a table of the process's own stop points), what good looks like, turning a failure class into a guard and a trap, and done as a raised PR with the PR body as the proof summary.
+- standards/code-review-checklist.md (and its template copy): new section H, item 27: no floor went down (coverage threshold, lint or type strictness, a guard test).
+- standards/README.md (and copy): lists the contract.
+- skills/org-ai-sdlc/templates/pr.md, templates/repo/.github/pull_request_template.md: two example lines under `## Test results` (Coverage, Guards added).
+- commands/build.md, commands/verify.md, skills/org-ai-sdlc/SKILL.md: one pointer each to the contract.
 
 ## Why
 
-<!-- The reason and its link. "Cleanup" is not a reason: say what it prevents or unblocks. Example:
-CVE-2021-23337 (command injection in template): Dependabot alert #14 -->
+Arun asked to fold the contract into the process (project thread, 2026-12-20). As written it conflicted with the plugin in five places: "loop until all conditions are met" has no cap (ours: 3 failed checks, then escalate, ADR-0004); "STOP and ask the human" on any ambiguity bypasses the product-owner and architect agents, the conflict and change-request paths; "refactor for DRY and performance" contradicts checklist item 22 (no drive-by refactors); a lint rule for every failure would grow the diff past the lane limit and turn unrelated code red; and the spec path `specs/<feature>.md` is not ours. Its two real gaps, a coverage ratchet and turning in-build failures into guards, are added here using the repo's own coverage tool inside `gateCommand` and the existing traps format, so no plugin code changes.
 
 ## Behaviour change
 
-<!-- "None, because" with its evidence. Anything else means this is not a task. Example:
-None, because all 140 existing tests pass unchanged and no test file is in the diff. -->
+None, because only Markdown changed: no script, hook or check reads the new file or the new checklist item, and the gate result is unchanged (451 passing, baseline 451).
 
 ## Test results
 
-<!-- One line per fact, each from a command run on this commit. Any line that is not all green or "none"
-     names the test and the reason. Example:
-Suite: 140 passed, 0 failed, 0 skipped (baseline 140)
-Gate: types, lint and secret scan clean (sdlc gate <slug>)
-Removed, skipped or quarantined: none -->
+Suite: 451 passed, 0 failed (baseline 451), `sdlc gate agent-contract` on this commit
+Template copies: standards/ and templates/repo/standards/ identical (`diff -r`); pr.md equals the repo PR template (tests/review.test.mjs)
+Removed, skipped or quarantined: none
 
 ## Pre-review
 
-<!-- Written by the pre-reviewer agent before any human looks. Keep each line prefix exactly as shown: the gate reads them. Example:
-Risk: medium, because package.json and package-lock.json are code, not documents
+Risk: low, because only *.md files changed
 Open findings: 0
-Look here first: package-lock.json (is 4.17.21 the only version in the tree?)
-Lenses run: correctness, dependencies
+Look here first: standards/agent-contract.md:24 (is the coverage floor right as the repo tool's threshold inside gateCommand, set once by a person and raised by agents, rather than a plugin-measured ratchet?); standards/agent-contract.md:31 (is "a class a tool could catch" the right bar for adding a guard, so agents do not add a lint rule per typo?)
+Lenses run: self-review (small change)
 Revert: git revert of the merge commit; no data to back out
-Checked mechanically: npm ls lodash shows one version; npm audit clean; no secrets
-Could not check: lodash in the browser bundle
-
-Risk: never below the floor the change sets; the gate refuses a lower label.
-  low     only *.md, *.txt, docs/ and specs/ files (a file on a high path stays high)
-  medium  any other change, behind a flag or not, including copy inside code files
-  high    auth, payments or migrations folders, infra/, terraform/, .github/, CODEOWNERS, .claude/agents/, .claude/hooks/, .mcp.json,
-          a .sql or Prisma schema that drops, renames or alters, and any path in the repo's highRiskPaths or askPaths
-Open findings: open blocker, major and minor rows in specs/<feature>/review.md. Must be 0; open nits may stay, named: "Open findings: 0 (nits left open: F5)".
-Look here first: two or three file:line places that need human judgement, each with the question to decide. Never a place you already proved.
-Lenses run: the lenses that ran, by name. An empty ledger is valid; this line says what was looked at.
-Revert: the one step that undoes this (git revert of the merge, a flag off), and whether data must be backed out first. -->
+Checked mechanically: gate green; template copies identical; no em dashes (banned text check in the gate)
+Could not check: how agents follow the contract in a real product repo; no agent eval covers it
 
 ## Not verified
 
-<!-- What nobody checked, and why, one line each. The gate prints this section to the approver. Example:
-lodash in the browser bundle: only the Node tests ran.
-     Or: None, because no behaviour changed and every changed line is covered by the suite above. -->
+- No agent eval exercises the contract, so whether agents raise the coverage threshold or add guards in practice is unproven.
+- Repos initialised before this change get `standards/agent-contract.md` only when they copy the kit's standards again; not checked how `sdlc init-repo` treats an existing standards folder.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01D7nWpA9cDdtWjjXGvruHvA

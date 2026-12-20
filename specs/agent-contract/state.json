@@ -14,5 +14,18 @@
   "kinds": [
     "task"
   ],
-  "updatedAt": "2026-12-20T03:24:57.076Z"
+  "updatedAt": "2026-12-20T03:26:58.247Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 451,
+      "at": "2026-12-20T03:26:58.056Z",
+      "tree": "44f3a749fbfd8a4e",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 451,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "22d5ac2f1590bcb8a132fccadeedfa367469f49d"
 }

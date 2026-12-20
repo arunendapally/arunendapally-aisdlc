@@ -10,6 +10,8 @@ Build for `$ARGUMENTS`. You build it yourself, in this session.
 **Processing:** tasks first, then tests that fail, then the code, batch by batch, each diff reviewed and the full gate green.
 **Output:** `tasks.md` and the tested change on the feature branch, passed on checks.
 
+Work to `standards/agent-contract.md`: no asking between steps, stop only where it says, the coverage floor and guards from failures.
+
 1. Before any change, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" gate $ARGUMENTS`: its first run in Build records the baseline. In a new repo nothing passes yet, so that run is red with 0 passing: the baseline is 0, and the first test you write must fail before its code exists. Write `specs/$ARGUMENTS/tasks.md`: first `## Approach` (in the light lane it is the design, and Build refuses without it; in the full lane it links `design.md`), then tasks, each with its files, the criterion it proves, the tasks it waits for (`depends-on: [T1]`, or `depends-on: []`) and the traps from `standards/traps.md` that apply.
 2. **Tests first.** Write a test per criterion, named after it (`AC-1 ...`) in a file that names the feature, with its own data setup and teardown. `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" tests $ARGUMENTS` lists any criterion with no test.
 3. Build in small batches in the feature worktree, never on a protected branch. Review every diff against `standards/code-review-checklist.md`. Release the next batch only when the gate is green at or above the baseline.

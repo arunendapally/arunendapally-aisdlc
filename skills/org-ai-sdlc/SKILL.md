@@ -73,6 +73,10 @@ Build and Verify pass on checks in every lane. Every lane ends at a raised PR (A
 - **Bugs:** a repro test that fails first. With a `proofCommand`, prove it: `sdlc.mjs proof <slug> --files <repro test>`.
 - **Lessons owed:** a bug filed with `--caused-by`, or a hotfix, owes a trap in `standards/traps.md` with `- **Source:** <slug>` and a `Guard now` that is a test, hook, lint rule, CI check or eval. The bug cannot merge, and the hotfix postmortem stays open, until it is paid.
 
+## Working without asking
+
+`standards/agent-contract.md` is how an agent takes a change from the spec to a raised PR without asking between steps: where it must stop, the passing count and coverage floors that only go up, a failure that is a class becoming a guard and a trap, and the PR body as the proof summary.
+
 ## Simplicity
 
 Climb the ladder before writing code: needed now, standard library, platform, existing dependency or helper, one-liner, own code, and only then a new dependency with its reason. The packet flags new dependencies and changes over 150 code lines per criterion. A spike (`sdlc.mjs spike <slug>`) cannot pass Verify until a non-spike slice replaces it.

@@ -7,6 +7,7 @@ A small, growing set of documents that every agent reads before it writes or rev
 | `engineering-standards.md` | Worker and reviewer | Before writing any code (stage 4) |
 | `code-review-checklist.md` | Reviewer, and the final PR review | On every diff, and before merge (stages 4 and 5) |
 | `testing-standards.md` | Worker and reviewer | When writing or judging a test |
+| `agent-contract.md` | Every agent | Before the first change: how to work from the spec to a raised PR without asking between steps |
 | `traps.md` | Everyone, and every task brief | Always. This is the project's memory of its own mistakes |
 
 ## How the knowledge base grows
