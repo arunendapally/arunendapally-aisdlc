@@ -10,7 +10,8 @@
       "leftAt": "2026-12-18T04:42:24.183Z"
     },
     "5": {
-      "enteredAt": "2026-12-18T04:42:24.183Z"
+      "enteredAt": "2026-12-18T04:42:24.183Z",
+      "leftAt": "2026-12-18T06:12:56Z"
     }
   },
   "gates": {
@@ -25,7 +26,7 @@
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-18T04:52:29.723Z",
+  "updatedAt": "2026-12-20T03:28:27.532Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -89,5 +90,26 @@
     "reasons": [
       "the full gate has not passed at this stage. Run: sdlc gate pr-title"
     ]
-  }
+  },
+  "closedBy": "merge of PR #109 by arunendapally",
+  "merged": {
+    "pr": 109,
+    "url": "https://github.com/arunendapally/arunendapally-aisdlc/pull/109",
+    "mergedAt": "2026-12-18T06:12:56Z",
+    "mergedBy": "arunendapally",
+    "base": "main",
+    "mergeSha": "b92c76241822401109de07b98b6805b578c1801e",
+    "headSha": "5638b6d41d43e24b49e32f4c8039dc2e48969ad5",
+    "checks": [
+      "CodeQL: success",
+      "pr-size: success",
+      "pr-body: success",
+      "dependencies: success",
+      "tests-and-golden-evals: success",
+      "secrets: success",
+      "Analyze (javascript-typescript): success",
+      "Analyze (actions): success"
+    ]
+  },
+  "closedAt": "2026-12-18T06:12:56Z"
 }

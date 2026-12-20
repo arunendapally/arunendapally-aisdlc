@@ -94,6 +94,7 @@ If the feature already has a GitHub Spec Kit `spec.md`, start the Define gate fr
 - **Where things stand:** `sdlc status` lists each feature, its gate, who it waits on and for how long. With the mod, the band above the prompt shows the same. `/sdlc-board` opens the board, whose Approve button fills the prompt for you to send.
 - **Let agents fix their own test failures:** `/sdlc-autopilot`. After each turn that edits files, the gate runs and the next fix starts automatically, up to the retry cap. Then it stops and notifies you.
 - **Stop everything:** type `sdlc pause`; `sdlc resume` to continue.
+- **Finished work closes itself:** once its PR merges with its checks green, `sdlc merged` closes it and records the PR, who merged it and the checks. Starting new work runs it too, so nobody types a close for finished work.
 - **Retire work that will not ship:** type `sdlc close <feature> <reason>`. It keeps its history and leaves the board. It is refused while a lesson is owed or a postmortem is open.
 - **When review keeps going round:** after three refused Verify rounds the gate stops. Read what is going wrong, then type `sdlc reject <feature> 5 rethink: <the new approach>`.
 - **Error budget spent:** type `sdlc freeze`. No new feature starts (`sdlc init` is refused); bug fixes, hotfixes and tasks carry on until `sdlc unfreeze`.

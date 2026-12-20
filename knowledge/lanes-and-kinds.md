@@ -46,7 +46,7 @@ Lanes from scripts/lib.mjs:29-50; line limits from `maxPrLines` in DEFAULT_CONFI
 1. The CLI's init command creates a light-lane feature at Define unless `--full` is given (scripts/sdlc.mjs:292). It is refused while the error budget is frozen, or while `wipLimit` gates wait on a person (scripts/sdlc.mjs:279-283). `sdlc worktree <bug|task|light|full> <slug>` runs the same commands in a new worktree on the lane's branch.
 2. The bug and task commands start at Build in their one-document lanes. A hotfix is declared only by a person: hotfix is one of the human verbs the CLI refuses an agent (deployPatterns, scripts/lib.mjs:126).
 3. Kinds (`--kind a,b`, or the kind command): brownfield adds "## Current system" and characterisation tests; perf adds a budget and before and after benchmarks; api adds "## API changes"; data moves its sections into db-design.md, owned by the DBA at Design (scripts/lib.mjs:53-70).
-4. Each stage passes through its gate (see [[gates]]); `advanceFeature` (scripts/loop.mjs:263) moves to the lane's next stage via `nextStage` (scripts/lib.mjs:709). After Verify the feature is closed at a raised PR.
+4. Each stage passes through its gate (see [[gates]]); `advanceFeature` (scripts/loop.mjs:263) moves to the lane's next stage via `nextStage` (scripts/lib.mjs:709). After Verify the feature is closed at a raised PR. Work whose PR merged before Verify closed it is closed from the merge: `sdlc merged` (`closeIfMerged`, scripts/sdlc.mjs) reads the PR and its check runs through REST and calls `completeFeature` (scripts/loop.mjs) with the merge time, recording `merged` (PR, merger, merge commit, checks). Starting new work runs it for every open feature.
 
 ## Rules that must hold
 
@@ -57,6 +57,7 @@ Lanes from scripts/lib.mjs:29-50; line limits from `maxPrLines` in DEFAULT_CONFI
 - A bug fix touches no dependencies, schema, CI or infra and stays small. Guarded by: tests/lanes.test.mjs "bug lane: no repro, no pass; too big, no pass; schema work is refused"; evals/golden/03-bug-stays-small.json.
 - Only a person lightens a lane; moving to full during Build goes back to Design. Guarded by: tests/hooks.test.mjs "only a human lightens the lane; moving to full during Build goes back to Design".
 - A bug, task or hotfix starts in the light lane, of its kind; work from before 0.13.0 with the kind as its lane reads the same. Guarded by: tests/two-lanes.test.mjs.
+- Work closes from its merged PR only when it merged into a protected branch with every check green, and a PR from another branch only if it carries the spec; a person's close is kept for work that will not ship. Guarded by: tests/merged-closes-spec.test.mjs.
 - Only a person declares a hotfix. Guarded by: tests/lanes.test.mjs "hotfix: only a human declares it; Build and Verify pass on checks, and a postmortem is due"; evals/golden/04-hotfix-is-human-declared.json.
 
 ## Gotchas
