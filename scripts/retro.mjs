@@ -16,7 +16,7 @@ const median = xs => {
 }
 const hoursBetween = (a, b) => (Date.parse(b) - Date.parse(a)) / 36e5
 
-function readAudit(dir) {
+export function readAudit(dir) {
   const file = runtimePath(dir, 'audit.jsonl')
   if (!fs.existsSync(file)) return []
   return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).flatMap(line => {

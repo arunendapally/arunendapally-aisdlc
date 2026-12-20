@@ -14,4 +14,6 @@ You fix this bug yourself, in this session. Bug: $ARGUMENTS
 7. `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" request <bug-slug>` passes the Build gate on checks and moves the bug to Verify by itself.
 8. Run `/ai-sdlc:pre-review <bug-slug>`, then `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" ship <bug-slug>`: it runs the gate, passes Build and Verify on their checks, commits `specs/<bug-slug>/`, pushes and opens the PR from `bug.md` labelled `lane:bug`. If the repo keeps a `CHANGELOG.md`, write the entry as `changelog.d/<slug>.md`, never in `CHANGELOG.md` itself, so parallel PRs do not conflict; `sdlc changelog` folds the fragments in at release. Where the repo's own rules say how its changelog is kept (for example CHANGELOG.md in the same commit), follow those instead. Stop there: review and merge are the org's (ADR-0008). Independent bugs can each run in their own worktree at the same time.
 
+9. Read the PR's file list and check the fix is in it, then close the feedback loop: `ship` filed the run's logged friction on the plugin's issues; add what no log shows with `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" feedback <bug-slug> --note "<what happened>"` (`standards/agent-contract.md`, section 4). Do not ask first.
+
 If the diff is over the bug limit (200 lines), split it or make it a feature.
