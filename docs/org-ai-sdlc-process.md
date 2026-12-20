@@ -176,6 +176,7 @@ Decided in [ADR-0005](adr/0005-review-converges-and-risk-is-set-by-the-change.md
 - **An approval covers what was checked.** The request stores a fingerprint of the content it checked. If that changes before the human approves, the approval lapses. A completed feature whose code changes after Verify reviewed it reopens at Verify on its next request.
 - **The change sets its risk tier.** Documents only is low, code is medium, and paths that always need a person (auth, payments, migrations, infrastructure, CI, CODEOWNERS, agents and hooks) or a destructive migration are high. The pre-review's `Risk:` may raise it, never lower it. High risk turns on the strict ledger rules. Every pre-review says how to revert.
 - **Every merge needs a person.** Earned trust no longer promotes any merge. Low-risk merges with no person are proposed, not decided, and wait for a revert counter, fifty clean low-tier merges and approvals bound to a verified identity.
+- **Merged work closes itself.** `sdlc merged` closes a feature once its PR merged into a protected branch with every check green, recording the PR, who merged it, the merge commit and the checks. The merge is a person's decision that the goal was met, and the checks are the proof it is good, so no typed close is needed. Starting new work runs it too.
 - **`sdlc close <feature> <reason>`** retires work that will not ship, never while a lesson is owed or a postmortem is open.
 
 ---

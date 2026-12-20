@@ -258,6 +258,21 @@ export function repeatedFindings(dir, cfg = loadConfig(dir)) {
   return Object.entries(byItem).filter(([, features]) => features.size >= 2).map(([item, features]) => ({ item, features: [...features] }))
 }
 
+// Close finished work: at Verify (ADR-0008), or when its PR merged with its checks green (merged-closes-spec).
+// A hotfix's postmortem and a feature's outcome, from the PRD, open as follow-ups. Returns what they ask.
+export function completeFeature(dir, state, at, cfg = loadConfig(dir)) {
+  state.closedAt = at
+  if (shapeOf(state) === 'hotfix') state.postmortemDue = new Date(Date.now() + cfg.postmortemDays * 864e5).toISOString()
+  const prd = path.join(dir, cfg.specsDir, state.feature, 'prd.md')
+  const outcome = fs.existsSync(prd) ? outcomeFollowUp(state, fs.readFileSync(prd, 'utf8'), cfg) : null
+  if (outcome) state.outcome = outcome
+  writeState(dir, state)
+  const proofNote = cfg.proofCommand ? `, and the test proof: sdlc proof ${state.feature} --files <repro tests>` : ''
+  const due = state.postmortemDue ? ` Postmortem due by ${state.postmortemDue.slice(0, 10)}: sdlc incident ${state.feature}${proofNote}` : ''
+  const follow = outcome ? ` Outcome follow-up: ${outcome.owner} reads "${outcome.metric}" by ${outcome.due.slice(0, 10)}, then: sdlc outcome ${state.feature} met|missed|breach` : ''
+  return `${due}${follow}`
+}
+
 // Move to the lane's next stage once the gate is approved; past the last stage, close the run.
 // Returns what to tell the person or agent.
 export function advanceFeature(dir, state) {
@@ -265,19 +280,7 @@ export function advanceFeature(dir, state) {
   const now = new Date().toISOString()
   state.stages[state.stage].leftAt = now
   const next = nextStage(state)
-  if (next === undefined) {
-    state.closedAt = now
-    if (shapeOf(state) === 'hotfix') state.postmortemDue = new Date(Date.now() + cfg.postmortemDays * 864e5).toISOString()
-    // The feature closes at its PR (ADR-0008); its outcome, from the PRD, is a follow-up with an owner and a date.
-    const prd = path.join(dir, cfg.specsDir, state.feature, 'prd.md')
-    const outcome = fs.existsSync(prd) ? outcomeFollowUp(state, fs.readFileSync(prd, 'utf8'), cfg) : null
-    if (outcome) state.outcome = outcome
-    writeState(dir, state)
-    const proofNote = cfg.proofCommand ? `, and the test proof: sdlc proof ${state.feature} --files <repro tests>` : ''
-    const due = state.postmortemDue ? ` Postmortem due by ${state.postmortemDue.slice(0, 10)}: sdlc incident ${state.feature}${proofNote}` : ''
-    const follow = outcome ? ` Outcome follow-up: ${outcome.owner} reads "${outcome.metric}" by ${outcome.due.slice(0, 10)}, then: sdlc outcome ${state.feature} met|missed|breach` : ''
-    return `${state.feature} is complete.${due}${follow}`
-  }
+  if (next === undefined) return `${state.feature} is complete.${completeFeature(dir, state, now, cfg)}`
   state.stage = next
   state.stages[state.stage] = { enteredAt: now }
   writeState(dir, state)
