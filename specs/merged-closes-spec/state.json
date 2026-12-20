@@ -14,7 +14,7 @@
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-20T03:31:13.220Z",
+  "updatedAt": "2026-12-20T03:32:35.617Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -30,5 +30,24 @@
   "proofBase": "22d5ac2f1590bcb8a132fccadeedfa367469f49d",
   "reproRedAt": "2026-12-20T03:27:07.229Z",
   "lastPacketHead": "22d5ac2",
-  "ledgerIds": []
+  "ledgerIds": [],
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "22d5ac2",
+    "files": {
+      "tests/merged-closes-spec.test.mjs": "630093d0d9f15599"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-20T03:32:35.602Z"
+  },
+  "lock": {
+    "files": {
+      "tests/merged-closes-spec.test.mjs": "630093d0d9f15599"
+    },
+    "at": "2026-12-20T03:32:35.602Z"
+  }
 }
