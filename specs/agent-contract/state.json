@@ -1,26 +1,39 @@
 {
   "feature": "agent-contract",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-bnz2rs",
   "createdAt": "2026-12-20T03:24:57.074Z",
   "stages": {
     "4": {
-      "enteredAt": "2026-12-20T03:24:57.074Z"
+      "enteredAt": "2026-12-20T03:24:57.074Z",
+      "leftAt": "2026-12-20T03:33:48.562Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-20T03:33:48.562Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-20T03:33:48.389Z",
+      "approvedAt": "2026-12-20T03:33:48.389Z",
+      "auto": true,
+      "fingerprint": "1ea5f0151bd31c54"
+    }
+  },
   "retries": {},
   "kinds": [
     "task"
   ],
-  "updatedAt": "2026-12-20T03:29:43.017Z",
+  "updatedAt": "2026-12-20T03:33:49.919Z",
   "gateRuns": {
     "4": {
-      "ok": false,
-      "count": 450,
-      "at": "2026-12-20T03:29:42.770Z",
-      "tree": "786902482a5ab90c",
+      "ok": true,
+      "count": 451,
+      "at": "2026-12-20T03:33:47.604Z",
+      "tree": "2dab3deb94a55006",
       "runs": 1,
       "runtime": "v22.23.5"
     }
@@ -28,6 +41,16 @@
   "baseline": 451,
   "baselineRuntime": "v22.23.5",
   "proofBase": "22d5ac2f1590bcb8a132fccadeedfa367469f49d",
-  "lastPacketHead": "69103ab",
-  "ledgerIds": []
+  "lastPacketHead": "30bac9f",
+  "ledgerIds": [],
+  "sizeChecked": 0,
+  "riskTier": "high",
+  "reviewRounds": 1,
+  "lastRefusal": {
+    "stage": 5,
+    "at": "2026-12-20T03:33:49.919Z",
+    "reasons": [
+      "the pre-review says \"Risk: low\", but the change is high: .github/pull_request_template.md is on a high-risk path, so the org's review rules decide who looks"
+    ]
+  }
 }

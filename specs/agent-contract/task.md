@@ -29,7 +29,7 @@ Removed, skipped or quarantined: none
 
 ## Pre-review
 
-Risk: low, because only *.md files changed
+Risk: high, because .github/pull_request_template.md is on a high-risk path, though every changed file is Markdown
 Open findings: 0
 Look here first: standards/agent-contract.md:25 (is the coverage floor right as the repo tool's threshold inside gateCommand, set once by a person and raised by agents, rather than a plugin-measured ratchet?); standards/agent-contract.md:33 (is "a class a tool could catch" the right bar for adding a guard, so agents do not add a lint rule per typo?)
 Lenses run: self-review (small change)
