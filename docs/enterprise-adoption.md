@@ -24,7 +24,7 @@ For the platform lead or engineering manager bringing ai-sdlc to more than one t
 Give your security team [Security and governance](security-and-governance.md). The points they usually ask about:
 
 - Agents cannot push to main, merge, deploy, publish or touch production, and cannot edit the gate config, CI or CODEOWNERS. GitHub's ruleset enforces the same for everyone.
-- No telemetry, no API key, no ai-sdlc server. Outbound calls are your own git remote, plus public vulnerability feeds when someone runs `/ai-sdlc:assess`.
+- No telemetry, no API key, no ai-sdlc server. The feedback loop that files run findings as issues is off until a person points it at a repo (`feedbackRepo`); point it at one inside your organisation. Outbound calls are your own git remote, plus public vulnerability feeds when someone runs `/ai-sdlc:assess`.
 - Each change leaves a spec, a review ledger and a PR body with its proof and what was not verified.
 
 ## Step 2: Pilot with one team
