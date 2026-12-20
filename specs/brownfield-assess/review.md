@@ -1,29 +1,8 @@
-# Review: <feature>
-
-<!-- Verify. Owner: pre-reviewer agent. Gate: with pr.md; the gate reads every row and refuses an open blocker, major or minor.
-     The findings ledger: one table row per finding, from the pre-reviewer, every lens and every human.
-     Replace <feature> above. No findings is a valid ledger; the PR's "Lenses run:" line says what was looked at.
-
-     Example:
-| F1 | major | src/lists/save.ts:58 | 6 | Saving twice adds two rows: no unique key on (shopper, item). A replayed POST shows it. | fixed: 5d6e7f8 | pre-review |
-| F2 | minor | src/stock/events.ts:12 | 25 | Hand-rolled retry loop where src/lib/retry.ts exists. | wontfix: src/lib/retry.ts retries 5xx only and this call must retry 409 | pre-review |
-| F3 | nit | src/lists/save.ts:20 | 22 | Unrelated reformat of the import block. | open | lens:tests |
-| H1 | major | src/web/SavedList.tsx:44 | 11 | Sold out is checked in the UI only; the API still saves a sold-out item. Confirmed by Ana. | fixed: 9c8d7e6 | human |
-
-     Each cell, and what the gate refuses:
-     ID        F1, F2 ... for agents; H1, H2 ... for humans. Take the next number. Never reuse, renumber or delete a row.
-     Severity  blocker: wrong or unsafe, cannot ship. major: a real defect or a missing test. minor: fix before merge. nit: taste, may stay open.
-     Location  file:line from the repo root, no spaces, where the code is now. When the code moves, move the line.
-     Checklist the item number only from standards/code-review-checklist.md: 6, not "B6" or "idempotent". The gate finds repeats by it.
-     Finding   what is wrong, why it matters, how to see it. Never type a pipe character: it splits the row and the gate refuses it.
-     Status    open | fixed: <sha of the commit that fixed it> | wontfix: <reason>. On a high-risk change the commit must change
-               the Location file. A blocker is never wontfix.
-     Source    pre-review | human | lens:<name>, no space after the colon: lens:security, lens:tests, lens:data, lens:performance.
-
-     A finding seen before: set its old row back to open; a new row on the same file and checklist item as a closed one is refused.
-     A bug with siblings: one row that names the class and lists every place.
-     Humans: agree with an agent row by adding "Confirmed by <name>." to its Finding. Add your own as an H row with source
-     human; sdlc retro reads H rows to learn what the pre-review misses. -->
+# Review: brownfield-assess
 
 | ID | Severity | Location | Checklist | Finding | Status | Source |
 |---|---|---|---|---|---|---|
+| F1 | major | scripts/assess.mjs:188 | 1 | The read-only check compared git status lines only: a scanner that edits a file the person had already modified leaves the line as " M file", so R1 could break unseen. Now the tracked diff is compared too, and a test runs a stand-in scanner that does exactly this. | fixed: 11b51e3 | pre-review |
+| F2 | major | scripts/assess.mjs:192 | 12 | Raw scanner output under raw/ can quote source lines (Trivy and Opengrep snippets), and the command commits the assessment folder: a secret could reach a commit through a scanner that does not redact. raw/ now holds a .gitignore of "*", and AC-1 checks no raw file is untracked-visible. Gitleaks runs with --redact (checked: no key text in a real run's SARIF). | fixed: 11b51e3 | pre-review |
+| F3 | minor | scripts/assess.mjs:202 | 2 | A scanner that fails (OSV-Scanner exit 127 when api.osv.dev is unreachable) wrote empty SARIF and the backlog read as clean. A non-zero exit other than 1 now adds a health-card note that its findings may be incomplete. | fixed: 11b51e3 | pre-review |
+| F4 | nit | scripts/assess.mjs:104 | 26 | Test coverage of a hotspot is matched by test file name or by a test file naming its basename; tests that reach a module another way (this repo's hooks are spawned by name) read as untested. The command tells the architect to confirm each golden item and drop covered ones. | wontfix: a static guess is all a read-only run can make; the agent check in commands/assess.md step 3 is the backstop | pre-review |
