@@ -1,26 +1,48 @@
 {
   "feature": "merged-closes-spec",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-4ibcah",
   "createdAt": "2026-12-20T03:24:19.018Z",
   "stages": {
     "4": {
-      "enteredAt": "2026-12-20T03:24:19.018Z"
+      "enteredAt": "2026-12-20T03:24:19.018Z",
+      "leftAt": "2026-12-20T03:34:49.638Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-20T03:34:49.638Z",
+      "leftAt": "2026-12-20T03:34:51.312Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-20T03:34:49.477Z",
+      "approvedAt": "2026-12-20T03:34:49.477Z",
+      "auto": true,
+      "fingerprint": "37c4f3e16c5913a0"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-20T03:34:50.985Z",
+      "approvedAt": "2026-12-20T03:34:50.985Z",
+      "auto": true,
+      "fingerprint": "37c4f3e16c5913a0"
+    }
+  },
   "retries": {},
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-20T03:32:35.617Z",
+  "updatedAt": "2026-12-20T03:34:51.312Z",
   "gateRuns": {
     "4": {
       "ok": true,
       "count": 459,
-      "at": "2026-12-20T03:31:07.430Z",
-      "tree": "80a9c7e9ca84b6d7",
+      "at": "2026-12-20T03:34:48.565Z",
+      "tree": "79749b79637e3343",
       "runs": 1,
       "runtime": "v22.23.5"
     }
@@ -29,8 +51,12 @@
   "baselineRuntime": "v22.23.5",
   "proofBase": "22d5ac2f1590bcb8a132fccadeedfa367469f49d",
   "reproRedAt": "2026-12-20T03:27:07.229Z",
-  "lastPacketHead": "22d5ac2",
-  "ledgerIds": [],
+  "lastPacketHead": "646d54c",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3"
+  ],
   "proof": {
     "ok": true,
     "problems": [],
@@ -49,5 +75,39 @@
       "tests/merged-closes-spec.test.mjs": "630093d0d9f15599"
     },
     "at": "2026-12-20T03:32:35.602Z"
-  }
+  },
+  "sizeChecked": 106,
+  "riskTier": "medium",
+  "reviewedSha": "646d54c5faec83f5015eb683b645d98f6e47b4ca",
+  "reviewedFiles": [
+    "changelog.d/merged-closes-spec.md",
+    "docs/getting-started.md",
+    "docs/org-ai-sdlc-process.md",
+    "knowledge/lanes-and-kinds.md",
+    "scripts/hooks/session-start.mjs",
+    "scripts/loop.mjs",
+    "scripts/sdlc.mjs",
+    "skills/org-ai-sdlc/SKILL.md",
+    "specs/kit-line-count/state.json",
+    "specs/merged-closes-spec/bug.md",
+    "specs/merged-closes-spec/review-packet.md",
+    "specs/merged-closes-spec/review.md",
+    "specs/merged-closes-spec/state.json",
+    "specs/pr-title/state.json",
+    "specs/remove-retired-ci/state.json",
+    "specs/repo-setup/state.json",
+    "tests/merged-closes-spec.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/merged-closes-spec.md": "d9dfd71459414591",
+    "docs/getting-started.md": "2c636560bee2738c",
+    "docs/org-ai-sdlc-process.md": "255fd42f5a5fbaf3",
+    "knowledge/lanes-and-kinds.md": "af73939f7aee0b4a",
+    "scripts/hooks/session-start.mjs": "7dfe95cdfb0d2766",
+    "scripts/loop.mjs": "e15aceb49882188d",
+    "scripts/sdlc.mjs": "f14956053077f4bf",
+    "skills/org-ai-sdlc/SKILL.md": "518a475adbe5880b",
+    "tests/merged-closes-spec.test.mjs": "630093d0d9f15599"
+  },
+  "closedAt": "2026-12-20T03:34:51.312Z"
 }
