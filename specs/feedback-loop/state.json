@@ -1,20 +1,33 @@
 {
   "feature": "feedback-loop",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-zoys34",
   "createdAt": "2026-12-20T07:47:10.771Z",
   "stages": {
     "4": {
-      "enteredAt": "2026-12-20T07:47:10.771Z"
+      "enteredAt": "2026-12-20T07:47:10.771Z",
+      "leftAt": "2026-12-20T07:58:41.313Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-20T07:58:41.313Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-20T07:58:41.098Z",
+      "approvedAt": "2026-12-20T07:58:41.098Z",
+      "auto": true,
+      "fingerprint": "a817f90899dac53c"
+    }
+  },
   "retries": {},
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-20T07:58:32.470Z",
+  "updatedAt": "2026-12-20T08:04:40.030Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -23,10 +36,40 @@
       "tree": "14f17cc13b068cb9",
       "runs": 1,
       "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 481,
+      "at": "2026-12-20T08:04:39.893Z",
+      "tree": "cc28b6d20434a330",
+      "runs": 1,
+      "runtime": "v22.23.5"
     }
   },
-  "baseline": 477,
+  "baseline": 481,
   "baselineRuntime": "v22.23.5",
   "proofBase": "196adf4ed2dccf9edbcaa5ce4ddd1315c2225ff2",
-  "reproRedAt": "2026-12-20T07:50:53.651Z"
+  "reproRedAt": "2026-12-20T07:50:53.651Z",
+  "sizeChecked": 184,
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "196adf4",
+    "files": {
+      "tests/feedback-loop.test.mjs": "65a189f350376172"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-20T07:58:49.338Z"
+  },
+  "lock": {
+    "files": {
+      "tests/feedback-loop.test.mjs": "65a189f350376172"
+    },
+    "at": "2026-12-20T07:58:49.338Z"
+  },
+  "lastPacketHead": "cf091a6",
+  "ledgerIds": []
 }

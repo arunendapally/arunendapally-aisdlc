@@ -19,9 +19,10 @@ Trap: a feedback loop that depends on someone remembering to run it is not a loo
 
 ## Fix
 
-- scripts/feedback.mjs (new): `collectFriction` reads the audit log since the last feedback run (or since the work started): guard refusals grouped by guard, rejections by gate, lines a person typed by verb; and the features' states: escalations past the retry cap, gates that waited past their deadline. Agent notes (`--note`) add what no log shows; `#n: text` names an issue. `planFiling` dedupes against the open issues: the `<!-- ai-sdlc-feedback: key -->` marker first, then the issue a note names, then a title that says the same thing; otherwise a new issue. `runFeedback` reads the open issues through REST, comments or opens through `gh api`, audits a `feedback` event so the next run reports only what came after, and never fails.
-- Privacy: filing from a product repo to another repo sends guard names, stages, verbs and counts only, never command text, rejection words, paths, the repo or the feature. Detail goes only to the repo's own issues.
-- scripts/sdlc.mjs: `ship`, `merged` (for work it closed) and `assess` end with the loop; new `sdlc feedback [slug] [--note <text>]... [--dry-run]`. `feedbackRepo` in config picks the target (default the plugin's repo); `""` turns it off.
+- scripts/feedback.mjs (new): `collectFriction` reads the audit log since the last feedback run (or since the work started): guard refusals grouped by guard, rejections by gate, lines a person typed by verb; and the features' states: escalations past the retry cap, gates that waited past their deadline. Agent notes (`--note`) add what no log shows; `#n: text` names an issue. `planFiling` dedupes against the open issues by the `<!-- ai-sdlc-feedback: key -->` marker; a note also by the issue it names, then by a title that says the same thing (structured findings share title templates, so they match by marker only); otherwise a new issue. `runFeedback` reads the open issues through REST, comments or opens through `gh api` with a 30s timeout, and audits a `feedback` event so the next run reports only what came after; a run with a failed write does not move that window, and a feature's escalations and gate waits are reported once.
+- Privacy: filing from a product repo to another repo sends guard names, stages, verbs and counts only, never command text, retry goals, rejection words, paths, MCP server names, the repo or the feature. Detail goes only to the repo's own issues.
+- Off by default: it files only when a person sets `feedbackRepo`. The one exception is the plugin's own repo (arunendapally/arunendapally-aisdlc), which files to itself, so every run here feeds the plugin's issues automatically. A product repo sends nothing until a person names a target.
+- scripts/sdlc.mjs: `ship`, `merged` (for work it closed) and `assess` end with the loop; new `sdlc feedback [slug] [--note <text>]... [--dry-run]`. `feedbackRepo` in config picks the target.
 - scripts/retro.mjs: `readAudit` exported for reuse.
 - standards/agent-contract.md (and the repo template copy): a stop point to read the PR's file list before saying work is done (#120), and step 6, the feedback loop with notes.
 - commands bug, task, verify, hotfix, assess and retro; the org-ai-sdlc skill; docs/getting-started.md; knowledge/plugin-structure.md; changelog.d/feedback-loop.md.
@@ -30,14 +31,23 @@ Trap: a feedback loop that depends on someone remembering to run it is not a loo
 
 ## Test results
 
-Repro: tests/feedback-loop.test.mjs red on the base (196adf4, module missing, recorded by `sdlc gate feedback-loop` before the fix), 8 of 8 green on this commit
+Repro: tests/feedback-loop.test.mjs red on the base (196adf4, module missing, recorded by `sdlc gate feedback-loop` before the fix), 12 of 12 green on this commit (`sdlc proof feedback-loop`)
 Suite: 477 passing, 0 failed (baseline 469 before the new tests)
 Gate: green, PR size 185 of 200 code lines (`sdlc gate feedback-loop`)
 Removed, skipped or quarantined: none
 
 ## Pre-review
 
+Risk: medium, because it changes code (scripts/feedback.mjs, scripts/sdlc.mjs) that writes to GitHub issues; it is off until a person names feedbackRepo, and touches no high-risk path
+Open findings: 0 (F1 to F10 fixed in this commit, see review.md)
+Look here first: scripts/feedback.mjs:112 (off by default outside the plugin's own repo: is that the right default for adopters, or should the plugin repo be opt-in too?); scripts/feedback.mjs:44 (collectFriction with detail false: is guard name, stage, verb and count really all a product repo should send?); standards/agent-contract.md:49 ("do not ask first" for notes, which go as written)
+Lenses run: correctness, simplicity, tests, security and privacy
+Revert: git revert of the merge commit; issues already filed stay on GitHub and are closed by hand
+Checked mechanically: the repro fails on the base (`sdlc proof`); no test reaches real GitHub (helpers turns the loop off, every spawn passes process.env); no secrets
+
 ## Not verified
+
+The ship and assess wiring has no test of its own; merged's is tested, and all three call the same `feedbackAfter`.
 
 A live run against github.com: the filing was tested against a stand-in gh only. The six issues above were filed by hand with `gh api`, not by the new command.
 Label creation: an agent's `gh api .../labels` POST is refused by the guard as human-action, so the `feedback` label may not exist; the new code retries without the label when GitHub refuses it [unconfirmed against GitHub's behaviour for a missing label].

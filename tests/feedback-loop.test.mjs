@@ -8,7 +8,8 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { makeRepo, plugin } from './helpers.mjs'
-import { planFiling, markOf, similar } from '../scripts/feedback.mjs'
+import { planFiling, markOf, similar, collectFriction } from '../scripts/feedback.mjs'
+import { runtimePath } from '../scripts/lib.mjs'
 
 // A stand-in gh: reads answer from a table of path prefixes; writes (any -f or -F) are logged with the
 // body file's text and answer with a URL, unless the table says writes fail.
@@ -149,4 +150,46 @@ test('planFiling: marker first, then a named number, then a similar title, else 
   assert.deepEqual(plan.map(p => [p.action, p.issue?.number ?? null]), [['comment', 1], ['comment', 2], ['comment', 2], ['open', null]])
   assert.ok(similar('Intent cannot be recorded from a project thread', 'recording intent from a project thread fails'))
   assert.ok(!similar('Intent cannot be recorded from a project thread', 'ship commits only specs'))
+})
+
+test('structured findings match only by marker, so two guards never share an issue', () => {
+  const open = [issue(3, 'Guard read-slices stopped agent work', '<!-- ai-sdlc-feedback: guard:read-slices -->'), issue(4, 'Build gate rejected work', '<!-- ai-sdlc-feedback: reject:4 -->')]
+  const plan = planFiling([{ key: 'guard:human-action', title: 'Guard human-action stopped agent work', lines: [] }, { key: 'reject:3', title: 'Design gate rejected work', lines: [] }], open)
+  assert.deepEqual(plan.map(p => p.action), ['open', 'open'])
+})
+
+test('off by default outside the plugin repo: a person names feedbackRepo to send anything', () => {
+  const r = shopWithFriction()
+  r.config({})
+  const gh = fakeGh({ 'repos/acme/plugin/issues?state=open': [] })
+  const out = run(r, gh, 'feedback', 'mug')
+  assert.match(out.out, /Feedback is off: a person sets "feedbackRepo"/)
+  assert.equal(gh.calls().length, 0)
+})
+
+test('a failed write does not move the window: the next run files it again', () => {
+  const r = shopWithFriction()
+  run(r, fakeGh({ 'repos/acme/plugin/issues?state=open': [] }, { failWrites: true }), 'feedback', 'mug')
+  const gh = fakeGh({ 'repos/acme/plugin/issues?state=open': [] })
+  const out = run(r, gh, 'feedback', 'mug')
+  assert.equal(gh.calls().filter(c => c.write).length, 1, out.out)
+})
+
+test('rejections, typed lines, escalations and gate waits are found; to another repo, without their words', () => {
+  const r = makeRepo()
+  const log = runtimePath(r.repo, 'audit.jsonl')
+  fs.mkdirSync(path.dirname(log), { recursive: true })
+  const at = '2026-12-20T10:00:00.000Z'
+  fs.writeFileSync(log, [
+    { at, event: 'reject', stage: 3, reason: 'the Acme ledger design is wrong' },
+    { at, event: 'approve', stage: 1 }, { at, event: 'approve', stage: 3 },
+    { at, event: 'pre-tool', tool: 'mcp__internal-deploy__run', decision: 'deny', rule: 'mcp', reason: 'no' },
+  ].map(e => JSON.stringify(e)).join('\n') + '\n')
+  const state = { feature: 'ledger', lane: 'light', retries: { '4:make the Acme ledger balance': 4 }, gates: { 1: { requestedAt: '2026-12-18T00:00:00Z', approvedAt: '2026-12-19T12:00:00Z' } } }
+  const out = collectFriction(r.repo, { since: '2026-12-01', features: [state] })
+  assert.deepEqual(out.map(f => f.key).sort(), ['escalation:4', 'gate-wait:light:1', 'guard:mcp', 'reject:3', 'typed:approve'])
+  assert.doesNotMatch(JSON.stringify(out), /Acme|ledger|internal-deploy/)
+  assert.match(out.find(f => f.key === 'typed:approve').lines[0], /2 times/)
+  const own = collectFriction(r.repo, { since: '2026-12-01', features: [state], detail: true })
+  assert.match(JSON.stringify(own), /the Acme ledger design is wrong/)
 })
