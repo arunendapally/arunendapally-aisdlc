@@ -10,7 +10,8 @@
       "leftAt": "2026-12-20T03:33:48.562Z"
     },
     "5": {
-      "enteredAt": "2026-12-20T03:33:48.562Z"
+      "enteredAt": "2026-12-20T03:33:48.562Z",
+      "leftAt": "2026-12-20T03:35:55.964Z"
     }
   },
   "gates": {
@@ -21,13 +22,21 @@
       "approvedAt": "2026-12-20T03:33:48.389Z",
       "auto": true,
       "fingerprint": "1ea5f0151bd31c54"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-20T03:35:55.642Z",
+      "approvedAt": "2026-12-20T03:35:55.642Z",
+      "auto": true,
+      "fingerprint": "1ea5f0151bd31c54"
     }
   },
   "retries": {},
   "kinds": [
     "task"
   ],
-  "updatedAt": "2026-12-20T03:33:49.919Z",
+  "updatedAt": "2026-12-20T03:35:55.964Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -36,21 +45,56 @@
       "tree": "2dab3deb94a55006",
       "runs": 1,
       "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 451,
+      "at": "2026-12-20T03:35:54.140Z",
+      "tree": "2dab3deb94a55006",
+      "runs": 1,
+      "runtime": "v22.23.5"
     }
   },
   "baseline": 451,
   "baselineRuntime": "v22.23.5",
   "proofBase": "22d5ac2f1590bcb8a132fccadeedfa367469f49d",
-  "lastPacketHead": "30bac9f",
+  "lastPacketHead": "833c59f",
   "ledgerIds": [],
   "sizeChecked": 0,
   "riskTier": "high",
   "reviewRounds": 1,
-  "lastRefusal": {
-    "stage": 5,
-    "at": "2026-12-20T03:33:49.919Z",
-    "reasons": [
-      "the pre-review says \"Risk: low\", but the change is high: .github/pull_request_template.md is on a high-risk path, so the org's review rules decide who looks"
-    ]
-  }
+  "reviewedSha": "833c59fd3f9a24348c220124428b1aca418614d9",
+  "reviewedFiles": [
+    ".github/pull_request_template.md",
+    "commands/build.md",
+    "commands/verify.md",
+    "skills/org-ai-sdlc/SKILL.md",
+    "skills/org-ai-sdlc/templates/pr.md",
+    "specs/agent-contract/review-packet.md",
+    "specs/agent-contract/review.md",
+    "specs/agent-contract/state.json",
+    "specs/agent-contract/task.md",
+    "standards/README.md",
+    "standards/agent-contract.md",
+    "standards/code-review-checklist.md",
+    "templates/repo/.github/pull_request_template.md",
+    "templates/repo/standards/README.md",
+    "templates/repo/standards/agent-contract.md",
+    "templates/repo/standards/code-review-checklist.md"
+  ],
+  "reviewedHashes": {
+    ".github/pull_request_template.md": "d2265a9f1809c1e0",
+    "commands/build.md": "329149ed636dacd0",
+    "commands/verify.md": "919bc3a9fd4e9b03",
+    "skills/org-ai-sdlc/SKILL.md": "e46248f11cccb811",
+    "skills/org-ai-sdlc/templates/pr.md": "d2265a9f1809c1e0",
+    "standards/README.md": "902edbbea876d998",
+    "standards/agent-contract.md": "53b043b5e9697983",
+    "standards/code-review-checklist.md": "6cce2856586193ac",
+    "templates/repo/.github/pull_request_template.md": "d2265a9f1809c1e0",
+    "templates/repo/standards/README.md": "902edbbea876d998",
+    "templates/repo/standards/agent-contract.md": "53b043b5e9697983",
+    "templates/repo/standards/code-review-checklist.md": "6cce2856586193ac"
+  },
+  "closedAt": "2026-12-20T03:35:55.964Z"
 }
