@@ -1,0 +1,60 @@
+{
+  "feature": "brownfield-assess",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-gpi4c5",
+  "createdAt": "2026-12-20T03:46:13.118Z",
+  "stages": {
+    "1": {
+      "enteredAt": "2026-12-20T03:46:13.118Z",
+      "leftAt": "2026-12-20T03:50:00.781Z"
+    },
+    "4": {
+      "enteredAt": "2026-12-20T03:50:00.781Z",
+      "leftAt": "2026-12-20T04:04:44.000Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-20T04:04:44.000Z"
+    }
+  },
+  "gates": {
+    "1": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-20T03:50:00.772Z",
+      "approvedAt": "2026-12-20T03:50:00.772Z",
+      "auto": true,
+      "fingerprint": "021639103d24a7a9"
+    },
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-20T04:04:43.757Z",
+      "approvedAt": "2026-12-20T04:04:43.757Z",
+      "auto": true,
+      "fingerprint": "deda29ba852f7d57"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-20T04:04:54.314Z",
+  "revisions": {
+    "1": 1
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 468,
+      "at": "2026-12-20T04:04:37.748Z",
+      "tree": "42a3cad2652ab206",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 468,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "a9d52dcac4991bda125de235d83160d3cf25dd99",
+  "sizeChecked": 246,
+  "lastPacketHead": "a9d52dc",
+  "ledgerIds": []
+}
