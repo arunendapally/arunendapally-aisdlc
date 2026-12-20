@@ -17,6 +17,7 @@ Routing, status and reminders belong to whatever runs the session (a Claude proj
 | Bug, no dependency, schema or infra change | `/ai-sdlc:bug` | light, bug kind |
 | Chore users will not notice | `/ai-sdlc:task` | light, task kind |
 | Learn an area, become an SME | `/ai-sdlc:learn` | none, knowledge only |
+| Take over a brownfield repo: find its issues, how stale and vulnerable it is, and the golden tests it needs | `/ai-sdlc:assess` (`sdlc assess`): read-only, writes a ranked technical backlog in `docs/assessment/<date>/` and fixes nothing | none; each accepted item later runs in the light lane, kind brownfield |
 | New behaviour | a feature: `init <slug>` | light (the default) |
 | A migration that alters or drops data, a high-risk path, a new datastore, dependency or service | a feature: `init <slug> --full` | full |
 | Big capability | `/ai-sdlc:plan <capability>` writes the roadmap in `specs/<capability>/slices.md` (no gate): slices placed now, next or later, enablers first, each saying how it goes live on its own; then `init <slug> --capability <capability>` per slice, and `sdlc tickets <slug>` gives one ticket per repo | per slice |

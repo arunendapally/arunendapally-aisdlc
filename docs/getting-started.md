@@ -86,6 +86,7 @@ If the feature already has a GitHub Spec Kit `spec.md`, start the Define gate fr
 - **A bug:** `/ai-sdlc:bug fix-total-rounding`. One document. A failing test must reproduce it before the fix. The PR review is your only gate. If it came from earlier work, the agent adds `--caused-by <feature>`.
 - **A chore** (dependency bump, refactor, docs): `/ai-sdlc:task bump-express`. Your only gate is the PR review.
 - **Production is down:** you type `sdlc hotfix checkout-500 checkout returns 500 since 10:40`, then `/ai-sdlc:hotfix checkout-500`. It has a one-hour review deadline. A postmortem is due within two days (`/ai-sdlc:incident checkout-500`).
+- **Take over an existing repo:** `/ai-sdlc:assess` runs the free scanners you have installed (Gitleaks, OSV-Scanner, Opengrep, Trivy, scc), reads the git history for hotspots and writes `docs/assessment/<date>/`: a health card, a golden test plan and a ranked technical backlog. It changes and files nothing; the scanners you lack are items in the backlog.
 - **Learn an area:** `/ai-sdlc:learn the payments retry logic` writes source-backed pages in `knowledge/` and a self-check for a person becoming the expert.
 - **Not sure:** describe it to Claude; it picks the lane from the table in the `org-ai-sdlc` skill.
 

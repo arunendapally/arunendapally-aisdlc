@@ -1,0 +1,8 @@
+# Review: brownfield-assess
+
+| ID | Severity | Location | Checklist | Finding | Status | Source |
+|---|---|---|---|---|---|---|
+| F1 | major | scripts/assess.mjs:188 | 1 | The read-only check compared git status lines only: a scanner that edits a file the person had already modified leaves the line as " M file", so R1 could break unseen. Now the tracked diff is compared too, and a test runs a stand-in scanner that does exactly this. | fixed: 11b51e3 | pre-review |
+| F2 | major | scripts/assess.mjs:192 | 12 | Raw scanner output under raw/ can quote source lines (Trivy and Opengrep snippets), and the command commits the assessment folder: a secret could reach a commit through a scanner that does not redact. raw/ now holds a .gitignore of "*", and AC-1 checks no raw file is untracked-visible. Gitleaks runs with --redact (checked: no key text in a real run's SARIF). | fixed: 11b51e3 | pre-review |
+| F3 | minor | scripts/assess.mjs:202 | 2 | A scanner that fails (OSV-Scanner exit 127 when api.osv.dev is unreachable) wrote empty SARIF and the backlog read as clean. A non-zero exit other than 1 now adds a health-card note that its findings may be incomplete. | fixed: 11b51e3 | pre-review |
+| F4 | nit | scripts/assess.mjs:104 | 26 | Test coverage of a hotspot is matched by test file name or by a test file naming its basename; tests that reach a module another way (this repo's hooks are spawned by name) read as untested. The command tells the architect to confirm each golden item and drop covered ones. | wontfix: a static guess is all a read-only run can make; the agent check in commands/assess.md step 3 is the backstop | pre-review |

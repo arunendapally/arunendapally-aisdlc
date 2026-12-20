@@ -1394,6 +1394,13 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     if (errors.length) fail(errors.map(e => `error line ${e.line}: ${e.message}`).join('\n'))
   },
 
+  // The read-only brownfield assessment (brownfield-assess): scanners, staleness, hotspots, a golden test
+  // plan and a ranked technical backlog, written only to its output folder. "sdlc assess [--out <dir>] [--offline] [--from <dir>]"
+  assess() {
+    const r = spawnSync('node', [path.join(PLUGIN, 'scripts', 'assess.mjs'), ...[feature, ...rest].filter(Boolean)], { cwd: dir, stdio: 'inherit' })
+    process.exitCode = r.status ?? 1
+  },
+
   // Mine this repo (and any others named with --repos a,b) into proposed plugin changes.
   // "sdlc retro [--since <days>] [--repos <paths>] [--json] [--write]"
   retro() {
@@ -1558,7 +1565,7 @@ const SHORT_HELP = `The commands you need:
   sdlc cleanup                                        remove worktrees whose PR is merged
   sdlc merged [slug]                                  close work whose PR merged with its checks green
 Every command: sdlc help all`
-const FULL_HELP = `Usage: sdlc <init|bug|task|kind|request|cr|amend|advance|gate|tests|trace|proof|conflict|spike|review|gherkin|api|packets|tickets|retry|status|outcome|trust|metrics|retro|incident|knowledge|init-repo|pr|merged|worktree|cleanup|ship|changelog|next> [feature] [...]\nA person, in their own terminal: sdlc <${[...HUMAN_VERBS, 'gate-command', 'proof-command'].join('|')}> ...`
+const FULL_HELP = `Usage: sdlc <init|bug|task|kind|request|cr|amend|advance|gate|tests|trace|proof|conflict|spike|review|gherkin|api|packets|tickets|retry|status|outcome|trust|metrics|retro|incident|knowledge|init-repo|pr|merged|worktree|cleanup|ship|changelog|next|assess> [feature] [...]\nA person, in their own terminal: sdlc <${[...HUMAN_VERBS, 'gate-command', 'proof-command'].join('|')}> ...`
 if (cmd === 'help') {
   console.log(feature === 'all' ? FULL_HELP : SHORT_HELP)
   process.exit(0)
