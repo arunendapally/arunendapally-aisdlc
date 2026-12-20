@@ -37,6 +37,7 @@ Open work in the lane that fits with `sdlc worktree <light|full> <slug> [--kind 
 | A bug: wrong behaviour today, no dependency, schema or infra change | `/ai-sdlc:bug` (with `--kind perf` for slowness) | PR review |
 | A small chore users will not notice: bump, config, refactor, docs | `/ai-sdlc:task` | PR review |
 | A question, or someone needs to become an SME | `/ai-sdlc:learn` | none: it writes knowledge only |
+| A brownfield repo the team takes over | `/ai-sdlc:assess`: free scanners, staleness and exposure, a golden test plan for the hotspots and a ranked technical backlog, all read-only | PR review of the backlog |
 | New behaviour | a feature in the light lane | intent, PR review |
 | A migration that alters or drops data, a high-risk path, a new datastore, dependency or service | a feature in the full lane | intent, Design on data or risky work, PR review |
 | A big capability | split into slices first, one feature and one small PR per slice | per slice |
@@ -295,7 +296,7 @@ claude plugin install ai-sdlc-autopilot@arunendapally-aisdlc
 
 Then, in a product repo: `sdlc init-repo` adds the repo kit (constitution, agent rules, config, autonomy levels, knowledge folder, GitHub workflows and templates, ruleset, CODEOWNERS, C4 workspace, standards) without overwriting anything, and `sdlc worktree <light|full> <slug> [--kind bug|task]` opens work. A human then sets `gateCommand`, `proofCommand` and `gateOwners` in `.ai-sdlc/config.json`, replaces the teams in CODEOWNERS, applies the ruleset, and gives agents a GitHub App or token with no admin or bypass rights.
 
-**Commands:** `plan`, `define`, `design`, `build`, `verify`, `pre-review`, `bug`, `hotfix`, `task`, `learn`, `incident`, `retro` (all `/ai-sdlc:...`), plus the mod's `/sdlc-board` and `/sdlc-autopilot`.
+**Commands:** `plan`, `define`, `design`, `build`, `verify`, `pre-review`, `bug`, `hotfix`, `task`, `learn`, `assess`, `incident`, `retro` (all `/ai-sdlc:...`), plus the mod's `/sdlc-board` and `/sdlc-autopilot`.
 
 **Typed by humans only:** `sdlc approve | reject <feature> <stage>`, `sdlc close <feature> <reason>`, `sdlc lane <feature> light|full`, `sdlc hotfix <slug> <what is broken>`, `sdlc trust | distrust <lane> <stage>`, `sdlc pause | resume`, `sdlc freeze | unfreeze`.
 
