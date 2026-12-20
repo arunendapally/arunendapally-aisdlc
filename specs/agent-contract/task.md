@@ -10,7 +10,7 @@ Add `standards/agent-contract.md`: an "autonomous spec-driven development contra
 - standards/agent-contract.md, templates/repo/standards/agent-contract.md: new. Goal is the spec, where to stop (a table of the process's own stop points), what good looks like, turning a failure class into a guard and a trap, and done as a raised PR with the PR body as the proof summary.
 - standards/code-review-checklist.md (and its template copy): new section H, item 27: no floor went down (coverage threshold, lint or type strictness, a guard test).
 - standards/README.md (and copy): lists the contract.
-- skills/org-ai-sdlc/templates/pr.md, templates/repo/.github/pull_request_template.md: two example lines under `## Test results` (Coverage, Guards added).
+- skills/org-ai-sdlc/templates/pr.md and its two copies (the kit's and this repo's PR template): two example lines under `## Test results` (Coverage, Guards added).
 - commands/build.md, commands/verify.md, skills/org-ai-sdlc/SKILL.md: one pointer each to the contract.
 
 ## Why
@@ -24,7 +24,7 @@ None, because only Markdown changed: no script, hook or check reads the new file
 ## Test results
 
 Suite: 451 passed, 0 failed (baseline 451), `sdlc gate agent-contract` on this commit
-Template copies: standards/ and templates/repo/standards/ identical (`diff -r`); pr.md equals the repo PR template (tests/review.test.mjs)
+Template copies: standards/ and templates/repo/standards/ identical (`diff -r`); pr.md equals both PR templates (tests/review.test.mjs)
 Removed, skipped or quarantined: none
 
 ## Pre-review

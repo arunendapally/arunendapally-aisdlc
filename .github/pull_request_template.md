@@ -24,6 +24,8 @@ Suite: 412 passed, 0 failed, 0 skipped (baseline 405)
 Proof: sdlc proof saved-items green on the branch, red on the base, 3 test files
 Criteria: 3 of 3 traced at their level (specs/saved-items/test-matrix.md)
 New tests: tests/lists/save.test.ts (AC-1, AC-2), e2e/saved.spec.ts (AC-3)
+Coverage: 81.4% to 82.1% lines (threshold raised 81 to 82), or: no coverage tool in this repo
+Guards added: lint rule no-floating-promises (traps.md: Subtests that were never awaited), or: none
 Removed, skipped or quarantined: none
      A @manual criterion needs no line here: the review packet lists it under "Check by hand before merging", and the merge records the check. -->
 
