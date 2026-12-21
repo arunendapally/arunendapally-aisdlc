@@ -37,7 +37,7 @@
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-21T05:27:34.389Z",
+  "updatedAt": "2026-12-21T05:29:14.584Z",
   "revisions": {
     "1": 1
   },
@@ -54,5 +54,38 @@
   "baseline": 486,
   "baselineRuntime": "v22.23.5",
   "proofBase": "8ba5c1ec797b4cc28b3342c4ba0329e5f8da321c",
-  "sizeChecked": 114
+  "sizeChecked": 114,
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "8ba5c1e",
+    "files": {
+      "tests/calculator-run.test.mjs": "8dfed3f65c11200d",
+      "tests/guard-permissions.test.mjs": "f8367d49133de1ac",
+      "tests/test-lock.test.mjs": "f9ea4fc776718724",
+      "tests/lanes.test.mjs": "67293468d7e428d8"
+    },
+    "acs": [
+      "AC-1",
+      "AC-2",
+      "AC-3",
+      "AC-4",
+      "AC-5",
+      "AC-6",
+      "AC-7"
+    ],
+    "perTest": false,
+    "at": "2026-12-21T05:29:13.927Z"
+  },
+  "lock": {
+    "files": {
+      "tests/calculator-run.test.mjs": "8dfed3f65c11200d",
+      "tests/guard-permissions.test.mjs": "f8367d49133de1ac",
+      "tests/test-lock.test.mjs": "f9ea4fc776718724",
+      "tests/lanes.test.mjs": "67293468d7e428d8"
+    },
+    "at": "2026-12-21T05:29:13.927Z"
+  },
+  "lastPacketHead": "a2b22d9",
+  "ledgerIds": []
 }

@@ -369,7 +369,10 @@ if (tool === 'Bash' || tool === 'PowerShell') {
     // carries: a doc that mentions state.json is not state.json (guard-friction). sed's own w command writes
     // the file after it and e runs it, so a guardrail path there counts as a target too.
     const sedTarget = SIMPLE_WRITER.test(p.text) && new RegExp(`(^|[^A-Za-z])[we]\\s*\\S*${guardrail.source}`, 'i').test(p.text)
-    if (sedTarget || [target, ...shellWrites(p.text)].some(t => t && !t.startsWith('-') && lands(t).some(l => guardrail.test(l)))) deny(`"${c.slice(0, 60)}" writes a feature state, guardrail, settings, CI or ownership file. Change feature state through sdlc.mjs; a person edits the rest.`, 'guardrail-command')
+    // A program's targets cannot be seen, so a program that names Claude's own settings is judged on that name:
+    // an agent loosening its permissions takes effect before any review (guard-permissions, Never 1).
+    const settingsProgram = (inlineProgram(p) || p.unsure) && /\.claude[\\/]+settings(\.local)?\.json/i.test([p.text, ...p.heredocs.map(h => h.body)].join('\n'))
+    if (settingsProgram || sedTarget || [target, ...shellWrites(p.text)].some(t => t && !t.startsWith('-') && lands(t).some(l => guardrail.test(l)))) deny(`"${c.slice(0, 60)}" writes a feature state, guardrail, settings, CI or ownership file. Change feature state through sdlc.mjs; a person edits the rest.`, 'guardrail-command')
   }
   const single = !/[;&|`$<>]/.test(c.replace(/^node\s+"[^"]*"/, 'node x'))
   // A whole-file dump of a large file is the same mistake as a full Read.
