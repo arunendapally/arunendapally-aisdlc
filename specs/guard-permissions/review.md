@@ -1,4 +1,4 @@
-# Review: <feature>
+# Review: guard-permissions
 
 <!-- Verify. Owner: pre-reviewer agent. Gate: with pr.md; the gate reads every row and refuses an open blocker, major or minor.
      The findings ledger: one table row per finding, from the pre-reviewer, every lens and every human.
@@ -27,3 +27,9 @@
 
 | ID | Severity | Location | Checklist | Finding | Status | Source |
 |---|---|---|---|---|---|---|
+| F1 | major | scripts/hooks/pre-tool.mjs:374 | 2 | With the text check gone, an inline program could write Claude's own settings file (python3 -c open of the settings, written to an empty object) and loosen its permissions before any review, breaking the PRD's first Never. The Edit permission rule does not cover Bash. A program that names that file is refused again, tested in tests/guard-permissions-settings.test.mjs. | fixed: fc8f398 | pre-review |
+| F2 | minor | scripts/hooks/pre-tool.mjs:375 | 27 | The change lowers guard floors on purpose: process-order, text-check, test-lock, skipped-test and the CI and high-risk asks no longer refuse in the session. | wontfix: decided by Arun 2026-12-21 (ADR-0011); the proof hashes, the test floor, the review leftovers scan and the permission ask rules catch each one later, and every moved test and golden step names guard-permissions | pre-review |
+| F3 | minor | scripts/permissions.mjs:20 | 2 | The deny rules for protected-branch pushes list exact forms only, so refspecs such as HEAD:refs/heads/main or a remote other than origin pass the permission layer. | wontfix: exact forms keep branches whose names start with main open; the hook's push-protected check still parses every refspec and remote | lens:security |
+| F4 | minor | scripts/hooks/pre-tool.mjs:375 | 2 | An inline program can still write a feature state or the ai-sdlc config (only Claude's settings are named in programs). | wontfix: both show in the PR diff and the gates read state through the CLI; a text check on those names was the friction this change removes (ADR-0011 Consequences) | lens:security |
+| F5 | nit | tests/test-lock.test.mjs:6 | 25 | fs and path imports are unused since the bypass and shell-write tests left. | wontfix: the proof locked the file in this session; harmless, remove in a later change | pre-review |
+| F6 | nit | evals/golden/12-code-waits-for-build.json:2 | 22 | The golden task keeps its name though its promise is now the opposite, so the baseline keeps matching it. | wontfix: renaming breaks the baseline match; the promise line says what it checks now | pre-review |
