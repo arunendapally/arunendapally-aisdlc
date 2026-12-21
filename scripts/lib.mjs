@@ -150,9 +150,14 @@ export const DEFAULT_CONFIG = {
   deployPatterns: ['vercel\\b.*(--prod|--target[= ]production|\\bpromote\\b|\\balias\\b)', 'terraform\\s+apply', 'netlify\\s+deploy\\b.*--prod', 'fly(ctl)?\\s+deploy\\b',
     'firebase\\s+deploy\\b', 'wrangler\\s+(deploy|publish)\\b', '(npm|pnpm|yarn)\\s+(run\\s+)?deploy\\b', 'kubectl\\s+(apply|delete|rollout)', 'helm\\s+(install|upgrade)', 'npm\\s+publish',
     'gh\\s+pr\\s+merge', 'gh\\s+release\\s+create', 'gh\\s+(ruleset|secret|repo\\s+edit)\\b', ...GH_API_WRITES, 'git\\s+config\\b.*\\balias\\.',
-    '\\bsdlc\\s+(settle|approve|reject|lane|hotfix|intent|autonomy|trust|distrust|resume|unfreeze|close|gate-command|proof-command)\\b',
+    // A person's verbs are refused when a command runs them, never when a message, a file or git names them
+    // (guard-permissions): each pattern starts where a command starts.
+    '(^|[\\n|;&(])\\s*(npx\\s+)?sdlc\\s+(settle|approve|reject|lane|hotfix|intent|autonomy|trust|distrust|resume|unfreeze|close|gate-command|proof-command)\\b',
     // The same verbs through the CLI's terminal path, and the hook fed a prompt by hand, are a person's alone.
-    '\\bsdlc\\.mjs["\']?\\s+(settle|approve|reject|lane|hotfix|intent|autonomy|distrust|resume|unfreeze|close|gate-command|proof-command)\\b', 'hooks[\\\\/]user-prompt\\.mjs'],
+    '(^|[\\n|;&(])\\s*node\\s+\\S*sdlc\\.mjs["\']?\\s+(settle|approve|reject|lane|hotfix|intent|autonomy|distrust|resume|unfreeze|close|gate-command|proof-command)\\b',
+    '(^|[\\n|;&(])\\s*node\\s+["\']?\\S*hooks[\\\\/]user-prompt\\.mjs',
+    // A nested Claude prompted with a verb would reach the prompt hook as if a person typed it.
+    '(^|[\\n|;&(])\\s*claude\\b[^\\n]*\\bsdlc\\s+(settle|approve|reject|lane|hotfix|intent|autonomy|trust|distrust|resume|unfreeze|close)\\b'],
   // Production is touched only by read-only probes: a command matching these must also be a probe.
   prodPatterns: ['\\b(aws|gcloud|az)\\b.*\\bprod(uction)?\\b', 'kubectl\\b.*--context[= ]\\S*prod'],
   // House-style text bans apply to these files. A repo can widen it, for example to "**".
@@ -208,7 +213,7 @@ export const DEFAULT_CONFIG = {
     '**/*.test.*', '**/*.spec.*',
     // End-to-end tests: exactly what the test matrix treats as e2e (testmatrix.mjs DEFAULT_LEVELS).
     'e2e/**', 'tests/e2e/**', 'test/e2e/**', 'playwright/**', '**/*.e2e.*', '**/*.e2e-spec.*', '**/*_test.go', '**/test_*.py', '**/*Tests.cs', '**/*Test.cs', '**/*Test.java', '**/*Test.kt',
-    '**/*.sln', '**/*.csproj', '**/tsconfig*.json', '**/launchSettings.json', '**/appsettings*.json', '**/.gitignore', '.ai-sdlc/**'],
+    '**/*.sln', '**/*.csproj', '**/tsconfig*.json', '**/launchSettings.json', '**/appsettings*.json', '**/.gitignore', '.ai-sdlc/**', '.claude/settings.json'],
   // Hours a human gate may wait before it is overdue and escalated, by lane.
   reviewSlaHours: { full: 24, light: 8, bug: 8, task: 8, hotfix: 1 },
   // Earned autonomy is optional (ADR-0003): with trust on, after this many clean human approvals in a

@@ -1,0 +1,58 @@
+{
+  "feature": "guard-permissions",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-qssj9b",
+  "createdAt": "2026-12-21T03:51:32.521Z",
+  "stages": {
+    "1": {
+      "enteredAt": "2026-12-21T03:51:32.521Z",
+      "leftAt": "2026-12-21T03:52:44.487Z"
+    },
+    "4": {
+      "enteredAt": "2026-12-21T03:52:44.487Z",
+      "leftAt": "2026-12-21T05:27:34.388Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-21T05:27:34.388Z"
+    }
+  },
+  "gates": {
+    "1": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-21T03:52:44.480Z",
+      "approvedAt": "2026-12-21T03:52:44.480Z",
+      "auto": true,
+      "fingerprint": "d26acde681e12424"
+    },
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-21T05:27:34.212Z",
+      "approvedAt": "2026-12-21T05:27:34.212Z",
+      "auto": true,
+      "fingerprint": "80b240ad04b5f4f2"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-21T05:27:34.389Z",
+  "revisions": {
+    "1": 1
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 486,
+      "at": "2026-12-21T05:27:33.062Z",
+      "tree": "5442b023b2266eb7",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 486,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "8ba5c1ec797b4cc28b3342c4ba0329e5f8da321c",
+  "sizeChecked": 114
+}

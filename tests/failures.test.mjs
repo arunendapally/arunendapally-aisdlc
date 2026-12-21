@@ -63,8 +63,8 @@ test('F3: an agent preview deploy asks until the branch is on the remote; prod d
   for (const c of ['vercel --prod', 'vercel alias set x.vercel.app example.com', 'netlify deploy --prod', 'fly deploy', 'firebase deploy', 'wrangler deploy', 'npm run deploy']) {
     assert.equal(r.tool('Bash', { command: c }).decision, 'deny', c)
   }
-  assert.equal(r.write('scripts/ship.sh', 'vercel --prod\n'), 'ask', 'a deploy written into a script')
-  assert.equal(r.write('package.json', '{"scripts":{"ship":"fly deploy"}}'), 'ask')
+  assert.equal(r.write('scripts/ship.sh', 'vercel --prod\n'), 'allow', 'guard-permissions: running it is refused, writing it is not')
+  assert.equal(r.write('package.json', '{"scripts":{"ship":"fly deploy"}}'), 'allow')
   assert.equal(r.write('scripts/build.sh', 'npm run build\n'), 'allow')
 })
 

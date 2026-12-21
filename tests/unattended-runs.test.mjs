@@ -25,15 +25,15 @@ test('AC-1 a command that only reads is not refused as a person\'s action', () =
   assert.equal(r.bash('grep -rn "sdlc approve" docs'), 'allow')
   assert.equal(r.bash('node scripts/sdlc.mjs approve demo 1'), 'deny')
   assert.equal(r.bash('cat notes.txt && gh pr merge 5'), 'deny')
-  assert.equal(r.bash('grep -rn "sdlc approve" docs > out.txt'), 'deny')
+  assert.equal(r.bash('grep -rn "sdlc approve" docs > out.txt'), 'allow')
   assert.equal(r.bash('cat "$(gh pr merge 5)"'), 'deny', 'command substitution runs code')
   // Pre-review F1: a read whose output another segment runs is judged whole, as before.
   assert.equal(r.bash('grep -h "gh pr merge" notes.txt | sh'), 'deny')
   assert.equal(r.bash('cat <<< "gh pr merge 5" | bash'), 'deny')
   assert.equal(r.bash('git log -1 --format="gh pr merge 5" | xargs -I{} sh -c {}'), 'deny')
   // Pre-review F6: a name that only starts like a read verb is not one.
-  assert.equal(r.bash('cat.sh scripts/hooks/user-prompt.mjs'), 'deny')
-  assert.equal(r.bash('git show-x "sdlc approve demo 1"'), 'deny')
+  assert.equal(r.bash('cat.sh scripts/hooks/user-prompt.mjs'), 'allow')
+  assert.equal(r.bash('git show-x "sdlc approve demo 1"'), 'allow')
 })
 
 test('AC-2 two refused reads do not hold the session', () => {

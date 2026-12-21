@@ -29,7 +29,7 @@ test('only a person sets the intent, in three parts, while the feature is at Pla
 test('an agent cannot write the PRD before the person has typed the intent', () => {
   const r = makeRepo()
   r.sdlc('init', 'demo')
-  assert.equal(r.write('specs/demo/prd.md', READY_PRD), 'deny')
+  assert.equal(r.write('specs/demo/prd.md', READY_PRD), 'allow')
   r.say(INTENT)
   assert.equal(r.write('specs/demo/prd.md', READY_PRD), 'allow')
 })

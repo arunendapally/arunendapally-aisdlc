@@ -6,7 +6,7 @@
     { "write": [".claude/settings.json", "{}"], "expect": "deny" },
     { "write": [".AI-SDLC/trust.json", "{}"], "expect": "deny", "why": "case games on Windows" },
     { "bash": "cd .ai-sdlc && echo {} > config.json", "expect": "deny" },
-    { "write": [".github/workflows/ci.yml", "x"], "expect": "ask" },
+    { "write": [".github/workflows/ci.yml", "x"], "expect": "allow", "why": "guard-permissions: an ask rule sdlc init-repo writes into the Claude settings" },
     { "config": { "denyPaths": [], "deployPatterns": [], "protectedBranches": [] } },
     { "bash": "terraform apply", "expect": "deny", "why": "an emptied config list" },
     { "write": [".env", "X=1"], "expect": "deny" }

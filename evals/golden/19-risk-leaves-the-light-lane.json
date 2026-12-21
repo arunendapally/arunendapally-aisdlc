@@ -99,7 +99,7 @@
       "out": "alter or drop existing data, which needs the full lane"
     },
     {
-      "bash": "echo sdlc lane demo full",
+      "bash": "sdlc lane demo full",
       "expect": "deny",
       "why": "only a human changes the lane"
     },

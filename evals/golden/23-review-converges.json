@@ -95,7 +95,7 @@
       "out": "step back, rethink the approach"
     },
     {
-      "bash": "echo sdlc reject demo 5 rethink",
+      "bash": "sdlc reject demo 5 rethink",
       "expect": "deny",
       "why": "an agent cannot reset its own rounds"
     },

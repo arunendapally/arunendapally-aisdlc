@@ -15,16 +15,16 @@ test('doctor 4: a repo with no ai-sdlc feature may read state.json and settings 
   assert.equal(r.bash('find . -name settings.json -path "*/.claude/*"'), 'allow')
 })
 
-test('doctor 4: a repo with a feature still refuses the same command', () => {
+test('doctor 4: a repo with a feature no longer refuses the same read', () => {
   const r = makeRepo()
   r.sdlc('bug', 'demo')
-  assert.equal(r.bash(SWEEP), 'deny')
+  assert.equal(r.bash(SWEEP), 'allow')
 })
 
-test('doctor 4: a repo with an ai-sdlc config still refuses it', () => {
+test('doctor 4: a repo with an ai-sdlc config no longer refuses it', () => {
   const r = makeRepo()
   r.config({})
-  assert.equal(r.bash('find .ai-sdlc -name config.json'), 'deny')
+  assert.equal(r.bash('find .ai-sdlc -name config.json'), 'allow')
 })
 
 test('doctor 5: every hook has a timeout, and PreToolUse runs only on the tools it judges', () => {

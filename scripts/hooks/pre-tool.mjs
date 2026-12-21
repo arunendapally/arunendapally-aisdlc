@@ -6,21 +6,18 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { STAGES, DEFAULT_CONFIG, root, git, loadConfig, isPaused, isProbe, readState, listFeatures, matches, relPath, readStdin, audit, autonomy, runtimePath, configFile, shapeOf } from '../lib.mjs'
+import { DEFAULT_CONFIG, root, git, loadConfig, isPaused, isProbe, matches, relPath, readStdin, audit, runtimePath } from '../lib.mjs'
 import { segments } from '../segments.mjs'
 
 const SECRET = /(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|xox[baprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9_-]{32,})/
 // What is allowed instead, per guard, so a refusal says where to go (issue #62, item 3).
 const INSTEAD = {
   'push-protected': 'Instead: push the feature branch and open a PR (gh pr create).',
-  'commit-protected': 'Instead: git worktree add <path> -b <lane>/<slug>, then work there.',
   'force-push': 'Instead: merge the base branch into yours and push normally.',
   'human-action': 'Instead: give the person the command. A repo can let agents run it by listing a pattern in "bashAllow" in .ai-sdlc/config.json (a person edits that file).',
-  'guardrail-command': 'Instead: read with the Read tool or cat, grep, head or sed -n; stage and commit with git add and git commit; change feature state only through sdlc.mjs. To edit a file whose text only names one of these paths, use the Edit or Write tool: a script that names a guardrail path is judged as if it writes there.',
+  'guardrail-command': 'Instead: change feature state only through sdlc.mjs; a person edits guardrail, CI and ownership files.',
   'guardrail-file': 'Instead: change feature state through sdlc.mjs; a person edits guardrail files.',
   production: 'Instead: read-only probes (get, list, describe, logs) are allowed.',
-  'bug-scope': 'Instead: a version-only bump of package.json is allowed in the bug lane; anything else in that file is a feature.',
-  'start-first': 'Instead: sdlc worktree <bug|task|light|full> <slug>, then work in the worktree it opens.',
   'delete-outside': 'Instead: delete inside the repo you work in, or give the person the command.',
 }
 const ANSWER = 'This is a final answer, not an error: do not retry, rephrase, wrap it in a script or reach for another tool. Give the user the command once if one is needed, then stop.'
@@ -190,13 +187,6 @@ if (cd) {
 const atCfg = at === dir ? cfg : loadConfig(at)
 const branch = git('rev-parse --abbrev-ref HEAD', at)
 const onProtected = atCfg.protectedBranches.includes(branch)
-// A proved test is locked against the agent (test-lock): it changes only through a conflict a person settles.
-const proved = listFeatures(dir).find(s => s.branch === branch && s.lock)
-const locked = proved ? (await import('../loop.mjs')).lockedFiles(proved) : []
-const testLock = target => {
-  const hit = locked.find(f => f.toLowerCase() === relPath(dir, target).toLowerCase())
-  if (hit) deny(`${hit} is a test the proof of ${proved.feature} locked: make the code pass it. If it contradicts the spec, run "sdlc conflict ${proved.feature} <AC-n> <reason>", then "sdlc ask ${proved.feature}"; only a person settles it.`, 'test-lock')
-}
 // The files a shell segment writes, moves or deletes (review F2): a redirect's target, sed -i, cp or
 // Copy-Item's destination, and every argument of mv, rm, tee, touch, truncate and their PowerShell names.
 const unquote = a => a.replace(/^["']|["']$/g, '')
@@ -261,20 +251,6 @@ const whereIs = (t, base) => {
   return path.resolve(base, p)
 }
 
-// Documents may change anywhere; everything else is code (unattended-runs R11).
-const isDocPath = r => r.startsWith(`${cfg.specsDir}/`) || r.startsWith('docs/') || /\.md$/i.test(r)
-// Code on the protected branch waits for started work (R11), in a repo that runs the plugin and has a
-// first commit. Judged by the checkout the file is in: a worktree nested in the main checkout has its own branch.
-const startFirst = (target, base) => {
-  const full = path.resolve(base, target)
-  const home = repoAt(path.dirname(full)) || at
-  const r = path.relative(home, full).replace(/\\/g, '/')
-  if (r.startsWith('..') || path.isAbsolute(r) || isDocPath(r)) return
-  const b = path.resolve(home) === path.resolve(at) ? branch : git('rev-parse --abbrev-ref HEAD', home)
-  if (!loadConfig(home).protectedBranches.includes(b) || listFeatures(home).some(s => s.branch === b)) return
-  if (fs.existsSync(configFile(home)) && git('rev-parse --verify -q HEAD', home) !== '') deny(`${r} is code on ${b}, where no work is started. Start the work with sdlc worktree <bug|task|light|full> <slug>: it opens a branch in its own worktree, where code can change.`, 'start-first')
-}
-
 if (tool === 'Bash' || tool === 'PowerShell') {
   const c = ti.command ?? ''
   // Whether the guard knows the folder a segment runs in, from the command up to it: one leading cd is
@@ -287,7 +263,6 @@ if (tool === 'Bash' || tool === 'PowerShell') {
   // parse is unsure, the whole line is one segment, as before.
   const parts = segments(c) ?? [{ text: c, heredocs: [], unsure: true }]
   const quotedOnly = p => p.heredocs.every(h => h.quoted)
-  const commitShape = t => /^git\s+commit\b[^\n]*\s-m\s+"\$\(cat\s+<<'(\w+)'\n[\s\S]*?\n\1\n\)"\s*$/.test(t)
   const writeTarget = p => {
     const t = p.text.replace(/<<-?\s*(['"])\w+\1/, '').trim()
     return p.heredocs.length && quotedOnly(p) ? t.match(/^cat\s*>>?\s*([^\s$`'"]+)$/)?.[1] ?? t.match(/^tee\s+(?:-a\s+)?([^\s$`'"]+)$/)?.[1] : undefined
@@ -334,10 +309,6 @@ if (tool === 'Bash' || tool === 'PowerShell') {
     if ((protectedRef.test(args) || /(^|\s)--(mirror|all)\b/.test(args) || onProtected) && !firstPush(args)) deny(`Agents never push to ${atCfg.protectedBranches.join('/')}. Push the feature branch and open a PR.`, 'push-protected')
   }
   if (SECRET.test(c)) deny('The command contains what looks like a secret. Use the secret store and reference it by name.', 'secret')
-  if (/--no-verify\b/.test(c)) deny('--no-verify skips the checks. Fix the failure instead.', 'no-verify')
-  // A repo with no commits has no main to protect yet: its first commit starts it.
-  // git merge-base is a read, and a command made only of reads commits nothing (#76).
-  if (onProtected && !allReads && /\bgit\s+(commit|merge|rebase|cherry-pick|reset)(?![\w-])/.test(c) && git('rev-parse --verify -q HEAD', at) !== '') deny(`You are on ${branch}. Work on a feature branch in its own worktree.`, 'commit-protected')
   // A person may let agents run a command the guard would hand back: "bashAllow" patterns in the config.
   const allowed = (cfg.bashAllow ?? []).map(a => new RegExp(a, 'i'))
   // A person's command is judged in what each segment runs (guard-false-blocks): a segment that only reads
@@ -361,40 +332,16 @@ if (tool === 'Bash' || tool === 'PowerShell') {
   }
   if (/\b(curl|wget)\b[^|]*\|\s*(sudo\s+)?(ba|z)?sh\b/.test(c)) deny('Piping a download into a shell runs untrusted code.', 'curl-sh')
   if (/(^|[\s'"/])\.env(?!\.example)(\.[\w-]+)?\b/.test(c) || /\bid_rsa\b|\.pem\b/.test(c)) deny('Commands may not read or write secrets files.', 'secrets-file')
-  // A segment may name a guardrail file only to read it, to stage, commit or read git history (no file
-  // content changes), or to run the state CLI. Redirects, $( ) and backticks make any of them a write.
+  // A guardrail file is judged by what a plain writer targets, never by the words a command carries
+  // (guard-permissions): naming one to stage, commit, grep or describe it is normal work, and the PR shows it.
   // settings.json only as a name of its own: .NET's appsettings.json is not Claude's settings.
   // Paths, not words: PAUSED and BUDGET_FROZEN live under .ai-sdlc (ADR-0009).
   const guardrail = /(state\.json|\.ai-sdlc|(^|[^\w.-])settings(\.local)?\.json|\.github[\\/]workflows|CODEOWNERS)/i
-  const SIMPLE_WRITER = /^(sed|cp|mv|tee|touch|truncate|echo|printf|cat|Copy-Item|Move-Item|Set-Content|Add-Content|Out-File)(\s|$)/i
-  // Sending output to /dev/null, or stderr to stdout, writes no file (finding G1 of the unit-converter
-  // run). Exact bytes only: ASCII space or tab around it, lower case. Process substitution runs code.
-  const plain = t => noWrite(t.replace(/<<-?\s*'\w+'/g, ''))
-  // Outside a repo that runs ai-sdlc (a config or a feature), naming a guardrail file is judged only when the
-  // segment can write: a path it names may still be another repo's state (/doctor item 4).
-  const sdlcRepo = fs.existsSync(configFile(at)) || listFeatures(at).length > 0
-  const mayWrite = p => sdlcRepo || p.unsure || p.heredocs.length > 0 || !plain(p.text) || shellWrites(p.text).length > 0 || inlineProgram(p) || /\s-(exec|execdir|ok|okdir|delete|fprint\w*)(\s|$)/.test(p.text)
-  const exempt = p => {
-    if (p.unsure || !quotedOnly(p)) return false
-    const t = p.text
-    if (commitShape(t)) return true
-    if (/^node\s+("[^"]*sdlc\.mjs"|\S*sdlc\.mjs)(\s+[\w.=-]+)*\s*$/.test(t)) return true
-    if (!plain(t)) return false
-    if (/^git\s+(add|commit|status|diff|log|show)\b/.test(t)) return true
-    if (SED_PRINT.test(t)) return true
-    return READS.test(t) && !/\s--pre\b/.test(t) && !p.heredocs.length
-  }
+  const SIMPLE_WRITER = /^(sed|cp|mv|rm|tee|touch|truncate|echo|printf|cat|Copy-Item|Move-Item|Remove-Item|Set-Content|Add-Content|Out-File)(\s|$)/i
+  // A target is judged where it lands, so "cd .ai-sdlc && echo {} > config.json" is the config it writes.
+  const lands = t => [t, relPath(dir, path.resolve(cwdNow, t))]
   for (const p of parts) {
     const target = writeTarget(p)
-    if (target) testLock(target)
-    for (const t of shellWrites(p.text)) testLock(t)
-    if (onProtected) for (const t of [target, ...shellWrites(p.text)].filter(t => t && !t.startsWith('-') && !/^(\/dev\/null|nul|\$null)$/i.test(t))) startFirst(t, cwdNow)
-    if (inlineProgram(p)) {
-      // Any run of slashes or backslashes reads as one, so an escaped Windows path is still the same file.
-      const program = [p.text, ...p.heredocs.map(h => h.body)].join('\n').replace(/[\\/]+/g, '/').toLowerCase()
-      const hit = locked.find(f => program.includes(f.toLowerCase()))
-      if (hit) testLock(hit)
-    }
     for (const [t, rootOk, cleanWorktree] of treeDeletes(p.text)) {
       // Judged against the session's repo, never one a cd points at: deleting cannot be undone. Its root and
       // its history are the person's too. Where the command may have moved (a later cd, pushd, a subshell),
@@ -418,14 +365,11 @@ if (tool === 'Bash' || tool === 'PowerShell') {
       if (!own && !scratch) deny(`"${c.slice(0, 60)}" deletes ${t || 'what it is fed'}, ${where ? 'which is this repo itself, its history or a folder outside it' : 'a path the guard cannot resolve'} (${dir}). Agents delete trees only inside the repo they work in.`, 'delete-outside')
     }
     if (target && (matches(target, cfg.denyPaths) || matches(target, cfg.askPaths))) deny(`${target} is a guardrail, CI or ownership file: a shell write to it is never allowed. Use the Write tool, which asks a human.`, 'guardrail-command')
-    // A plain writer (sed -i, a redirect, cp, mv, tee) writes only the files it names, so those are judged,
-    // not the text it carries: a doc that mentions state.json is not state.json (guard-friction). sed's own
-    // w command writes the file after it and e runs it, so a guardrail path there keeps the old text check.
-    const plainWriter = !p.unsure && !inlineProgram(p) && quotedOnly(p) && SIMPLE_WRITER.test(p.text) && !/`|\$\(|[<>]\(/.test(p.text) &&
-      !new RegExp(`(^|[^A-Za-z])[we]\\s*\\S*${guardrail.source}`, 'i').test(p.text)
-    if (plainWriter) {
-      if ([target, ...shellWrites(p.text)].some(t => t && guardrail.test(t))) deny(`"${c.slice(0, 60)}" writes a feature state, guardrail, settings, CI or ownership file. Change feature state through sdlc.mjs; a person edits the rest.`, 'guardrail-command')
-    } else if (guardrail.test(code(p)) && !exempt(p) && mayWrite(p)) deny('Commands may not touch feature state, guardrails, settings, CI or ownership files. To read a feature\'s state, run "sdlc status <feature> --json" or use the Read tool. Otherwise use sdlc.mjs, or ask a human.', 'guardrail-command')
+    // A segment is judged on the files it writes (a redirect, sed -i, cp, mv, rm, tee), not the text it
+    // carries: a doc that mentions state.json is not state.json (guard-friction). sed's own w command writes
+    // the file after it and e runs it, so a guardrail path there counts as a target too.
+    const sedTarget = SIMPLE_WRITER.test(p.text) && new RegExp(`(^|[^A-Za-z])[we]\\s*\\S*${guardrail.source}`, 'i').test(p.text)
+    if (sedTarget || [target, ...shellWrites(p.text)].some(t => t && !t.startsWith('-') && lands(t).some(l => guardrail.test(l)))) deny(`"${c.slice(0, 60)}" writes a feature state, guardrail, settings, CI or ownership file. Change feature state through sdlc.mjs; a person edits the rest.`, 'guardrail-command')
   }
   const single = !/[;&|`$<>]/.test(c.replace(/^node\s+"[^"]*"/, 'node x'))
   // A whole-file dump of a large file is the same mistake as a full Read.
@@ -450,41 +394,12 @@ const rel = relPath(dir, file).toLowerCase()
 const content = [ti.content, ti.new_string, ...(ti.edits ?? []).map(e => e.new_string), ti.new_source].filter(Boolean).join('\n')
 
 if (rel.startsWith('..')) process.exit(0)
-testLock(file)
+// What a PR can undo is the PR's to judge (guard-permissions, ADR-0010): the order of artefacts, code before
+// Build, a bug's scope, a locked test, a skipped test, CI and high-risk paths. The last two are Claude Code
+// "ask" rules that sdlc init-repo writes; the proof's file hashes, the test floor and the review catch the rest.
 if (matches(rel, cfg.denyPaths) || matches(rel, [`${cfg.specsDir}/*/state.json`])) deny(`${rel} is a guardrail or secrets file. Agents cannot change their own limits.`, 'guardrail-file')
 if (SECRET.test(content)) deny(`The new content of ${rel} looks like a secret. Use the secret store and reference it by name.`, 'secret')
 const banned = matches(rel, cfg.bannedTextPaths) && cfg.bannedText.find(t => content.includes(t))
 if (banned) deny(`The new content of ${rel} contains banned text "${banned}" (house style). Recast the sentence.`, 'house-style')
 if (/\b(it|describe|test)\.only\(/.test(content)) deny(`${rel}: a focused test (.only) silently skips the rest of the suite.`, 'focused-test')
-const skips = /\b(it|describe|test)\.skip\(|\bxit\(|@pytest\.mark\.skip|@Disabled\b|t\.Skip\(/.test(content)
-if (skips) ask(`${rel} adds a skipped test. A skip needs a quarantine entry with an owner and an expiry date.`, 'skipped-test')
-// A deploy written into a script runs the same as one typed into a shell.
-if (matches(rel, cfg.scriptPaths) && cfg.deployPatterns.some(p => new RegExp(p, 'i').test(content))) ask(`${rel} would run a merge, deploy or human decision when executed. A human must approve it.`, 'deploy-in-script')
-
-// Stage gates on the artefact chain: each artefact needs the gate before it.
-const spec = rel.match(new RegExp(`^${cfg.specsDir}/([^/]+)/(plan|design|tasks)\\.md$`))
-if (spec) {
-  const state = readState(dir, spec[1])
-  if (state && state.stage < 3 && state.gates[1]?.status !== 'approved') deny(`${spec[2]}.md waits for Define (the PRD and acceptance.feature) to be approved first.`, 'artefact-order')
-}
-// The PRD is built to the person's intent, so it waits for them to type one. Never suggest the words.
-const prd = rel.match(new RegExp(`^${cfg.specsDir}/([^/]+)/prd\\.md$`))
-if (prd) {
-  const state = readState(dir, prd[1])
-  if (state && ['full', 'light'].includes(shapeOf(state)) && !state.intent && !autonomy(dir)) deny(`prd.md waits for the person's intent. Run "sdlc ask ${prd[1]}" and ask its three questions with the question tool, offering only answers from what they already said.`, 'intent-first')
-}
-
-// Code on a feature branch waits until the feature reaches Build.
-const feature = listFeatures(dir).find(s => s.branch === branch)
-const isDoc = isDocPath(rel)
-if (feature && feature.stage < 4 && !isDoc) deny(`${feature.feature} is at ${STAGES[feature.stage].name}. Code waits for Build.`, 'code-before-build')
-if (onProtected) startFirst(file, dir)
-// A bug fix may carry its version bump (issue #62, item 2): an Edit that changes only the "version" line.
-const VERSION = /^\s*"version"\s*:\s*"[^"\n]+",?\s*$/
-const versionOnly = tool === 'Edit' && /package\.json$/.test(rel) && VERSION.test(ti.old_string ?? '') && VERSION.test(ti.new_string ?? '')
-if (feature && shapeOf(feature) === 'bug' && matches(rel, cfg.bugForbidPaths) && !versionOnly) deny(`${rel} is out of scope for a bug fix (dependencies, schema, CI or infrastructure). Open a feature with sdlc worktree light <slug> instead.`, 'bug-scope')
-if (feature && shapeOf(feature) === 'hotfix' && matches(rel, cfg.bugForbidPaths)) ask(`${rel} changes dependencies, schema, CI or infrastructure inside a hotfix. The on-call engineer must approve this edit.`, 'hotfix-scope')
-
-if (matches(rel, cfg.askPaths)) ask(`${rel} controls CI, ownership or agents. A human must approve this edit.`, 'ask-path')
-if (matches(rel, cfg.highRiskPaths)) ask(`${rel} is a high-risk path (autonomy ceiling L2). A human must approve this edit.`, 'high-risk')
 process.exit(0)

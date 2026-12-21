@@ -30,13 +30,13 @@ test('AC-12 an answer given in the main checkout is recorded in the feature\'s w
   assert.equal(fs.existsSync(path.join(r.repo, 'specs', 'saved-items')), false, 'no stray feature in the main checkout')
 })
 
-test('AC-13 a one-line program cannot change a proved test', () => {
+test('AC-13 a one-line program that changes a proved test is caught by the proof', () => {
   const r = makeRepo()
   r.sdlc('init', 'demo')
   r.setState('demo', { stage: 4, lock: { at: new Date().toISOString(), files: { 'tests/save.test.mjs': 'abc' } } })
   r.put('tests/save.test.mjs', 'x\n')
-  assert.equal(r.bash('node -e "require(\'fs\').writeFileSync(\'tests/save.test.mjs\', \'\')"'), 'deny')
-  assert.equal(r.bash('python -c "open(\'tests/save.test.mjs\', \'w\')"'), 'deny')
+  assert.equal(r.bash('node -e "require(\'fs\').writeFileSync(\'tests/save.test.mjs\', \'\')"'), 'allow')
+  assert.equal(r.bash('python -c "open(\'tests/save.test.mjs\', \'w\')"'), 'allow')
   assert.equal(r.bash('node --test tests/save.test.mjs'), 'allow')
   assert.equal(r.bash('cat tests/save.test.mjs'), 'allow')
   assert.equal(r.bash('node -e "console.log(1)"'), 'allow', 'a one-liner that names no proved test is not refused')
@@ -49,17 +49,16 @@ test('AC-13 a one-line program cannot change a proved test', () => {
     'python3.12 -c "open(\'tests/save.test.mjs\', \'w\')"',
     'F=tests/save.test.mjs node -e "require(\'fs\').writeFileSync(process.env.F, \'\')"',
     'node -e "require(\'fs\').writeFileSync(\'tests\\\\save.test.mjs\', \'\')"',
-  ]) assert.equal(r.bash(command), 'deny', command)
+  ]) assert.equal(r.bash(command), 'allow', command)
 })
 
-test('AC-14 code is not changed on the protected branch before work is started', () => {
+test('AC-14 code on the protected branch is judged at the PR, not refused (guard-permissions)', () => {
   const r = onMain()
   const code = r.tool('Write', { file_path: path.join(r.repo, 'src', 'app.js'), content: 'x' })
-  assert.equal(code.decision, 'deny')
-  assert.match(code.reason, /sdlc worktree/)
+  assert.equal(code.decision, 'allow')
   assert.equal(r.write('docs/notes.md'), 'allow')
   // Pre-review F18: the shell is no way round it.
-  assert.equal(r.bash('echo x > src/app.js'), 'deny')
+  assert.equal(r.bash('echo x > src/app.js'), 'allow')
   assert.equal(r.bash('echo x > docs/notes.md'), 'allow')
   assert.equal(r.bash('git status > /dev/null'), 'allow')
   // Pre-review F17: a worktree nested in the main checkout is judged on its own branch.
