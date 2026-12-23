@@ -1,0 +1,127 @@
+{
+  "feature": "request-as-intent",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-h1uwkf",
+  "createdAt": "2026-12-23T16:02:17.324Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-23T16:02:17.324Z",
+      "leftAt": "2026-12-23T17:56:07.310Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-23T17:56:07.310Z",
+      "leftAt": "2026-12-23T18:05:14.883Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-23T17:56:06.970Z",
+      "approvedAt": "2026-12-23T17:56:06.970Z",
+      "auto": true,
+      "fingerprint": "1e867a589cd672f3"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-23T18:05:14.094Z",
+      "approvedAt": "2026-12-23T18:05:14.094Z",
+      "auto": true,
+      "fingerprint": "1e867a589cd672f3"
+    }
+  },
+  "retries": {},
+  "kinds": [
+    "bug"
+  ],
+  "updatedAt": "2026-12-23T18:05:14.883Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 505,
+      "at": "2026-12-23T17:56:05.035Z",
+      "tree": "ef4d90fc6c031910",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 505,
+      "at": "2026-12-23T18:05:08.557Z",
+      "tree": "ef4d90fc6c031910",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 505,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "7633c66d9860076b8e6d40a2ae41f5f53e09dce9",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "f3dbba6",
+    "files": {
+      "tests/request-as-intent.test.mjs": "eac8c04a57cd04bc",
+      "tests/no-spec-code.test.mjs": "80292b360d04c46b"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-23T17:56:21.417Z"
+  },
+  "lock": {
+    "files": {
+      "tests/request-as-intent.test.mjs": "eac8c04a57cd04bc",
+      "tests/no-spec-code.test.mjs": "80292b360d04c46b"
+    },
+    "at": "2026-12-23T17:56:21.417Z"
+  },
+  "lastPacketHead": "b848bee",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8",
+    "F9",
+    "F10",
+    "F11"
+  ],
+  "sizeChecked": 111,
+  "riskTier": "high",
+  "reviewRounds": 1,
+  "reviewedSha": "b848beee460c8e3575b8fe4c77f844ea275db35f",
+  "reviewedFiles": [
+    "changelog.d/request-as-intent.md",
+    "commands/define.md",
+    "scripts/hooks/pre-tool.mjs",
+    "scripts/hooks/stop.mjs",
+    "scripts/hooks/user-prompt.mjs",
+    "scripts/lib.mjs",
+    "scripts/sdlc.mjs",
+    "specs/request-as-intent/bug.md",
+    "specs/request-as-intent/review-packet.md",
+    "specs/request-as-intent/review.md",
+    "specs/request-as-intent/state.json",
+    "tests/no-spec-code.test.mjs",
+    "tests/request-as-intent.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/request-as-intent.md": "fa2eb33370ceacf3",
+    "commands/define.md": "3b51fad32a676912",
+    "scripts/hooks/pre-tool.mjs": "6e1f32e2b1591c7c",
+    "scripts/hooks/stop.mjs": "7d77b92b4bc55569",
+    "scripts/hooks/user-prompt.mjs": "3ad9d526b079c80a",
+    "scripts/lib.mjs": "60f329f4ed86a550",
+    "scripts/sdlc.mjs": "9f22ee15dad16e7c",
+    "tests/no-spec-code.test.mjs": "80292b360d04c46b",
+    "tests/request-as-intent.test.mjs": "eac8c04a57cd04bc"
+  },
+  "closedAt": "2026-12-23T18:05:14.883Z"
+}
