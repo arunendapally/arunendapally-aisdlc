@@ -65,3 +65,13 @@ An escaped bug (`sdlc bug <slug> --caused-by <feature>`) or a hotfix owes a less
 - **What happened:** a feature was deployed from an unmerged, unpushed branch, looked shipped, and was rolled back by the next deploy from main. The branch was the only copy.
 - **How it was found:** the owner saw the old screen on a phone.
 - **Guard now:** the Release gate refuses unless the reviewed change is on origin/main and "Live: <sha>" contains it and the previous release; an agent's preview deploy from an unpushed branch asks first (tests: "release is on the remote's main"); golden eval 22.
+
+### A person's command lost inside a thread wake
+- **What happened:** in a Claude project thread, a person's own `sdlc intent` line reached the prompt hook wrapped in a wake, so the start-of-message match never fired and a light-lane feature could not leave Define from a thread.
+- **How it was found:** an autonomy test that built a .NET product catalog from a project thread (2026-12-20).
+- **Guard now:** the prompt hook reads the triggering message of a wake a person sent and nothing else (test: tests/thread-typed-verbs.test.mjs).
+
+### A PR went up with its spec and no code
+- **What happened:** `sdlc ship` commits only the spec folder. The fix, its test and its changelog were never committed, so the PR held only the spec, every check passed on nothing, and it was merged as a fix.
+- **How it was found:** the agent read the PR's file list after reporting the fix as done (2026-12-20).
+- **Guard now:** ship refuses while anything outside the spec folder is uncommitted and lists it (test: "sdlc ship refuses while the change itself is not committed" in tests/issue-62-rest.test.mjs).

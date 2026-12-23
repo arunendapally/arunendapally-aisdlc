@@ -1,0 +1,114 @@
+{
+  "feature": "thread-verbs-code",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-h1uwkf",
+  "createdAt": "2026-12-20T07:44:09.452Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-20T07:44:09.452Z",
+      "leftAt": "2026-12-20T07:50:38.100Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-20T07:50:38.100Z",
+      "leftAt": "2026-12-20T07:53:34.305Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-20T07:50:37.877Z",
+      "approvedAt": "2026-12-20T07:50:37.877Z",
+      "auto": true,
+      "fingerprint": "c9bbd153a8d518e0"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-20T07:53:33.787Z",
+      "approvedAt": "2026-12-20T07:53:33.787Z",
+      "auto": true,
+      "fingerprint": "c9bbd153a8d518e0"
+    }
+  },
+  "retries": {},
+  "kinds": [
+    "bug"
+  ],
+  "updatedAt": "2026-12-20T07:53:34.305Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 474,
+      "at": "2026-12-20T07:50:16.485Z",
+      "tree": "c5c832857da6f8fc",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 474,
+      "at": "2026-12-20T07:53:32.263Z",
+      "tree": "0b121e4bf0ed42a1",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 474,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "196adf4ed2dccf9edbcaa5ce4ddd1315c2225ff2",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "196adf4",
+    "files": {
+      "tests/thread-typed-verbs.test.mjs": "097f7a8e24e130c7"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-20T07:50:19.206Z"
+  },
+  "lock": {
+    "files": {
+      "tests/thread-typed-verbs.test.mjs": "097f7a8e24e130c7"
+    },
+    "at": "2026-12-20T07:50:19.206Z"
+  },
+  "lastPacketHead": "171898d",
+  "ledgerIds": [
+    "F1"
+  ],
+  "sizeChecked": 24,
+  "riskTier": "medium",
+  "reviewedSha": "171898df55c47df3206a799d5fe996106162f71c",
+  "reviewedFiles": [
+    "changelog.d/thread-typed-verbs.md",
+    "changelog.d/thread-verbs-code.md",
+    "commands/define.md",
+    "scripts/hooks/user-prompt.mjs",
+    "scripts/lib.mjs",
+    "scripts/sdlc.mjs",
+    "standards/traps.md",
+    "tests/issue-62-rest.test.mjs",
+    "tests/thread-typed-verbs.test.mjs",
+    "specs/thread-verbs-code/bug.md",
+    "specs/thread-verbs-code/review-packet.md",
+    "specs/thread-verbs-code/review.md",
+    "specs/thread-verbs-code/state.json"
+  ],
+  "reviewedHashes": {
+    "changelog.d/thread-typed-verbs.md": "c9cc5309e2e742a0",
+    "changelog.d/thread-verbs-code.md": "7caae6b1c15bf917",
+    "commands/define.md": "c842d084bc1fa936",
+    "scripts/hooks/user-prompt.mjs": "0cb7d386e6c10df5",
+    "scripts/lib.mjs": "8ad7981bb9cc6546",
+    "scripts/sdlc.mjs": "12bae190adc35e3d",
+    "standards/traps.md": "6b1792f255fd721b",
+    "tests/issue-62-rest.test.mjs": "45fdb7a4d4f8b419",
+    "tests/thread-typed-verbs.test.mjs": "097f7a8e24e130c7"
+  },
+  "closedAt": "2026-12-20T07:53:34.305Z"
+}

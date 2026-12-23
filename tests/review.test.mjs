@@ -215,7 +215,7 @@ test('review converges: after three refused rounds the gate stops until a person
   r.fill('specs/demo/bug.md', BUG, PRE('medium').replace('Open findings: 0', 'Open findings: 2'))
   for (let i = 1; i <= 3; i++) assert.match(r.sdlc('request', 'demo').out, new RegExp(`Review round ${i} of 3`))
   assert.match(r.sdlc('request', 'demo').out, /refused 3 times\. Stop fixing finding by finding/)
-  assert.equal(r.bash('echo sdlc reject demo 5 rethink'), 'deny', 'an agent cannot reset its own rounds')
+  assert.equal(r.bash('sdlc reject demo 5 rethink'), 'deny', 'an agent cannot reset its own rounds')
   r.say('sdlc reject demo 5 rethink: fix the retry at its source')
   assert.equal(r.state('demo').reviewRounds, 0)
   r.fill('specs/demo/bug.md', BUG, PRE('medium'))
@@ -225,7 +225,7 @@ test('review converges: after three refused rounds the gate stops until a person
 test('sdlc close: only a person retires work, with a reason, and never while a lesson is owed', () => {
   const r = makeRepo()
   r.sdlc('init', 'spike-idea')
-  assert.equal(r.bash('echo sdlc close spike-idea dropped'), 'deny', 'agents cannot close work')
+  assert.equal(r.bash('sdlc close spike-idea dropped'), 'deny', 'agents cannot close work')
   assert.match(r.say('sdlc close spike-idea'), /needs a reason/)
   assert.match(r.say('sdlc close spike-idea superseded by saved-items'), /closed spike-idea at Define: \\"superseded by saved-items/)
   const s = r.state('spike-idea')

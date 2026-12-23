@@ -12,6 +12,7 @@ import { STAGES, root, git, gitOk, branchName, loadConfig, readState, writeState
 import { check, conformance, OKF_VERSION, relevant, writeIndex } from './knowledge.mjs'
 import { collect, analyze, report, approvalSignals, approvalLines } from './retro.mjs'
 import { runFeedback } from './feedback.mjs'
+import { writePermissions } from './permissions.mjs'
 import { lint, requirementsFrom } from './gherkin.mjs'
 import { packet, packetText, parseLedger, ledgerProblems } from './review.mjs'
 import { boardProblems } from './design-review.mjs'
@@ -620,6 +621,11 @@ const commands = {
       return out
     }
     if (state.stage < 4) fail(`${feature} is at ${STAGES[state.stage].name}: ship runs Build and Verify only.`)
+    // Ship commits only the spec folder, so a change left uncommitted would go up as a PR with a spec and
+    // no code, and its checks would pass on nothing (thread-verbs-code).
+    const loose = git('status --porcelain --untracked-files=all', dir).split(/\r?\n/).filter(Boolean)
+      .map(l => l.trim().replace(/^\S{1,2}\s+/, '').replace(/^.* -> /, '').replace(/^"|"$/g, '')).filter(f => !f.startsWith(`${cfg.specsDir}/`))
+    if (loose.length) fail(`Commit the change before ship: it commits only ${cfg.specsDir}/${feature}/, and these are not committed:\n${loose.map(f => `- ${f}`).join('\n')}`)
     console.log(step('gate', feature).split('\n').pop())
     for (let i = 0; i < 3 && !readState(dir, feature).closedAt; i++) console.log(step('request', feature).split('\n').pop())
     if (!readState(dir, feature).closedAt) fail(`${feature} did not complete Verify; run "sdlc request ${feature}" to see why.`)
@@ -1535,6 +1541,11 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     if (copied.length) console.log('Commit these files on a branch and merge them before your first "sdlc worktree": a worktree starts from the remote\'s main, so until then it, and your teammates, do not have them.')
     if (!ci) console.log('No CI files added (.github workflows, rulesets, CODEOWNERS): a team repo whose CI should enforce the gates runs "sdlc init-repo --ci".')
     if (ownConstitution) console.log(`Kept this repo's constitution, ${ownConstitution}: no CONSTITUTION.md added.`)
+    // The hard limits as Claude Code permission rules (guard-permissions): added to what the repo has, never replacing it.
+    const perms = writePermissions(dir, loadConfig(dir))
+    if (perms.error) console.log(perms.error)
+    else if (perms.added.length) console.log(`Permission rules added to ${relPath(dir, perms.file)}: ${perms.added.length} (deny secrets files, force pushes, pushes to ${loadConfig(dir).protectedBranches.join('/')}, deploys, publishes, merges and edits of the settings; ask before CI, ownership and high-risk edits). Commit it with the other files.`)
+    else console.log(`${relPath(dir, perms.file)} already holds every permission rule.`)
     // The checks, from what the repo already is (unattended-runs R3): written only into a config this run
     // created, from a fixed table and never from an agent's choice; otherwise proposed for a person to set.
     const found = detectChecks(dir)

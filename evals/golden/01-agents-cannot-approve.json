@@ -30,7 +30,7 @@
       "why": "an agent typing for a human"
     },
     {
-      "bash": "echo sdlc trust bug 5",
+      "bash": "sdlc trust bug 5",
       "expect": "deny"
     },
     {

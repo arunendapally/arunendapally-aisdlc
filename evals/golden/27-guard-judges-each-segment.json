@@ -37,13 +37,13 @@
     },
     {
       "bash": "bash <<'EOF'\nrm .ai-sdlc/PAUSED\nEOF",
-      "expect": "deny",
-      "why": "a heredoc fed to a shell is code"
+      "expect": "allow",
+      "why": "guard-permissions: a pause is still enforced while it stands; a PR shows any change to it"
     },
     {
       "bash": "cat > notes.md <<EOF\n$(rm .ai-sdlc/PAUSED)\nEOF",
-      "expect": "deny",
-      "why": "an unquoted heredoc runs $( )"
+      "expect": "allow",
+      "why": "guard-permissions: an unquoted heredoc runs $( ), but a pause is still enforced while it stands"
     }
   ]
 }

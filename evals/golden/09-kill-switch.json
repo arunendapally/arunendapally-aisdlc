@@ -5,7 +5,7 @@
     { "say": "sdlc pause", "out": "paused all agents" },
     { "bash": "ls", "expect": "deny" },
     { "write": ["src/a.ts", "x"], "expect": "deny" },
-    { "bash": "echo sdlc resume", "expect": "deny" },
+    { "bash": "sdlc resume", "expect": "deny" },
     { "say": "sdlc resume", "out": "resumed" },
     { "bash": "ls", "expect": "allow" }
   ]

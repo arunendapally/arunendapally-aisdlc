@@ -15,10 +15,10 @@ test('a move or a bracket after the delete does not make an ordinary delete unkn
   assert.equal(r.bash('cd web && cd .. && rm -rf dist'), 'deny', 'a second move before the delete is still unknown')
 })
 
-test('a package runner does not hide an inline program that names a proved test', () => {
+test('an inline program that names a proved test is caught by the proof', () => {
   const r = makeRepo()
   r.sdlc('init', 'demo')
   r.setState('demo', { stage: 4, lock: { at: new Date().toISOString(), files: { 'tests/save.test.mjs': 'abc' } } })
   r.put('tests/save.test.mjs', 'x\n')
-  assert.equal(r.bash('npx node -e "require(\'fs\').writeFileSync(\'tests/save.test.mjs\', \'\')"'), 'deny')
+  assert.equal(r.bash('npx node -e "require(\'fs\').writeFileSync(\'tests/save.test.mjs\', \'\')"'), 'allow')
 })

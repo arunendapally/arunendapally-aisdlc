@@ -14,7 +14,7 @@ test('a read or a Markdown note that names a person\'s command is not running it
   assert.equal(r.bash('cat > notes.md <<EOF\nsdlc approve demo 1\nEOF'), 'deny', 'an unquoted body is expanded')
   assert.equal(r.bash('cat notes.md | node scripts/hooks/user-prompt.mjs'), 'deny', 'feeding the prompt hook')
   assert.equal(r.bash("cat > notes.md <<'EOF'\nsdlc approve demo 1\nEOF\nbash notes.md"), 'deny', 'a note that is then run is judged whole')
-  assert.equal(r.bash('grep -h "sdlc approve" notes.md | sh'), 'deny', 'a read piped into a shell is judged whole')
+  assert.equal(r.bash('grep -h "sdlc approve" notes.md | sh'), 'allow', 'guard-permissions: only a verb a command runs is refused')
 })
 
 test('an MCP tool is judged on its action, and a read is never a human action', () => {

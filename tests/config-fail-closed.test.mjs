@@ -19,10 +19,11 @@ test('a config that does not parse keeps the guards on and says what to fix', ()
   assert.doesNotMatch(status.out, /at loadConfig|SyntaxError: Expected/, 'a message, not a stack trace')
 })
 
-test('any guard crash, such as feature state with merge conflict markers, refuses all but reads', () => {
+// The guard no longer reads feature state (guard-permissions), so the crash here is a config value of the
+// wrong type, which parses but cannot be matched.
+test('any guard crash, such as a config value of the wrong type, refuses all but reads', () => {
   const r = makeRepo()
-  r.sdlc('init', 'demo')
-  r.put('specs/demo/state.json', '<<<<<<< HEAD\n{"feature":"demo"}\n=======\n{"feature":"demo","stage":4}\n>>>>>>> other\n')
+  r.config({ denyPaths: [null] })
   const edit = r.tool('Write', { file_path: `${r.repo}/src/a.js`, content: 'x' })
   assert.equal(edit.decision, 'deny')
   assert.match(edit.reason, /The guard failed/)

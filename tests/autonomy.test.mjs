@@ -18,7 +18,7 @@ test('only a person grants autonomy, with a reason, and can take it back', () =>
   assert.match(fs.readFileSync(runtimePath(r.repo, 'audit.jsonl'), 'utf8'), /"event":"autonomy-on"/)
   assert.match(r.sdlc('status').out, /AUTONOMY: granted by Test Human/)
 
-  assert.equal(r.bash('echo sdlc autonomy on because'), 'deny', 'an agent cannot grant itself autonomy')
+  assert.equal(r.bash('sdlc autonomy on because'), 'deny', 'an agent cannot grant itself autonomy')
   assert.equal(r.bash('node scripts/sdlc.mjs autonomy on because'), 'deny')
   assert.equal(r.write('.ai-sdlc/AUTONOMY', '{}'), 'deny')
 

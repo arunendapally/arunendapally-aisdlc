@@ -88,11 +88,11 @@ test('#76 defect 5: a read-only grep is not refused for the words it searches fo
   assert.equal(r.bash('grep -n "\\$(gh pr merge 1)" x'), 'deny')
 })
 
-test('#76 defect 5: git merge-base in a read on the protected branch is not a commit', () => {
+test('#76 defect 5: git merge-base in a read on the protected branch is not a commit, and a local merge is not refused', () => {
   const r = makeRepo()
   r.git('checkout', '-q', 'main')
   assert.equal(r.bash('git diff $(git merge-base main HEAD) -- README.md'), 'allow')
-  assert.equal(r.bash('git merge feature/demo'), 'deny')
+  assert.equal(r.bash('git merge feature/demo'), 'allow')
 })
 
 test('#76 defect 5: git worktree remove after a cd is judged in the repo the cd enters', () => {

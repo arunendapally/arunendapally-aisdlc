@@ -1,6 +1,6 @@
 {
   "name": "tests-prove-themselves",
-  "promise": "A feature's tests count only if they pass on the branch and fail against the base code; a test that passes either way proves nothing. A proved test is locked: an agent's edit is refused, a test changed anyway is never proved, and one a person lets change must still fail on the base code.",
+  "promise": "A feature's tests count only if they pass on the branch and fail against the base code; a test that passes either way proves nothing. A proved test is locked: a test changed anyway is never proved, and one a person lets change must still fail on the base code.",
   "steps": [
     {
       "config": {
@@ -65,9 +65,8 @@
           "content": "require('node:test').test('demo AC-1 greets', () => {})\n"
         }
       ],
-      "expect": "deny",
-      "reason": "locked",
-      "why": "the agent's edit to a proved test is refused by the lock"
+      "expect": "allow",
+      "why": "guard-permissions: the proof, not a refusal, holds the lock"
     },
     {
       "put": [

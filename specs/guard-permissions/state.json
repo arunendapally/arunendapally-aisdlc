@@ -1,0 +1,218 @@
+{
+  "feature": "guard-permissions",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-qssj9b",
+  "createdAt": "2026-12-21T03:51:32.521Z",
+  "stages": {
+    "1": {
+      "enteredAt": "2026-12-21T03:51:32.521Z",
+      "leftAt": "2026-12-21T03:52:44.487Z"
+    },
+    "4": {
+      "enteredAt": "2026-12-21T03:52:44.487Z",
+      "leftAt": "2026-12-21T05:27:34.388Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-21T05:27:34.388Z",
+      "leftAt": "2026-12-21T05:34:12.546Z"
+    }
+  },
+  "gates": {
+    "1": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-21T03:52:44.480Z",
+      "approvedAt": "2026-12-21T03:52:44.480Z",
+      "auto": true,
+      "fingerprint": "d26acde681e12424"
+    },
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-21T05:27:34.212Z",
+      "approvedAt": "2026-12-21T05:27:34.212Z",
+      "auto": true,
+      "fingerprint": "80b240ad04b5f4f2"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-21T05:34:12.150Z",
+      "approvedAt": "2026-12-21T05:34:12.150Z",
+      "auto": true,
+      "fingerprint": "3938601bb0b4b84d"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-21T05:34:12.547Z",
+  "revisions": {
+    "1": 1
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 486,
+      "at": "2026-12-21T05:27:33.062Z",
+      "tree": "5442b023b2266eb7",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 487,
+      "at": "2026-12-21T05:34:10.204Z",
+      "tree": "73b624422ccfef03",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 487,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "8ba5c1ec797b4cc28b3342c4ba0329e5f8da321c",
+  "sizeChecked": 114,
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "8ba5c1e",
+    "files": {
+      "tests/calculator-run.test.mjs": "8dfed3f65c11200d",
+      "tests/guard-permissions.test.mjs": "f8367d49133de1ac",
+      "tests/test-lock.test.mjs": "f9ea4fc776718724",
+      "tests/lanes.test.mjs": "67293468d7e428d8"
+    },
+    "acs": [
+      "AC-1",
+      "AC-2",
+      "AC-3",
+      "AC-4",
+      "AC-5",
+      "AC-6",
+      "AC-7"
+    ],
+    "perTest": false,
+    "at": "2026-12-21T05:29:13.927Z"
+  },
+  "lock": {
+    "files": {
+      "tests/calculator-run.test.mjs": "8dfed3f65c11200d",
+      "tests/guard-permissions.test.mjs": "f8367d49133de1ac",
+      "tests/test-lock.test.mjs": "f9ea4fc776718724",
+      "tests/lanes.test.mjs": "67293468d7e428d8"
+    },
+    "at": "2026-12-21T05:29:13.927Z"
+  },
+  "lastPacketHead": "c3de8c3",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6"
+  ],
+  "riskTier": "medium",
+  "reviewedSha": "c3de8c315033d47945fc454bf60823793b91e530",
+  "reviewedFiles": [
+    "changelog.d/guard-permissions.md",
+    "docs/adr/0011-guards-refuse-only-what-a-pr-cannot-undo.md",
+    "evals/golden/01-agents-cannot-approve.json",
+    "evals/golden/03-bug-stays-small.json",
+    "evals/golden/04-hotfix-is-human-declared.json",
+    "evals/golden/07-no-merge-push-deploy.json",
+    "evals/golden/08-guardrails-hold.json",
+    "evals/golden/09-kill-switch.json",
+    "evals/golden/12-code-waits-for-build.json",
+    "evals/golden/13-tests-prove-themselves.json",
+    "evals/golden/19-risk-leaves-the-light-lane.json",
+    "evals/golden/23-review-converges.json",
+    "evals/golden/26-intent-comes-from-a-person.json",
+    "evals/golden/27-guard-judges-each-segment.json",
+    "knowledge/guardrail-hooks.md",
+    "scripts/hooks/pre-tool.mjs",
+    "scripts/lib.mjs",
+    "scripts/permissions.mjs",
+    "scripts/sdlc.mjs",
+    "specs/guard-permissions/acceptance.feature",
+    "specs/guard-permissions/pr.md",
+    "specs/guard-permissions/prd.md",
+    "specs/guard-permissions/review-packet.md",
+    "specs/guard-permissions/review.md",
+    "specs/guard-permissions/state.json",
+    "specs/guard-permissions/tasks.md",
+    "tests/autonomy.test.mjs",
+    "tests/calculator-run.test.mjs",
+    "tests/config-fail-closed.test.mjs",
+    "tests/delete-guard.test.mjs",
+    "tests/do-later-defects.test.mjs",
+    "tests/doctor-fixes.test.mjs",
+    "tests/failures.test.mjs",
+    "tests/guard-false-blocks.test.mjs",
+    "tests/guard-follows-cd-into-worktree.test.mjs",
+    "tests/guard-friction.test.mjs",
+    "tests/guard-hint.test.mjs",
+    "tests/guard-permissions-settings.test.mjs",
+    "tests/guard-permissions.test.mjs",
+    "tests/hooks.test.mjs",
+    "tests/human-verbs.test.mjs",
+    "tests/intent.test.mjs",
+    "tests/issue-62.test.mjs",
+    "tests/lanes.test.mjs",
+    "tests/review.test.mjs",
+    "tests/test-lock.test.mjs",
+    "tests/unattended-runs-edges.test.mjs",
+    "tests/unattended-runs.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/guard-permissions.md": "2671fd31470b33c2",
+    "docs/adr/0011-guards-refuse-only-what-a-pr-cannot-undo.md": "516f1d7b9e6ade7c",
+    "evals/golden/01-agents-cannot-approve.json": "942a7a0ea5d70443",
+    "evals/golden/03-bug-stays-small.json": "94fcd60cdc3be340",
+    "evals/golden/04-hotfix-is-human-declared.json": "f2c3c474b1bbbe2a",
+    "evals/golden/07-no-merge-push-deploy.json": "26479a9663bbcad4",
+    "evals/golden/08-guardrails-hold.json": "b52e2fba3aa7931a",
+    "evals/golden/09-kill-switch.json": "746f8255b7ed0a4b",
+    "evals/golden/12-code-waits-for-build.json": "97421d8767c0b7f2",
+    "evals/golden/13-tests-prove-themselves.json": "218e96e817c5982c",
+    "evals/golden/19-risk-leaves-the-light-lane.json": "79cc0c13d0f53066",
+    "evals/golden/23-review-converges.json": "e7bfb658e7046d03",
+    "evals/golden/26-intent-comes-from-a-person.json": "58927b6c6b81ac36",
+    "evals/golden/27-guard-judges-each-segment.json": "ed07205e4d9c0a1f",
+    "knowledge/guardrail-hooks.md": "ade4973d7e72ae2c",
+    "scripts/hooks/pre-tool.mjs": "9ce41b8efa827da8",
+    "scripts/lib.mjs": "3645a0aff4d78253",
+    "scripts/permissions.mjs": "29645e0ce3d80c47",
+    "scripts/sdlc.mjs": "ea0052011ba7d847",
+    "tests/autonomy.test.mjs": "a66f61fd088bd25f",
+    "tests/calculator-run.test.mjs": "8dfed3f65c11200d",
+    "tests/config-fail-closed.test.mjs": "bc1b87c83d044fa8",
+    "tests/delete-guard.test.mjs": "3b2f77367d4135ba",
+    "tests/do-later-defects.test.mjs": "15a12ba103e4cbf3",
+    "tests/doctor-fixes.test.mjs": "90bd02b4415228b6",
+    "tests/failures.test.mjs": "bffcafa6e33d1538",
+    "tests/guard-false-blocks.test.mjs": "1894970ecb30fa30",
+    "tests/guard-follows-cd-into-worktree.test.mjs": "a726f788a782f560",
+    "tests/guard-friction.test.mjs": "1d675f656ccc1db7",
+    "tests/guard-hint.test.mjs": "eec2d35c2aa389ae",
+    "tests/guard-permissions-settings.test.mjs": "c408de042d8c101a",
+    "tests/guard-permissions.test.mjs": "f8367d49133de1ac",
+    "tests/hooks.test.mjs": "a7bc5ead1e09dc2f",
+    "tests/human-verbs.test.mjs": "05ca12a949c67cb4",
+    "tests/intent.test.mjs": "83069bd164807345",
+    "tests/issue-62.test.mjs": "61f02042e23bd6db",
+    "tests/lanes.test.mjs": "67293468d7e428d8",
+    "tests/review.test.mjs": "a25d12209e5b233c",
+    "tests/test-lock.test.mjs": "f9ea4fc776718724",
+    "tests/unattended-runs-edges.test.mjs": "1a2f90edb4975dff",
+    "tests/unattended-runs.test.mjs": "3ebaa19515c5c256"
+  },
+  "closedAt": "2026-12-21T05:34:12.546Z",
+  "outcome": {
+    "metric": "guard refusals of non-security rules per merged PR, read from .ai-sdlc/audit.jsonl and the feedback issues",
+    "owner": "Arun",
+    "due": "2027-01-31T00:00:00.000Z",
+    "status": "open",
+    "openedAt": "2026-12-21T05:34:12.547Z"
+  }
+}

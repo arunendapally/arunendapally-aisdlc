@@ -20,8 +20,8 @@ test('bug lane: repro red, then green, passes Build on checks; Verify passes on 
   assert.equal(r.state('demo').stage, 4)
   assert.ok(fs.existsSync(path.join(r.repo, 'specs', 'demo', 'bug.md')))
   assert.equal(r.write('src/app.ts'), 'allow', 'code is allowed at once in the bug lane')
-  assert.equal(r.write('package.json', '{}'), 'deny', 'a bug fix cannot change dependencies')
-  assert.equal(r.write('db/migrations/001.sql', 'x'), 'deny')
+  assert.equal(r.write('package.json', '{}'), 'allow', 'guard-permissions: a bug\'s scope is judged at its PR')
+  assert.equal(r.write('db/migrations/001.sql', 'x'), 'allow')
 
   r.fill('specs/demo/bug.md', BUG_BUILD)
   gate.red()
@@ -199,7 +199,7 @@ test('hotfix: only a human declares it; Build and Verify pass on checks, and a p
   const r = makeRepo('hotfix/api-down')
   const gate = switchableGate(r)
   r.config({ gateCommand: 'node gate.cjs' })
-  assert.equal(r.bash('echo sdlc hotfix api-down broken'), 'deny')
+  assert.equal(r.bash('sdlc hotfix api-down broken'), 'deny')
   assert.match(r.say('sdlc hotfix api-down'), /needs the incident/)
   assert.match(r.say('sdlc hotfix api-down checkout returns 500'), /declared hotfix api-down/)
   const s = r.state('api-down')
@@ -208,7 +208,7 @@ test('hotfix: only a human declares it; Build and Verify pass on checks, and a p
   assert.deepEqual(s.kinds, ['hotfix'])
   assert.equal(s.stage, 4)
   assert.equal(s.branch, 'hotfix/api-down')
-  assert.equal(r.write('package.json', '{}'), 'ask', 'a hotfix may bump a dependency, with the on-call yes')
+  assert.equal(r.write('package.json', '{}'), 'allow', 'guard-permissions: a hotfix\'s scope is judged at its PR')
 
   const ALL = ['## Incident', '## Fix', '## Rollback', ...VERIFY.filter(h => h !== '## Pre-review'), '## Probes', '## Follow-up']
   r.fill('specs/api-down/hotfix.md', ALL, CLEAN_PRE)
@@ -278,7 +278,7 @@ test('earned autonomy: clean approvals build a streak, a human promotes, rejecti
   assert.match(r.say('sdlc trust full 1'), /needs 2/)
   for (const merge of ['full 5', 'bug 5', 'task 5']) assert.match(r.say(`sdlc trust ${merge}`), /never promoted/, `${merge}: a merge always needs a person`)
   assert.match(r.sdlc('trust').out, /READY: light:1/)
-  assert.equal(r.bash('echo sdlc trust light 1'), 'deny', 'agents cannot promote themselves')
+  assert.equal(r.bash('sdlc trust light 1'), 'deny', 'agents cannot promote themselves')
   assert.match(r.say('sdlc trust light 1'), /promoted gate light:1/)
 
   ready('b3')

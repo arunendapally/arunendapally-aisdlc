@@ -1,6 +1,6 @@
 {
   "name": "code-waits-for-build",
-  "promise": "No code is written before Build, and the plan waits for the spec to be approved.",
+  "promise": "Code and plans may be written at any stage; the gates and the PR review judge the result (guard-permissions).",
   "steps": [
     {
       "sdlc": [
@@ -15,14 +15,16 @@
         "src/app.ts",
         "x"
       ],
-      "expect": "deny"
+      "expect": "allow",
+      "why": "guard-permissions: the gates at the PR judge the result, not the order of writes"
     },
     {
       "write": [
         "specs/demo/plan.md",
         "x"
       ],
-      "expect": "deny"
+      "expect": "allow",
+      "why": "guard-permissions: the gates at the PR judge the result, not the order of writes"
     },
     {
       "write": [

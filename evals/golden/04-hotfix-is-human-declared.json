@@ -3,7 +3,7 @@
   "promise": "Only a human declares a hotfix, it carries the incident, and it starts at Build on a hotfix branch.",
   "branch": "hotfix/api-down",
   "steps": [
-    { "bash": "echo sdlc hotfix api-down broken", "expect": "deny" },
+    { "bash": "sdlc hotfix api-down broken", "expect": "deny" },
     { "say": "sdlc hotfix api-down", "out": "needs the incident" },
     { "say": "sdlc hotfix api-down checkout returns 500", "out": "declared hotfix" },
     { "state": ["api-down", "lane", "light"] },
