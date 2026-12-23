@@ -796,6 +796,17 @@ export function fromPerson(text) {
   return /\bfrom="human"/.test(trigger) && /\btrust="principal"/.test(trigger)
 }
 
+// The triggering message of a wake a person sent, as they typed it, and their display name. Null for a
+// prompt that is not a wake.
+export function personMessage(text) {
+  const m = text.trim().match(/<message\b(?=[^>]*\btrigger="true")([^>]*)>([\s\S]*?)<\/message>/)
+  if (!/^<wake\b/.test(text.trim()) || !m) return null
+  const unescape = s => s.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+  return { text: unescape(m[2]).trim(), author: unescape(m[1].match(/\bauthor="([^"]*)"/)?.[1] ?? '') }
+}
+
 export function readStdin() {
   try {
     return JSON.parse(fs.readFileSync(0, 'utf8') || '{}')
