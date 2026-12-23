@@ -1,12 +1,13 @@
-// test-lock: tests proven red are locked against the builder, and a test that conflicts with the spec
-// is escalated to a person, not edited (specs/test-lock).
+// test-lock: tests proven red are locked, and a test that conflicts with the spec is escalated to a person,
+// not edited (specs/test-lock). Since guard-permissions the lock is held by the proof and the Verify gate, not
+// by refusing the edit: a changed locked test cannot be proved again, so the PR cannot pass with it.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { makeRepo, READY_PRD, READY_FEATURE } from './helpers.mjs'
-import { runtimePath } from '../scripts/lib.mjs'
+import { lockedFiles } from '../scripts/loop.mjs'
 
 const TEST = "// demo\ntest('AC-1 Save an item', () => {})\n"
 const sha = t => crypto.createHash('sha256').update(t).digest('hex').slice(0, 16)
@@ -30,13 +31,11 @@ function proved() {
 }
 const writeTest = r => r.tool('Write', { file_path: `${r.repo}/tests/demo.test.mjs`, content: 'test("AC-1", () => {})\n' })
 
-test('AC-1 An agent\'s edit to a proved test is refused', () => {
+test('AC-1 A proved test is locked, and editing it is the proof\'s to catch, not a refusal', () => {
   const r = proved()
-  const out = writeTest(r)
-  assert.equal(out.decision, 'deny')
-  assert.match(out.reason, /tests\/demo\.test\.mjs/)
-  assert.match(out.reason, /sdlc conflict/)
-  assert.equal(r.tool('Write', { file_path: `${r.repo}/src/save.mjs`, content: 'x' }).decision, 'allow', 'code stays open')
+  assert.deepEqual(lockedFiles(r.state('demo')), ['tests/demo.test.mjs'])
+  assert.equal(writeTest(r).decision, 'allow')
+  assert.match(r.sdlc('proof', 'demo').out, /tests\/demo\.test\.mjs/)
 })
 
 test('AC-2 A changed test cannot be proved again without a settled conflict', () => {
@@ -80,11 +79,11 @@ test('AC-5 A spec version a person approved unlocks the tests', () => {
   newVersion(r)
   assert.equal(r.state('demo').gates['1'].status, 'waiting')
   r.setState('demo', { stage: 4 })
-  assert.match(writeTest(r).reason, /locked/, 'an edited spec alone unlocks nothing')
+  assert.deepEqual(lockedFiles(r.state('demo')), ['tests/demo.test.mjs'], 'an edited spec alone unlocks nothing')
   r.setState('demo', { stage: 1 })
   r.say('sdlc approve demo 1')
   assert.equal(r.state('demo').gates['1'].by, 'Test Human')
-  assert.equal(writeTest(r).decision, 'allow')
+  assert.deepEqual(lockedFiles(r.state('demo')), [])
 })
 
 test('AC-6 A spec change no person approved keeps the tests locked', () => {
@@ -93,7 +92,7 @@ test('AC-6 A spec change no person approved keeps the tests locked', () => {
   newVersion(r)
   const gate = r.state('demo').gates['1']
   assert.deepEqual([gate.status, gate.auto, r.state('demo').stage], ['approved', true, 4], 'Define passed on checks')
-  assert.match(writeTest(r).reason, /locked/)
+  assert.deepEqual(lockedFiles(r.state('demo')), ['tests/demo.test.mjs'])
 })
 
 test('AC-1 only a person settles a conflict; "change the test" unlocks it until the next proof', () => {
@@ -105,15 +104,7 @@ test('AC-1 only a person settles a conflict; "change the test" unlocks it until 
   assert.equal(r.tool('AskUserQuestion', { questions: [q], answers: { [q.question]: 'Change the test' } }).decision, 'deny')
   r.hook('answers', { tool_name: 'AskUserQuestion', tool_input: { questions: [q], answers: { [q.question]: 'Change the test' } } })
   assert.equal(r.state('demo').conflicts['AC-1'].by, 'Test Human')
-  assert.equal(writeTest(r).decision, 'allow')
-})
-
-test('AC-1 in bypass mode the edit is audited, never called refused', () => {
-  const r = proved()
-  const out = r.hook('pre-tool', { tool_name: 'Write', tool_input: { file_path: `${r.repo}/tests/demo.test.mjs`, content: 'x' }, permission_mode: 'bypassPermissions' })
-  assert.equal(out, '')
-  const audit = fs.readFileSync(runtimePath(r.repo, 'audit.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l))
-  assert.ok(audit.some(e => e.decision === 'bypassed' && e.rule === 'test-lock'))
+  assert.deepEqual(lockedFiles(r.state('demo')), [])
 })
 
 test('AC-2 a failed or narrower proof run by the agent keeps the lock (review F1)', () => {
@@ -122,20 +113,9 @@ test('AC-2 a failed or narrower proof run by the agent keeps the lock (review F1
   assert.notEqual(r.sdlc('proof', 'demo', '--base', 'HEAD').status, 0)
   assert.notEqual(r.sdlc('proof', 'demo', '--files', 'tests/other.test.mjs').status, 0)
   assert.equal(r.state('demo').proof.ok, false)
-  assert.equal(writeTest(r).decision, 'deny', 'the Write is still refused')
+  assert.deepEqual(lockedFiles(r.state('demo')), ['tests/demo.test.mjs'], 'the lock holds')
   r.put('tests/demo.test.mjs', 'test("AC-1", () => {})\n')
   assert.match(r.sdlc('proof', 'demo').out, /tests\/demo\.test\.mjs changed after the proof/)
-})
-
-test('AC-1 a shell write, move or delete of a proved test is refused (review F2)', () => {
-  const r = proved()
-  for (const c of ['echo x > tests/demo.test.mjs', 'echo x >> "tests/demo.test.mjs"', 'sed -i s/a/b/ tests/demo.test.mjs', 'cp /tmp/x.mjs tests/demo.test.mjs',
-    'mv tests/demo.test.mjs /tmp/x', 'rm -f tests/demo.test.mjs', 'echo x | tee tests/demo.test.mjs', 'npm test && rm tests/demo.test.mjs']) {
-    assert.equal(r.bash(c), 'deny', c)
-  }
-  for (const c of ['node --test tests/demo.test.mjs', 'cp tests/demo.test.mjs /tmp/copy.mjs', 'git checkout -- tests/demo.test.mjs', 'echo x > tests/new.test.mjs 2>&1']) {
-    assert.equal(r.bash(c), 'allow', c)
-  }
 })
 
 test('AC-3 a stale conflict question records nothing (review F4)', () => {

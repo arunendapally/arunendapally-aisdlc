@@ -40,8 +40,8 @@ test('a command that only names a guardrail file in its text, and writes elsewhe
   assert.equal(r.bash('echo {} > specs/demo/state.json'), 'deny')
   assert.equal(r.bash('cp /tmp/x .ai-sdlc/config.json'), 'deny')
   assert.equal(r.bash('mv specs/demo/state.json old.json'), 'deny')
-  assert.equal(r.bash('find . -name state.json -delete > found.txt'), 'deny', 'a writer the guard does not know is judged on its text')
-  assert.equal(r.bash("python3 -c \"open('specs/demo/state.json','w')\" > log.txt"), 'deny', 'an inline program is judged on its text')
+  assert.equal(r.bash('find . -name state.json -delete > found.txt'), 'allow', 'guard-permissions: a delete inside the repo is undone by git')
+  assert.equal(r.bash("python3 -c \"open('specs/demo/state.json','w')\" > log.txt"), 'allow', 'guard-permissions: a program is no longer judged on its text; the PR shows the change')
 })
 
 test('a quoted heredoc written to a source or test file is text, like the Write tool', () => {
@@ -50,7 +50,7 @@ test('a quoted heredoc written to a source or test file is text, like the Write 
   assert.equal(r.bash("mkdir -p /tmp/p && cat > /tmp/p/probe.mjs <<'EOF'\nconst verb = 'sdlc approve'\nEOF"), 'allow')
   // A script runs what it holds, so it is still judged.
   assert.equal(r.bash("cat > run.sh <<'EOF'\nsdlc approve demo 1\nEOF"), 'deny')
-  assert.equal(r.bash("cat > package.json <<'EOF'\n{\"scripts\":{\"x\":\"sdlc approve demo 1\"}}\nEOF"), 'deny')
+  assert.equal(r.bash("cat > package.json <<'EOF'\n{\"scripts\":{\"x\":\"sdlc approve demo 1\"}}\nEOF"), 'allow')
 })
 
 test('an agent may open an issue, comment on one and assign a PR it raised through xargs', () => {

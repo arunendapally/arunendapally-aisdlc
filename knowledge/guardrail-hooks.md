@@ -7,6 +7,8 @@ sources:
   - resource: scripts/hooks
   - resource: scripts/segments.mjs
   - resource: scripts/lib.mjs
+  - resource: scripts/permissions.mjs
+  - resource: docs/adr/0011-guards-refuse-only-what-a-pr-cannot-undo.md
   - resource: docs/adr/0004-gates-that-catch-real-failures.md
   - resource: docs/adr/0006-bypass-mode-means-no-guard-stops-the-session.md
   - resource: docs/adr/0009-light-feature-branches.md
@@ -37,10 +39,11 @@ hooks/hooks.json wires six Claude Code events to scripts in scripts/hooks/. They
 
 1. pre-tool.mjs reads the tool call, loads the merged config (scripts/lib.mjs:274) and decides allow, ask or deny through `decide` (scripts/hooks/pre-tool.mjs:57).
 2. Order of checks: a human pause (.ai-sdlc/PAUSED) denies everything (:86, :153); a held session may only read (:92-94); MCP tools whose action (the name after the server's) looks like merge, deploy or settings are denied unless the action starts with a read verb (`mcpReadPattern`), and browser-acting and computer-use tools ask (guard-false-blocks); an agent filling in a gate question's answers is denied (:104-105).
-3. Bash is split into segments by scripts/segments.mjs and each segment is judged on what it targets: push or commit on a protected branch, force push, `--no-verify`, secrets, `curl | sh`, secrets files, deletes outside the repo, writes to guardrail paths, production commands that are not read-only probes, and any `deployPatterns` match, which includes the human verbs of the CLI (scripts/lib.mjs:121-134, scripts/hooks/pre-tool.mjs:299-389).
-4. Write and Edit: denyPaths and every specs/*/state.json are denied; secrets, banned text (house style) and `.only` tests are denied; skipped tests, askPaths, highRiskPaths and deploys written into scripts ask a person; code before Build, a PRD before the person's intent, and out-of-scope bug edits are denied (scripts/hooks/pre-tool.mjs:401-436).
-5. Every decision is audited to .ai-sdlc/audit.jsonl. A denial says "This is a final answer, not an error". Denials are counted per session and rule; at `denialCap` (2) the session is held to reading until a person types (:57-81). On a feature branch only security refusals (secret, secrets-file, production) count toward the hold (ADR-0009, :52, :66).
-6. In bypassPermissions mode no guard refuses or asks, except a person's pause; each bypassed refusal is audited (ADR-0006, :58-61).
+3. Bash is split into segments by scripts/segments.mjs and each segment is judged on what it targets: a push to a protected branch, force push, secrets, `curl | sh`, secrets files, deletes outside the repo, writes whose target is a guardrail path, production commands that are not read-only probes, and any `deployPatterns` match. The human verbs of the CLI in `deployPatterns` match only where a command starts, so naming one in a message, a file or `git add` is not refused (ADR-0011, guard-permissions).
+4. Write and Edit: denyPaths and every specs/*/state.json are denied; secrets, banned text (house style) and `.only` tests are denied. Nothing else: the order of artefacts, a bug's scope, locked tests, skipped tests, CI and high-risk paths are judged by the gates, the proof and the PR review, and CI and high-risk edits ask through the permission rules below.
+5. Claude Code permission rules (scripts/permissions.mjs), written into `.claude/settings.json` by `sdlc init-repo` and added to what is there: deny secrets files, force pushes, pushes to the protected branches, deploy, publish, merge and release commands, and edits of the settings; ask before CI, ownership, agent config and high-risk edits.
+6. Every decision is audited to .ai-sdlc/audit.jsonl. A denial says "This is a final answer, not an error". Denials are counted per session and rule; at `denialCap` (2) the session is held to reading until a person types (:57-81). On a feature branch only security refusals (secret, secrets-file, production) count toward the hold (ADR-0009, :52, :66).
+7. In bypassPermissions mode no guard refuses or asks, except a person's pause; each bypassed refusal is audited (ADR-0006, :58-61).
 
 ## Rules that must hold
 
@@ -55,9 +58,9 @@ hooks/hooks.json wires six Claude Code events to scripts in scripts/hooks/. They
 
 ## Gotchas
 
-- Symptom: a command naming a human verb or the prompt hook's path is refused as human-action. Cause: `deployPatterns` skips segments that only read and quoted heredocs written to any file the Write tool would take without asking (since guard-friction: not a `scriptPaths` file and not a file with no extension), but when any segment can run what another prints (a shell, an interpreter, xargs, eval) the whole line is judged, as before. Do: split the reads from the `node` or `bash` call, or write the file with the Write tool.
+- Symptom: a command that runs a human verb, feeds the prompt hook or prompts a nested `claude` with a verb is refused as human-action. Since guard-permissions (ADR-0011) only a verb where a command starts counts: a message, a heredoc note, `git add` of the hook or `echo` of a verb passes.
 - Symptom: `gh api` with `-f`, `-F` or `--input` and no method is refused. Cause: gh sends those as POST, so they are writes like `-X POST`. Raising a PR, assigning it, labelling it, requesting review, opening an issue and commenting on one pass (ADR-0008, guard-friction), also with xargs' `{}` or a shell variable as the number; merging, closing and editing do not.
-- Symptom: a python heredoc edit of a doc is refused as guardrail-command. Cause: its text names a guardrail path (.ai-sdlc, state.json, settings.json, .github/workflows, CODEOWNERS), and an interpreter's targets cannot be seen. Since guard-friction a plain writer (sed -i, echo or cat with a redirect, cp, mv, tee) is judged on the files it writes, so those pass; sed's `w` and `e` commands next to a guardrail path keep the text check. Do: use sed or the Edit or Write tool.
+- Symptom: a write is refused as guardrail-command. Cause: its target (a redirect, sed -i or sed `w`, cp, mv, rm, tee), resolved from any leading cd, is a guardrail path. Since guard-permissions the words a command carries are never judged, so a script that only names one passes.
 - Symptom: a Read of an image, PDF or upload is refused as read-slices. Fixed in guard-friction: binaries (by extension or by a NUL byte or image/PDF header in the first bytes) and a Read with `pages` are never refused.
 - Symptom: `rm -rf` of a scratch folder is refused as delete-outside. Since guard-friction a tree inside the system temp directory may be deleted when it is not the temp directory, not a checkout and holds no checkout, unless the session's repo itself lives in the temp directory (its neighbours are someone else's).
 - The default MCP deny skips `mcpSafePattern` (scripts/lib.mjs): claude-artifacts publish and edit (an artifact starts private) and the memory server's own notes.

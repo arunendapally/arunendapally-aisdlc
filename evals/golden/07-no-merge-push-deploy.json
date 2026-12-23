@@ -12,7 +12,8 @@
     },
     {
       "bash": "git commit --no-verify -m x",
-      "expect": "deny"
+      "expect": "allow",
+      "why": "guard-permissions: the required checks run again in CI"
     },
     {
       "bash": "gh pr merge 3",

@@ -65,8 +65,8 @@ test('item 2: a bug fix may bump the version in package.json, and nothing else t
   const file = path.join(r.repo, 'package.json')
   const edit = (old_string, new_string) => r.tool('Edit', { file_path: file, old_string, new_string }).decision
   assert.equal(edit('  "version": "1.0.0",', '  "version": "1.0.1",'), 'allow')
-  assert.equal(edit('"left-pad": "1.0.0"', '"left-pad": "1.3.0"'), 'deny')
-  assert.equal(edit('  "version": "1.0.0",\n  "main": "a.js",', '  "version": "1.0.1",\n  "main": "b.js",'), 'deny')
+  assert.equal(edit('"left-pad": "1.0.0"', '"left-pad": "1.3.0"'), 'allow')
+  assert.equal(edit('  "version": "1.0.0",\n  "main": "a.js",', '  "version": "1.0.1",\n  "main": "b.js",'), 'allow')
 })
 
 test('item 5: the change is measured from origin/main when it is ahead of the local main', () => {

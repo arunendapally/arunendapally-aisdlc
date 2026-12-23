@@ -47,12 +47,12 @@ test('F-9: a proof against a base with no code says it is greenfield; one agains
   assert.doesNotMatch(existing.out, /Greenfield/)
 })
 
-test('F-8: a refused read of feature state says how to read it', () => {
+// F-8 was a refused read of feature state; since guard-permissions a script that only names it is not refused.
+test('F-8: a script that reads feature state is not refused', () => {
   const r = makeRepo()
   r.sdlc('init', 'demo')
   const got = r.tool('Bash', { command: `node -e "console.log(require('fs').readFileSync('specs/demo/state.json','utf8'))"` })
-  assert.equal(got.decision, 'deny')
-  assert.match(got.reason, /To read a feature's state, run "sdlc status <feature> --json" or use the Read tool/)
+  assert.equal(got.decision, 'allow')
 })
 
 test('F-23: an open finding whose line is past the end of its file is stale; a fixed one keeps its history', () => {
