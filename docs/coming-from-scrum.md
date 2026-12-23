@@ -34,7 +34,7 @@ Work lives on an ordinary git branch named by convention: `feature/`, `bugfix/`,
 
 ## A first week
 
-1. Day 1: `sdlc init-repo`, commit what it adds on a branch, and merge it. Check `gateCommand` in `.ai-sdlc/config.json` runs your tests.
+1. Day 1: `sdlc init-repo --ci`, commit what it adds on a branch, and merge it. Check `gateCommand` in `.ai-sdlc/config.json` runs your tests.
 2. Take a small bug from your sprint as a bug (light lane, bug kind). It is the shortest path and shows the whole loop.
 3. Then a small story into the light lane, pasting the story as it is in your tracker.
 4. Leave the full lane for work that changes data or needs a design review.
