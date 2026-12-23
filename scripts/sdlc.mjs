@@ -620,6 +620,11 @@ const commands = {
       return out
     }
     if (state.stage < 4) fail(`${feature} is at ${STAGES[state.stage].name}: ship runs Build and Verify only.`)
+    // Ship commits only the spec folder, so a change left uncommitted would go up as a PR with a spec and
+    // no code, and its checks would pass on nothing (thread-verbs-code).
+    const loose = git('status --porcelain --untracked-files=all', dir).split(/\r?\n/).filter(Boolean)
+      .map(l => l.trim().replace(/^\S{1,2}\s+/, '').replace(/^.* -> /, '').replace(/^"|"$/g, '')).filter(f => !f.startsWith(`${cfg.specsDir}/`))
+    if (loose.length) fail(`Commit the change before ship: it commits only ${cfg.specsDir}/${feature}/, and these are not committed:\n${loose.map(f => `- ${f}`).join('\n')}`)
     console.log(step('gate', feature).split('\n').pop())
     for (let i = 0; i < 3 && !readState(dir, feature).closedAt; i++) console.log(step('request', feature).split('\n').pop())
     if (!readState(dir, feature).closedAt) fail(`${feature} did not complete Verify; run "sdlc request ${feature}" to see why.`)

@@ -57,6 +57,26 @@ test('item 11: sdlc ship runs the gate, passes Build and Verify on checks and co
   assert.match(out.out, /pr demo|https:\/\//, 'it goes on to open the PR')
 })
 
+test('sdlc ship refuses while the change itself is not committed, so a PR never goes up with only its spec', () => {
+  const r = makeRepo('task/demo')
+  const gate = switchableGate(r)
+  r.config({ gateCommand: 'node gate.cjs' })
+  r.sdlc('task', 'demo')
+  r.fill('specs/demo/task.md', ['## Summary', '## Change', '## Why', '## Behaviour change', '## Test results'], PRE)
+  gate.green()
+  r.git('add', '-A')
+  r.git('commit', '-q', '-m', 'work')
+  r.remote()
+  r.put('src/fix.js', 'module.exports = 1\n')
+  r.sdlc('gate', 'demo')
+  r.setState('demo', { stages: { 4: { enteredAt: hoursAgo(1) } } })
+  r.sdlc('review', 'demo')
+  const out = r.sdlc('ship', 'demo')
+  assert.notEqual(out.status, 0, out.out)
+  assert.match(out.out, /src\/fix\.js/)
+  assert.equal(r.state('demo').closedAt, undefined, 'nothing moved on')
+})
+
 test('item 10: changelog fragments fold into the Unreleased section and are removed', () => {
   const r = makeRepo()
   r.put('CHANGELOG.md', '# Changelog\n\n## [Unreleased]\n\n- **Old entry.**\n\n## [1.0.0]\n')
