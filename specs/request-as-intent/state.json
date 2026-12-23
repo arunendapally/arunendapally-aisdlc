@@ -1,52 +1,68 @@
 {
   "feature": "request-as-intent",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-h1uwkf",
   "createdAt": "2026-12-23T16:02:17.324Z",
   "stages": {
     "4": {
-      "enteredAt": "2026-12-23T16:02:17.324Z"
+      "enteredAt": "2026-12-23T16:02:17.324Z",
+      "leftAt": "2026-12-23T17:56:07.310Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-23T17:56:07.310Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-23T17:56:06.970Z",
+      "approvedAt": "2026-12-23T17:56:06.970Z",
+      "auto": true,
+      "fingerprint": "1e867a589cd672f3"
+    }
+  },
   "retries": {},
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-23T16:06:09.694Z",
+  "updatedAt": "2026-12-23T17:56:21.452Z",
   "gateRuns": {
     "4": {
       "ok": true,
-      "count": 494,
-      "at": "2026-12-23T16:06:05.961Z",
-      "tree": "6bfc783d5423cebc",
+      "count": 505,
+      "at": "2026-12-23T17:56:05.035Z",
+      "tree": "ef4d90fc6c031910",
       "runs": 1,
       "runtime": "v22.23.5"
     }
   },
-  "baseline": 494,
+  "baseline": 505,
   "baselineRuntime": "v22.23.5",
   "proofBase": "7633c66d9860076b8e6d40a2ae41f5f53e09dce9",
   "proof": {
     "ok": true,
     "problems": [],
-    "base": "7633c66",
+    "base": "f3dbba6",
     "files": {
-      "tests/request-as-intent.test.mjs": "a4d78216a0ab77f1"
+      "tests/request-as-intent.test.mjs": "eac8c04a57cd04bc",
+      "tests/no-spec-code.test.mjs": "80292b360d04c46b"
     },
     "acs": [
       "the repro"
     ],
     "perTest": false,
-    "at": "2026-12-23T16:06:08.912Z"
+    "at": "2026-12-23T17:56:21.417Z"
   },
   "lock": {
     "files": {
-      "tests/request-as-intent.test.mjs": "a4d78216a0ab77f1"
+      "tests/request-as-intent.test.mjs": "eac8c04a57cd04bc",
+      "tests/no-spec-code.test.mjs": "80292b360d04c46b"
     },
-    "at": "2026-12-23T16:06:08.912Z"
+    "at": "2026-12-23T17:56:21.417Z"
   },
   "lastPacketHead": "7633c66",
-  "ledgerIds": []
+  "ledgerIds": [],
+  "sizeChecked": 111
 }

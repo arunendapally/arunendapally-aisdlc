@@ -32,6 +32,15 @@ Removed, skipped or quarantined: none
 
 <!-- Written by the pre-reviewer agent before any human looks. -->
 
+Risk: high. This changes where a feature's intent comes from, and the intent is what a person's review trusts.
+
+Look first at:
+- scripts/lib.mjs recordRequests: what counts as a person's request (thread wake, relay cited entries outside the note, plain prompts) and what is dropped (sdlc lines, secrets, replies under 5 words).
+- scripts/hooks/pre-tool.mjs: the kept requests file is refused to the Write tool from any checkout, to shell writes and to inline programs (F1, the one blocker, fixed).
+- scripts/hooks/stop.mjs noSpecCode: runs on Stop only, once per branch, base from baseCommit.
+
+Two findings are wontfix with reasons in review.md: F4 (plain prompts count as the git user's, the rule fromPerson already uses) and F5 (reminders with attributes keep nothing, which fails safe).
+
 ## Not verified
 
 A live thread or relay prompt through the hook: the tests build wakes and relays in the shapes this thread receives, but the synced plugin here is the released one.
