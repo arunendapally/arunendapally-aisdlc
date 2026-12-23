@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { STAGES, root, git, loadConfig, readState, writeState, missingHeadings, isFrozen, createFeature, copyTemplate,
-  readTrust, writeTrust, promotable, readStdin, audit, lessonPaid, overduePostmortems, parseIntent, INTENT_PARTS, runtimePath, featureDir, setCheck, shapeOf, laneName, fromPerson } from '../lib.mjs'
+  readTrust, writeTrust, promotable, readStdin, audit, lessonPaid, overduePostmortems, parseIntent, INTENT_PARTS, runtimePath, featureDir, setCheck, shapeOf, laneName, fromPerson, personMessage } from '../lib.mjs'
 import { advanceFeature, gateFingerprint } from '../loop.mjs'
 
 const input = readStdin()
@@ -16,7 +16,12 @@ if (/^\s*<agent-message\b/.test(raw)) process.exit(0)
 // The app may put <system-reminder> blocks before what the person typed. Whole blocks, opening and
 // closing on lines of their own, are dropped, so a command inside one, or after an indented closing tag
 // quoted inside one, is never recorded.
-const text = raw.replace(/^(\s*<system-reminder>\n[\s\S]*?\n<\/system-reminder>[ \t]*(\n|$))+/, '').trim()
+const prompt = raw.replace(/^(\s*<system-reminder>\n[\s\S]*?\n<\/system-reminder>[ \t]*(\n|$))+/, '').trim()
+// In a Claude project thread a person's message arrives wrapped in a <wake>. When the person sent it
+// (fromPerson), the command is read from their own message alone, never from the rest of the wake
+// (thread-typed-verbs); anything else in a wake keeps the whole text, so it records nothing.
+const said = fromPerson(prompt) ? personMessage(prompt) : null
+const text = said?.text ?? prompt
 const say = msg => {
   console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: `[ai-sdlc] ${msg}` } }))
   process.exit(0)
@@ -57,7 +62,9 @@ if (!m) {
 const [, verb, feature, stageText, note] = m
 // A decision about a feature is recorded where its work lives (unattended-runs R9), typed or clicked.
 dir = featureDir(dir, feature)
-const who = git('config user.name', dir) || process.env.USERNAME || process.env.USER || 'unknown human'
+// The thread's sender, else the git user. Not the process environment: its values must never reach
+// the hook's output (CodeQL js/clear-text-logging).
+const who = said?.author || git('config user.name', dir) || 'unknown human'
 
 // Earned autonomy: a human promotes a gate that has earned it, or demotes any gate.
 if (verb === 'trust' || verb === 'distrust') {
