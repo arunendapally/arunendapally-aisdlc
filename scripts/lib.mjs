@@ -144,7 +144,7 @@ export const DEFAULT_CONFIG = {
   // The branch a new piece of work gets (branch-convention): {slug} is its name, {ticket} the tracker id
   // from --ticket or --issue, dropped with its separator when there is none. A repo sets its own.
   branchNames: { full: 'feature/{ticket}-{slug}', light: 'feature/{ticket}-{slug}', bug: 'bugfix/{ticket}-{slug}', task: 'chore/{ticket}-{slug}', hotfix: 'hotfix/{ticket}-{slug}' },
-  denyPaths: ['.ai-sdlc/**', '.claude/settings*.json', '**/.env', '**/.env.*', '**/*.pem', '**/*.key', '**/id_rsa*', '**/*.tfstate', '**/*.tfstate.*'],
+  denyPaths: ['.ai-sdlc/**', '.git/ai-sdlc/**','.claude/settings*.json', '**/.env', '**/.env.*', '**/*.pem', '**/*.key', '**/id_rsa*', '**/*.tfstate', '**/*.tfstate.*'],
   askPaths: ['.github/workflows/**', '.github/CODEOWNERS', 'CODEOWNERS', '.claude/agents/**', '.claude/hooks/**', '.mcp.json'],
   highRiskPaths: ['**/auth/**', '**/payments/**', '**/migrations/**', 'infra/**', 'terraform/**'],
   deployPatterns: ['vercel\\b.*(--prod|--target[= ]production|\\bpromote\\b|\\balias\\b)', 'terraform\\s+apply', 'netlify\\s+deploy\\b.*--prod', 'fly(ctl)?\\s+deploy\\b',
@@ -489,7 +489,7 @@ export function parseIntent(text) {
 
 // The PRD's "## Intent" section, written from what the person typed, replacing whatever was there.
 export function withIntent(prdText, intent) {
-  const block = `## Intent\n\n<!-- Typed by ${intent.by} on ${intent.at.slice(0, 10)}${intent.inheritedFrom ? ` for ${intent.inheritedFrom}, and carried over to this slice of the same capability` : ''}. Only a person changes it: sdlc intent <feature> change: ...; smallest: ...; drop if: ... -->\n\n${INTENT_PARTS.map(([k, label]) => `- ${label}: ${intent[k]}`).join('\n')}\n`
+  const block = `## Intent\n\n<!-- ${intent.from === 'request' ? `Taken from ${intent.by}'s request` : `Typed by ${intent.by}`} on ${String(intent.at).slice(0, 10)}${intent.inheritedFrom ? ` for ${intent.inheritedFrom}, and carried over to this slice of the same capability` : ''}. Only a person changes it: sdlc intent <feature> change: ...; smallest: ...; drop if: ... -->\n\n${INTENT_PARTS.map(([k, label]) => `- ${label}: ${intent[k]}`).join('\n')}\n`
   const lines = prdText.replace(/\r\n/g, '\n').split('\n')
   const at = lines.findIndex(l => l.trim() === '## Intent')
   if (at !== -1) {
@@ -801,10 +801,47 @@ export function fromPerson(text) {
 export function personMessage(text) {
   const m = text.trim().match(/<message\b(?=[^>]*\btrigger="true")([^>]*)>([\s\S]*?)<\/message>/)
   if (!/^<wake\b/.test(text.trim()) || !m) return null
-  const unescape = s => s.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+  return { text: unescapeXml(m[2]).trim(), author: unescapeXml(m[1].match(/\bauthor="([^"]*)"/)?.[1] ?? '') }
+}
+
+export function unescapeXml(s) {
+  return s.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
     .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
-  return { text: unescape(m[2]).trim(), author: unescape(m[1].match(/\bauthor="([^"]*)"/)?.[1] ?? '') }
+}
+
+// Shapes of a secret: a line that holds one is never kept or finished with.
+export const SECRET = /(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|sk-[A-Za-z0-9_-]{32,})/
+
+// The last requests people made in this repo, newest first, in their own words (request-as-intent). The
+// prompt hook writes them: a person's own message, or a message of theirs the server copied into a
+// relay (a <cited author="user"> inside the relay, never inside its note). A relay's own words, an
+// agent's and a system note's are never kept. A short reply ("yes", "carry on") is not a request, a
+// request asked again moves to the top, and a message holding a secret is not kept.
+export const REQUESTS_KEPT = 30
+export const REQUEST_MIN_WORDS = 5
+export function requestsFile(dir) {
+  return runtimePath(dir, 'person-requests.json')
+}
+export function readRequests(dir) {
+  try { return JSON.parse(fs.readFileSync(requestsFile(dir), 'utf8')) } catch { return [] }
+}
+export function recordRequests(dir, prompt, own = []) {
+  if (!fs.existsSync(configFile(dir))) return
+  const relay = /^\s*(<system-[a-z]+\b[^>]*>[\s\S]*?<\/system-[a-z]+>\s*)*<coordinator-relay>/.test(prompt)
+    ? prompt.replace(/<note>[\s\S]*?(<\/note>|$)/g, '') : ''
+  const cited = [...relay.matchAll(/<cited\b([^>]*\bauthor="user"[^>]*)>([\s\S]*?)<\/cited>/g)]
+    .map(([, attrs, body]) => ({ text: unescapeXml(body).trim(), author: unescapeXml(attrs.match(/\bname="([^"]*)"/)?.[1] ?? ''), at: attrs.match(/\bat="([^"]*)"/)?.[1] }))
+  const fresh = [...own, ...cited].filter(r => r.text && !/^sdlc\s/i.test(r.text) && !SECRET.test(r.text)
+    && r.text.split(/\s+/).length >= REQUEST_MIN_WORDS)
+  if (!fresh.length) return
+  let kept = readRequests(dir)
+  for (const r of fresh) {
+    const by = r.author || 'unknown human'
+    kept = [{ text: r.text, by, at: r.at ?? new Date().toISOString() }, ...kept.filter(k => !(k.text === r.text && k.by === by))]
+  }
+  fs.mkdirSync(path.dirname(requestsFile(dir)), { recursive: true })
+  fs.writeFileSync(requestsFile(dir), JSON.stringify(kept.slice(0, REQUESTS_KEPT), null, 2) + '\n')
 }
 
 export function readStdin() {

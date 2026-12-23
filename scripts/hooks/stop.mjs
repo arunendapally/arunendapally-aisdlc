@@ -2,9 +2,7 @@
 // checked, so text that was already there is left alone. House style is checked when a file is written.
 import fs from 'node:fs'
 import path from 'node:path'
-import { root, git, readStdin } from '../lib.mjs'
-
-const SECRET = /(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|sk-[A-Za-z0-9_-]{32,})/
+import { root, git, readStdin, configFile, loadConfig, listFeatures, runtimePath, baseCommit, SECRET } from '../lib.mjs'
 
 const input = readStdin()
 if (input.stop_hook_active) process.exit(0)
@@ -30,4 +28,34 @@ for (const [f, line] of added) {
 if (problems.length) {
   const unique = [...new Set(problems)].slice(0, 20)
   console.log(JSON.stringify({ decision: 'block', reason: `[ai-sdlc] Fix before finishing:\n- ${unique.join('\n- ')}` }))
+  process.exit(0)
+}
+
+// Code on a branch that no open work lists (no-spec-code): said once per branch, so the agent opens the
+// work or tells the person why it has none. Only in a repo that runs ai-sdlc, never on a protected branch.
+const noSpec = noSpecCode()
+if (noSpec) console.log(JSON.stringify({ decision: 'block', reason: noSpec }))
+
+function noSpecCode() {
+  // The main session's stop only: a subagent's would spend the once-per-branch message where nobody acts on it.
+  if (input.hook_event_name === 'SubagentStop' || !fs.existsSync(configFile(dir))) return null
+  const cfg = loadConfig(dir)
+  const branch = git('rev-parse --abbrev-ref HEAD', dir)
+  if (!branch || branch === 'HEAD' || cfg.protectedBranches.includes(branch)) return null
+  const file = runtimePath(dir, 'no-spec-said.json')
+  let said = {}
+  try { said = JSON.parse(fs.readFileSync(file, 'utf8')) } catch {}
+  if (said[branch]) return null
+  if (listFeatures(dir).some(s => s.branch === branch && !s.closedAt)) return null
+  const base = baseCommit(dir, cfg)
+  const changed = [
+    ...(base ? git(`diff --name-only ${base}`, dir).split('\n') : []),
+    ...git('ls-files --others --exclude-standard', dir).split('\n'),
+  ].filter(Boolean)
+  const docs = f => f.startsWith(`${cfg.specsDir}/`) || f.startsWith('.ai-sdlc/') || /^(docs|knowledge|changelog\.d)\//.test(f) || /\.(md|txt)$/i.test(f)
+  const code = [...new Set(changed.filter(f => !docs(f)))]
+  if (!code.length) return null
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, JSON.stringify({ ...said, [branch]: new Date().toISOString() }, null, 2) + '\n')
+  return `[ai-sdlc] ${branch} changes code with no open spec (${code.slice(0, 5).join(', ')}${code.length > 5 ? ', ...' : ''}). Open the work for it (sdlc init, bug or task) so the gates and the PR review see it, or tell the person why this change needs none. Said once for this branch.`
 }

@@ -1,0 +1,52 @@
+{
+  "feature": "request-as-intent",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-h1uwkf",
+  "createdAt": "2026-12-23T16:02:17.324Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-23T16:02:17.324Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [
+    "bug"
+  ],
+  "updatedAt": "2026-12-23T16:06:09.694Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 494,
+      "at": "2026-12-23T16:06:05.961Z",
+      "tree": "6bfc783d5423cebc",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 494,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "7633c66d9860076b8e6d40a2ae41f5f53e09dce9",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "7633c66",
+    "files": {
+      "tests/request-as-intent.test.mjs": "a4d78216a0ab77f1"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-23T16:06:08.912Z"
+  },
+  "lock": {
+    "files": {
+      "tests/request-as-intent.test.mjs": "a4d78216a0ab77f1"
+    },
+    "at": "2026-12-23T16:06:08.912Z"
+  },
+  "lastPacketHead": "7633c66",
+  "ledgerIds": []
+}

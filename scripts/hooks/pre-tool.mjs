@@ -166,6 +166,9 @@ const repoAt = p => {
 let at = dir
 let cwdNow = input.cwd ?? dir
 const file = WRITES.includes(tool) ? path.resolve(dir, ti.file_path ?? ti.notebook_path ?? '') : ''
+// The plugin's runtime state lives in the shared .git of the main checkout, outside a worktree, so it is
+// judged by its own path: the kept requests there are a person's words (request-as-intent).
+if (file && /[\\/]\.git[\\/]ai-sdlc([\\/]|$)/i.test(file)) deny(`${file} is the plugin's own state (what people asked for, denials). Agents cannot write it.`, 'guardrail-file')
 if (file && outside(file)) {
   const other = repoAt(path.dirname(file))
   if (!other || !['.ai-sdlc', 'specs'].some(d => fs.existsSync(path.join(other, d)))) process.exit(0)
@@ -336,7 +339,8 @@ if (tool === 'Bash' || tool === 'PowerShell') {
   // (guard-permissions): naming one to stage, commit, grep or describe it is normal work, and the PR shows it.
   // settings.json only as a name of its own: .NET's appsettings.json is not Claude's settings.
   // Paths, not words: PAUSED and BUDGET_FROZEN live under .ai-sdlc (ADR-0009).
-  const guardrail = /(state\.json|\.ai-sdlc|(^|[^\w.-])settings(\.local)?\.json|\.github[\\/]workflows|CODEOWNERS)/i
+  // person-requests.json holds what people asked for, so writing it would forge a person's intent (request-as-intent).
+  const guardrail = /(state\.json|\.ai-sdlc|person-requests\.json|(^|[^\w.-])settings(\.local)?\.json|\.github[\\/]workflows|CODEOWNERS)/i
   const SIMPLE_WRITER = /^(sed|cp|mv|rm|tee|touch|truncate|echo|printf|cat|Copy-Item|Move-Item|Remove-Item|Set-Content|Add-Content|Out-File)(\s|$)/i
   // A target is judged where it lands, so "cd .ai-sdlc && echo {} > config.json" is the config it writes.
   const lands = t => [t, relPath(dir, path.resolve(cwdNow, t))]
@@ -371,7 +375,8 @@ if (tool === 'Bash' || tool === 'PowerShell') {
     const sedTarget = SIMPLE_WRITER.test(p.text) && new RegExp(`(^|[^A-Za-z])[we]\\s*\\S*${guardrail.source}`, 'i').test(p.text)
     // A program's targets cannot be seen, so a program that names Claude's own settings is judged on that name:
     // an agent loosening its permissions takes effect before any review (guard-permissions, Never 1).
-    const settingsProgram = (inlineProgram(p) || p.unsure) && /\.claude[\\/]+settings(\.local)?\.json/i.test([p.text, ...p.heredocs.map(h => h.body)].join('\n'))
+    // The kept requests are judged the same way: a program that writes them would forge a person's intent.
+    const settingsProgram = (inlineProgram(p) || p.unsure) && /\.claude[\\/]+settings(\.local)?\.json|person-requests\.json|\.git[\\/]+ai-sdlc\b/i.test([p.text, ...p.heredocs.map(h => h.body)].join('\n'))
     if (settingsProgram || sedTarget || [target, ...shellWrites(p.text)].some(t => t && !t.startsWith('-') && lands(t).some(l => guardrail.test(l)))) deny(`"${c.slice(0, 60)}" writes a feature state, guardrail, settings, CI or ownership file. Change feature state through sdlc.mjs; a person edits the rest.`, 'guardrail-command')
   }
   const single = !/[;&|`$<>]/.test(c.replace(/^node\s+"[^"]*"/, 'node x'))

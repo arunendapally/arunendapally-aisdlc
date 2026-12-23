@@ -6,7 +6,7 @@ import path from 'node:path'
 import os from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
-import { STAGES, root, git, gitOk, branchName, loadConfig, readState, writeState, listFeatures, missingHeadings, isFrozen, destructiveMigrations,
+import { readRequests, STAGES, root, git, gitOk, branchName, loadConfig, readState, writeState, listFeatures, missingHeadings, isFrozen, destructiveMigrations,
   stageSpec, section, stripComments, matches, changedFiles, changedLines, createFeature, copyTemplate, TEMPLATES, overdueGates, overduePostmortems,
   KINDS, trustedGates, promotable, readTrust, writeTrust, lessonPaid, lessonProblem, lessonsOwed, audit, withIntent, INTENT_PARTS, autonomy, designDoc, BRANCH_AUTO, branchAutoBlock, overviewFile, decisionProblems, openDoneItems, slicesOf, roadmapProblems, LANES, shapeOf, laneName, baseCommit, baseRef, configFile, codeTree, mainWorktree, relPath, detectChecks, setCheck } from './lib.mjs'
 import { check, conformance, OKF_VERSION, relevant, writeIndex } from './knowledge.mjs'
@@ -358,15 +358,32 @@ const goBack = (state, [back, name, what], cfg = loadConfig(dir)) => {
   return `${what[0].toUpperCase()}${what.slice(1)} has changed since ${name} was approved, so ${feature} goes back to ${name}. ${next} Tests already written stay.`
 }
 
+// A request the prompt hook kept (newest is 1) as an intent; the parts a request does not state say so.
+const NOT_STATED = 'not stated in the request'
+const requestIntent = n => {
+  if (n === undefined) return null
+  const r = readRequests(dir)[Number(n) - 1]
+  if (!/^[1-9]\d*$/.test(n) || !r) fail(`No request ${n}. "sdlc requests" lists what people asked for in this repo, newest first.`)
+  return { change: r.text, smallest: NOT_STATED, dropIf: NOT_STATED, by: r.by, at: r.at, from: 'request' }
+}
+
 // The gates waiting on a person, oldest first (agile change 3): the human queue is the constraint.
 const gateQueue = () => listFeatures(dir).filter(s => !s.closedAt && s.gates[s.stage]?.status === 'waiting')
   .sort((a, b) => Date.parse(a.gates[a.stage].requestedAt) - Date.parse(b.gates[b.stage].requestedAt))
 
 const commands = {
+  // What people asked for in this repo, newest first, as the prompt hook kept it (request-as-intent).
+  requests() {
+    const all = readRequests(dir)
+    if (!all.length) return console.log('No requests kept yet: the prompt hook keeps what a person asks for in this repo.')
+    all.forEach((r, i) => console.log(`${i + 1}. ${r.by}, ${String(r.at).slice(0, 16)}: ${r.text.replace(/\s+/g, ' ').slice(0, 200)}`))
+    console.log('Start work with one as its intent: sdlc init <slug> --request <n>')
+  },
+
   // Create a feature at stage 1, in the light lane unless --full. Starting full is always allowed
   // (it only adds the Design gate); only a human moves a feature from full to light ("sdlc lane").
   init() {
-    if (!feature || !/^[a-z0-9][a-z0-9-]*$/.test(feature)) fail('Usage: sdlc init <feature-slug> [--full] [--kind a,b] [--branch <name>] [--capability <capability>]')
+    if (!feature || !/^[a-z0-9][a-z0-9-]*$/.test(feature)) fail('Usage: sdlc init <feature-slug> [--full] [--kind a,b] [--branch <name>] [--capability <capability>] [--request <n>]')
     if (readState(dir, feature)) fail(`Feature "${feature}" already exists.`)
     if (isFrozen(dir)) fail('The error budget is spent, so new features wait until a human unfreezes it. Bug, hotfix and reliability tasks stay open (sdlc bug, sdlc task).')
     // An optional WIP limit a person sets: new features wait while that many gates wait on a person.
@@ -381,17 +398,22 @@ const commands = {
     // A capability's intent is given once (unattended-runs R7): a new slice starts with the words a person
     // gave another slice, marked as carried over. One carried over is never carried again.
     const given = capability && listFeatures(dir).find(s => s.capability === capability && s.intent && !s.intent.inheritedFrom)
+    // The person's own request as the intent (request-as-intent): the prompt hook kept it in their words, so
+    // the agent only picks which one asked for this work, and nobody types a line for it.
+    const asked = requestIntent(flag('request'))
     const start = startBranch(lane)
-    const state = createFeature(dir, { feature, lane, branch: start.branch, extra: { kinds: kinds(), ...(capability ? { capability } : {}), ...(given ? { intent: { ...given.intent, inheritedFrom: given.feature } } : {}) } })
+    const intent = asked ?? (given ? { ...given.intent, inheritedFrom: given.feature } : null)
+    const state = createFeature(dir, { feature, lane, branch: start.branch, extra: { kinds: kinds(), ...(capability ? { capability } : {}), ...(intent ? { intent } : {}) } })
     const prd = copyTemplate(dir, feature, 'prd.md')
     const feat = copyTemplate(dir, feature, 'acceptance.feature')
     // The script writes the line: the PRD itself waits for the person's intent.
     if (capability) fs.writeFileSync(path.join(dir, prd), fs.readFileSync(path.join(dir, prd), 'utf8').replace(/^(# PRD: .*\n)/, `$1\nCapability: ${capability} (${slices})\n`))
     if (capability) copyTemplate(dir, capability, 'architecture-overview.md')
     scaffoldKinds(state)
-    if (given) audit(dir, { event: 'intent-carried', feature, from: given.feature, by: given.intent.by })
+    if (asked) audit(dir, { event: 'intent-from-request', feature, by: asked.by, change: asked.change })
+    else if (given) audit(dir, { event: 'intent-carried', feature, from: given.feature, by: given.intent.by })
     if (capability) for (const p of roadmapProblems(fs.readFileSync(path.join(dir, slices), 'utf8'))) console.log(`Warning: ${slices}: ${p}`)
-    console.log(`Created ${feature} at Define, ${lane} lane${kindNote()}. Write ${prd} and ${feat}; one approval covers both. ${requestChecks(state)}${given ? ` Its intent is carried over from ${given.feature}, in ${given.intent.by}'s words.` : ''}${start.go()}`)
+    console.log(`Created ${feature} at Define, ${lane} lane${kindNote()}. Write ${prd} and ${feat}; one approval covers both. ${requestChecks(state)}${asked ? ` Its intent is ${asked.by}'s request, in their words: "${asked.change}".` : given ? ` Its intent is carried over from ${given.feature}, in ${given.intent.by}'s words.` : ''}${start.go()}`)
     closeMergedQuietly(feature)
   },
 

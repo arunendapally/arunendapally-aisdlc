@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { STAGES, root, git, loadConfig, readState, writeState, missingHeadings, isFrozen, createFeature, copyTemplate,
-  readTrust, writeTrust, promotable, readStdin, audit, lessonPaid, overduePostmortems, parseIntent, INTENT_PARTS, runtimePath, featureDir, setCheck, shapeOf, laneName, fromPerson, personMessage } from '../lib.mjs'
+  readTrust, writeTrust, promotable, readStdin, audit, lessonPaid, overduePostmortems, parseIntent, INTENT_PARTS, runtimePath, featureDir, setCheck, shapeOf, laneName, fromPerson, personMessage, recordRequests } from '../lib.mjs'
 import { advanceFeature, gateFingerprint } from '../loop.mjs'
 
 const input = readStdin()
@@ -39,6 +39,10 @@ if (fs.existsSync(denialsFile) && fromPerson(text)) {
     fs.rmSync(denialsFile, { force: true })
   }
 }
+
+// What a person asked for, in their words, so work can start with it as the intent and nobody types a
+// line for it (request-as-intent). Only a person's own message, or one the server copied into a relay.
+recordRequests(dir, prompt, said ? [{ ...said }] : !prompt.startsWith('<') ? [{ text, author: git('config user.name', dir) }] : [])
 
 // The gate or proof command, typed in the chat or clicked (#76): a person's to set, as in their terminal.
 const check = text.match(/^sdlc\s+(gate|proof)-command\s+(\S[\s\S]*)$/i)
