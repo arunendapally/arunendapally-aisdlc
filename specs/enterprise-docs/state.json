@@ -10,7 +10,8 @@
       "leftAt": "2026-12-23T17:57:13.094Z"
     },
     "5": {
-      "enteredAt": "2026-12-23T17:57:13.094Z"
+      "enteredAt": "2026-12-23T17:57:13.094Z",
+      "leftAt": "2026-12-23T17:59:53.353Z"
     }
   },
   "gates": {
@@ -21,18 +22,34 @@
       "approvedAt": "2026-12-23T17:57:12.850Z",
       "auto": true,
       "fingerprint": "5896e1f879bf7d77"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-23T17:59:52.899Z",
+      "approvedAt": "2026-12-23T17:59:52.899Z",
+      "auto": true,
+      "fingerprint": "5896e1f879bf7d77"
     }
   },
   "retries": {},
   "kinds": [
     "task"
   ],
-  "updatedAt": "2026-12-23T17:57:15.031Z",
+  "updatedAt": "2026-12-23T17:59:53.353Z",
   "gateRuns": {
     "4": {
       "ok": true,
       "count": 492,
       "at": "2026-12-23T17:57:11.576Z",
+      "tree": "a606e44425051512",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 492,
+      "at": "2026-12-23T17:59:50.913Z",
       "tree": "a606e44425051512",
       "runs": 1,
       "runtime": "v22.23.5"
@@ -43,14 +60,39 @@
   "proofBase": "f3dbba6b6dd872c409fd567c818f24bbf3283391",
   "sizeChecked": 50,
   "riskTier": "medium",
-  "lastPacketHead": "d505030",
+  "lastPacketHead": "f2560ec",
   "ledgerIds": [],
   "reviewRounds": 1,
-  "lastRefusal": {
-    "stage": 5,
-    "at": "2026-12-23T17:57:15.031Z",
-    "reasons": [
-      "the pre-review says \"Risk: low\", but the change is medium: it changes code (images/ai-sdlc-flow.svg)"
-    ]
-  }
+  "reviewedSha": "f2560ecd1658fa78994697a3608271feb416e147",
+  "reviewedFiles": [
+    "README.md",
+    "changelog.d/enterprise-docs.md",
+    "docs/README.md",
+    "docs/coming-from-scrum.md",
+    "docs/enterprise-adoption.md",
+    "docs/getting-started.md",
+    "docs/org-ai-sdlc-process.md",
+    "docs/other-agents.md",
+    "docs/security-and-governance.md",
+    "docs/story.md",
+    "images/ai-sdlc-flow.svg",
+    "specs/enterprise-docs/review-packet.md",
+    "specs/enterprise-docs/review.md",
+    "specs/enterprise-docs/state.json",
+    "specs/enterprise-docs/task.md"
+  ],
+  "reviewedHashes": {
+    "README.md": "c825410855c2a274",
+    "changelog.d/enterprise-docs.md": "dbaeab8f0e6851aa",
+    "docs/README.md": "3cb54ace52ab5867",
+    "docs/coming-from-scrum.md": "302be51afcf7fd49",
+    "docs/enterprise-adoption.md": "6d6494a202a20fff",
+    "docs/getting-started.md": "6a236a2fb313ade5",
+    "docs/org-ai-sdlc-process.md": "bfa51bf0f8ae0397",
+    "docs/other-agents.md": "e54aa5df248e0c7c",
+    "docs/security-and-governance.md": "03af397b7c2ea545",
+    "docs/story.md": "678b85aa478237bc",
+    "images/ai-sdlc-flow.svg": "a52ccdfbf1a547d9"
+  },
+  "closedAt": "2026-12-23T17:59:53.353Z"
 }
