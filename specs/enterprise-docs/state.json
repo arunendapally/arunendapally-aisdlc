@@ -1,18 +1,56 @@
 {
   "feature": "enterprise-docs",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-x41m8m",
   "createdAt": "2026-12-20T07:59:25.662Z",
   "stages": {
     "4": {
-      "enteredAt": "2026-12-20T07:59:25.662Z"
+      "enteredAt": "2026-12-20T07:59:25.662Z",
+      "leftAt": "2026-12-23T17:57:13.094Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-23T17:57:13.094Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-23T17:57:12.850Z",
+      "approvedAt": "2026-12-23T17:57:12.850Z",
+      "auto": true,
+      "fingerprint": "5896e1f879bf7d77"
+    }
+  },
   "retries": {},
   "kinds": [
     "task"
   ],
-  "updatedAt": "2026-12-20T07:59:25.664Z"
+  "updatedAt": "2026-12-23T17:57:15.031Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 492,
+      "at": "2026-12-23T17:57:11.576Z",
+      "tree": "a606e44425051512",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    }
+  },
+  "baseline": 492,
+  "baselineRuntime": "v22.23.5",
+  "proofBase": "f3dbba6b6dd872c409fd567c818f24bbf3283391",
+  "sizeChecked": 50,
+  "riskTier": "medium",
+  "lastPacketHead": "d505030",
+  "ledgerIds": [],
+  "reviewRounds": 1,
+  "lastRefusal": {
+    "stage": 5,
+    "at": "2026-12-23T17:57:15.031Z",
+    "reasons": [
+      "the pre-review says \"Risk: low\", but the change is medium: it changes code (images/ai-sdlc-flow.svg)"
+    ]
+  }
 }

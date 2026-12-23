@@ -35,7 +35,7 @@ Removed, skipped or quarantined: none
 
 ## Pre-review
 
-Risk: low, because only documents and an image change
+Risk: medium, because the tier check counts images/ai-sdlc-flow.svg as code; everything else is Markdown
 Open findings: 0
 Look here first: docs/security-and-governance.md:20 (would you stand behind each guard claim in front of a security reviewer?); docs/enterprise-adoption.md:30 (is this the pilot you would recommend?); README.md:81 (are you happy with how support is described?)
 Lenses run: self-review by the author session for accuracy against scripts/hooks/pre-tool.mjs, scripts/permissions.mjs, scripts/sdlc.mjs, scripts/assess.mjs, scripts/feedback.mjs and templates/repo/.github
