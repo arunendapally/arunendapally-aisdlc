@@ -23,14 +23,14 @@ These are checks a command or CI runs, so they hold whoever wrote the change.
 These live in the hooks, which only Claude Code runs. Without them, they become conventions the agent may or may not follow.
 
 - **Only a person approves a gate.** In Claude Code, the prompt hook records `sdlc approve` only when a person typed it, and the pre-tool hook refuses an agent that tries. With another agent, nothing stops it from running the approval from its shell or editing `state.json`. What remains: CI's `check-gates.mjs` and the ruleset still need a human review on GitHub before anything merges, so a forged approval cannot reach `main`; it can still skip a person at Define and Design.
-- **The guardrail files.** The pre-tool hook refuses agent writes to `.ai-sdlc/`, `state.json`, settings, CI workflows and CODEOWNERS, and pushes to `main`, force pushes and deploy commands. Elsewhere, use the agent's own permission settings and GitHub's branch protection.
+- **The guardrail files.** The pre-tool hook refuses direct agent writes to `.ai-sdlc/`, `state.json` and Claude settings, and pushes to `main`, force pushes and deploy commands; Claude Code permission rules ask before CI and CODEOWNERS edits. Elsewhere, use the agent's own permission settings and GitHub's branch protection.
 - **The refusal loop.** Counting refusals and holding the session after the second one is a hook.
 - **Reading what governs first.** The hook that refuses a whole read of a large file.
 - **The autopilot.** Running the gate after each editing turn and starting the next fix turn is a Claude Code mod.
 
 ## Setting it up for another agent
 
-1. Run `node <plugin>/scripts/sdlc.mjs init-repo` once, and set `gateCommand` (and `proofCommand`) in `.ai-sdlc/config.json`.
+1. Run `node <plugin>/scripts/sdlc.mjs init-repo --ci` once, and set `gateCommand` (and `proofCommand`) in `.ai-sdlc/config.json`.
 2. Copy `skills/org-ai-sdlc/SKILL.md` into the agent's rules file (`AGENTS.md`, `.cursor/rules`, `.github/copilot-instructions.md`) and tell it to run `node <plugin>/scripts/sdlc.mjs` for every gate.
 3. Apply `templates/repo/.github/rulesets/main.json` and the CODEOWNERS file on GitHub, and keep the `ai-sdlc-gate` workflow required. This is what keeps a person in the loop when the agent does not.
 4. Have people record approvals from their own terminal: `node <plugin>/scripts/sdlc.mjs approve <feature> <stage>` runs the same checks as the prompt hook, under their git user name.

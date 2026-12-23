@@ -71,7 +71,7 @@ A change to migrations or SQL that is not marked as data work cannot pass its ga
 - A spec changed after Define was approved goes back to Define, and a design changed after Design goes back to Design: every later request compares `prd.md` and `acceptance.feature` (and `design.md`) with what the person approved and, if they differ, returns the feature to that stage for a new approval. Agents can always send work back; only a person moves it forward. Once Build has started, a spec change instead stops and asks the person: change request (`sdlc cr <feature> <new-slug>`, a linked feature with its own estimate) or amend (`sdlc amend <feature>`, back to Define).
 - Every stage reads the same spec because a feature is one folder, `specs/<slug>/`, on one branch, recorded in its `state.json`. The commands that judge the branch's diff (`gate`, `proof`, `review`, and a Build or Verify request) refuse on any other branch.
 - Build passes on checks in every lane: the gate is green at or above the baseline, the diff is under the limit, and for a bug the repro failed first.
-- A bug fix cannot touch dependencies, schema, CI or infrastructure; the hook refuses. A hotfix can, with the on-call engineer's yes.
+- A bug fix should not touch dependencies, schema, CI or infrastructure. Since ADR-0011 no hook refuses it; the PR review judges it. A hotfix can, with the on-call engineer's yes.
 - After a hotfix ships, a postmortem is due within two days; session start and status flag it until it exists.
 - `sdlc freeze` (error budget spent) stops new features and suspends every earned promotion until `sdlc unfreeze`. Bug, hotfix and task work stays open.
 
@@ -256,7 +256,9 @@ Each gate refuses work that guesses, skips a question or hides risk, so what rea
 | Structured state for the model | mod (`$.tool.register`) | no server to run; the tool reads the repo directly |
 | Nudge a human when a review is late | mod (`$.ui.notify`), or a project thread's reminders | a native notification, or a reminder in the thread |
 
-**Pre-tool hook:** blocks push to main, force push, `--no-verify`, commits on main, merges (including `gh api` writes), deploys, publishing, `terraform apply`, rulesets, secrets, git aliases, `curl | sh`, secrets files, any command touching state, guardrails, settings, CI or CODEOWNERS (reads, `git add` and the state CLI on its own excepted), and production commands that are not read-only probes. It blocks MCP tools whose names merge, deploy, publish or change settings unless allowed. It blocks writes to guardrails, secrets, tfstate, secret-looking content, banned house-style text and `.only` tests; the plan and tasks before the spec is approved; code before Build; and bug-lane edits to dependencies, schema, CI or infra. It asks a human for CI, CODEOWNERS, agent and hook files, high-risk paths, skipped tests, and hotfix edits to dependencies.
+**Pre-tool hook:** refuses only what a PR cannot undo ([ADR-0011](adr/0011-guards-refuse-only-what-a-pr-cannot-undo.md)): pushes to main, force pushes, merges (including `gh api` writes), deploys, publishing, `terraform apply`, ruleset changes, secrets and secrets files, deletes outside the repo, `curl | sh`, direct writes to guardrail files, a command that runs a person's verb, and production commands that are not read-only probes. It blocks MCP tools whose names merge, deploy, publish or change settings unless allowed. It also refuses banned house-style text and `.only` tests, which cost one retry. Stage order, a bug's scope, edited or skipped tests and `--no-verify` are left to the gates, the proof and the PR review.
+
+**Permission rules.** `sdlc init-repo` writes Claude Code `deny` and `ask` rules into `.claude/settings.json`: the hard limits above, and a question to a person before an edit to CI, CODEOWNERS, agent and hook files and high-risk paths. What each layer covers, and what bypass mode switches off, is in [Security and governance](security-and-governance.md#what-the-guards-refuse).
 
 **Config can only tighten.** List settings in `.ai-sdlc/config.json` add to the plugin's defaults and never replace them. Agents cannot edit the file.
 
@@ -294,7 +296,7 @@ claude plugin install ai-sdlc@arunendapally-aisdlc
 claude plugin install ai-sdlc-autopilot@arunendapally-aisdlc
 ```
 
-Then, in a product repo: `sdlc init-repo` adds the repo kit (constitution, agent rules, config, knowledge folder, GitHub workflows and templates, ruleset, CODEOWNERS, C4 workspace, standards) without overwriting anything, and `sdlc worktree <light|full> <slug> [--kind bug|task]` opens work. A human then sets `gateCommand`, `proofCommand` and `gateOwners` in `.ai-sdlc/config.json`, replaces the teams in CODEOWNERS, applies the ruleset, and gives agents a GitHub App or token with no admin or bypass rights.
+Then, in a product repo: `sdlc init-repo --ci` adds the repo kit (constitution, agent rules, config, permission rules, knowledge folder, C4 workspace, standards, and with `--ci` the GitHub workflows and templates, ruleset and CODEOWNERS) without overwriting anything, and `sdlc worktree <light|full> <slug> [--kind bug|task]` opens work. A human then sets `gateCommand`, `proofCommand` and `gateOwners` in `.ai-sdlc/config.json`, replaces the teams in CODEOWNERS, applies the ruleset, and gives agents a GitHub App or token with no admin or bypass rights.
 
 **Commands:** `plan`, `define`, `design`, `build`, `verify`, `pre-review`, `bug`, `hotfix`, `task`, `learn`, `assess`, `incident`, `retro` (all `/ai-sdlc:...`), plus the mod's `/sdlc-board` and `/sdlc-autopilot`.
 
@@ -304,7 +306,7 @@ Then, in a product repo: `sdlc init-repo` adds the repo kit (constitution, agent
 
 ## How it was tested
 
-- `npm test`: 469 tests in throwaway git repos (on 0.13 plus the December 2026 changes), covering the default path, every lane end to end, each of the real failures, review convergence and approvals, every guard, the gate chain, review deadlines, PR size, pre-review, kinds, the trust ledger, the knowledge base, the CI scripts, the retro miner, escape charging, both eval runners, and every bypass the reviews found.
+- `npm test`: 492 tests in throwaway git repos (0.13 plus the December 2026 changes), covering the default path, every lane end to end, each of the real failures, review convergence and approvals, every guard, the gate chain, review deadlines, PR size, pre-review, kinds, the trust ledger, the knowledge base, the CI scripts, the retro miner, escape charging, both eval runners, and every bypass the reviews found.
 - `npm run eval:agents`: 10 agent evals, including four seeded-bug review evals; 9 of 10 passed on 0.13.0 (2026-12-19). The product owner's short brief is the flaky one: it sometimes leaves out the never-claims its definition requires. The eval stays strict.
 - `npm run eval`: 29 golden tasks, all passing, saved as the baseline; each of the five real failures in `evals/failures.json` is caught by at least one. The plugin's own CI runs the tests and the golden evals on every PR.
 - `claude plugin test .` in the ai-sdlc-autopilot repo: 7 tests of the mod against the engine's test kit: the fix loop (red, green, cap, no-change stop, pause), the system-prompt section, the board's buttons on two surfaces, and the model tool.

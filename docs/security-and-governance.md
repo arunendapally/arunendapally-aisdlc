@@ -1,60 +1,64 @@
 # Security and governance
 
-For platform, security and governance reviewers deciding whether teams may use ai-sdlc. It says what the plugin can and cannot do, where each control is enforced, what leaves the developer's machine, and what evidence each change leaves behind. Every claim points to the file that holds it, so you can check it against the version you install.
+For platform, security and governance reviewers deciding whether teams may use ai-sdlc. It says what the plugin can and cannot do, where each control is enforced, what leaves the developer's machine, and what evidence each change leaves behind. Claims name the script or decision record behind them where there is one, so you can check them against the version you install.
 
 ## In one paragraph
 
-ai-sdlc runs inside the developer's own Claude Code session, under their identity and their Claude subscription. Agents work on a feature branch and stop at a raised pull request. They cannot push or commit to a protected branch, merge, deploy, publish, run production commands, or change the gate configuration, CI or CODEOWNERS: hooks refuse those before they run, and your GitHub ruleset refuses them again for everyone. A person states the intent and decides at the PR review. Every change leaves a spec folder, a review ledger and a PR body that records what was proved and what was not verified.
+ai-sdlc runs inside the developer's own Claude Code session, under their identity and their Claude subscription. Agents work on a feature branch and stop at a raised pull request. Local guards refuse what a pull request could not undo: leaked secrets, force pushes, pushes to a protected branch, deletes outside the repo, deploys, publishes, merges and production changes. Everything a PR can undo is judged by the gates, CI and the review instead ([ADR-0011](adr/0011-guards-refuse-only-what-a-pr-cannot-undo.md)). A person states the intent and decides at the PR review. Every change leaves a spec folder, a review ledger and a PR body that records what was proved and what was not verified.
 
 ## Trust boundaries
 
 | Boundary | Who is trusted | Enforced by |
 |---|---|---|
-| The developer's machine | The developer, and the agent acting for them within the hooks | Claude Code hooks from this plugin (`hooks/hooks.json`) |
-| The feature branch | Agents may commit and push here | The pre-tool hook refuses everything outside it (protected branches, force push) |
-| The pull request | CI checks, then a person who is not the author | Required checks and the ruleset in `templates/repo/.github/` |
+| The developer's machine | The developer, and the agent acting for them within the guards | This plugin's Claude Code hooks (`hooks/hooks.json`) and the permission rules `sdlc init-repo` writes into `.claude/settings.json` |
+| The feature branch | Agents may commit and push here | The guards refuse force pushes and pushes to a protected branch |
+| The pull request | CI checks, then a person who is not the author | Required checks and the ruleset, added by `sdlc init-repo --ci` and applied by an admin |
 | The default branch, deploys, releases | Your org's people and process only | GitHub ruleset, CODEOWNERS, your deploy pipeline. The plugin never acts here ([ADR-0008](adr/0008-the-plugin-stops-at-a-raised-pr.md)) |
 
-The hooks make a breach fail early and explain itself. **GitHub is the enforcement.** The hooks match commands and paths, so a determined agent could find a way round them locally; it still cannot get a change onto your default branch without the ruleset's required checks and a human approval.
+The local guards make a breach fail early and explain itself. **GitHub is the enforcement.** The guards match commands and paths, so a determined agent could find a way round them locally. With the ruleset applied, and no bypass rights on the identity the agent uses, a change still cannot reach your default branch without the required checks and another person's approval. Until an admin applies the ruleset, that protection does not exist: the plugin cannot turn it on for you.
 
 ## What the guards refuse
 
-The pre-tool hook (`scripts/hooks/pre-tool.mjs`) runs before every Bash, PowerShell, file, web, agent, skill and MCP tool call.
+There are two local layers. The pre-tool hook (`scripts/hooks/pre-tool.mjs`) runs before every Bash, PowerShell, file, web, agent, skill and MCP tool call. Claude Code permission rules (`scripts/permissions.mjs`) repeat the hard limits as native `deny` and `ask` rules in the repo's `.claude/settings.json`.
 
-| Always refused | Notes |
+| The hook refuses | Notes |
 |---|---|
-| Push or commit to a protected branch, force push, `--no-verify` | Agents push their feature branch and open a PR instead |
-| Merging (including through `gh api` writes), deploying, publishing packages, `terraform apply`, changing rulesets | These are your org's process |
-| Production commands that are not read-only probes | `get`, `list`, `describe` and logs are allowed |
-| Secrets: secret-looking content in a write, secrets files, `.tfstate` | The Stop hook also refuses to finish with secrets in added lines (`scripts/hooks/stop.mjs`) |
-| Writes to guardrail files: `.ai-sdlc/` config, feature state, Claude settings, CI workflows, CODEOWNERS | A person edits these. Config can only tighten the plugin's defaults, never loosen them |
-| Piping a download into a shell (`curl ... \| sh`), git aliases, deleting outside the repo | |
-| MCP tools whose names merge, deploy, publish or change settings | Unless the repo explicitly allows one |
-| Commands only a person may give: declaring a hotfix, approving or rejecting a gate, changing lane, pausing and resuming | A repo can let agents run a specific one with `bashAllow` in its config, which only a person can edit |
+| Force push, or a push to a protected branch | Agents push their feature branch and open a PR. The first push to an empty remote is allowed |
+| Merging (including through `gh api` writes), deploying, publishing packages, creating releases, `terraform apply`, changing rulesets or repo secrets | Matched against known commands (`deployPatterns` in `scripts/lib.mjs`). Add your own deploy tool there through the repo config |
+| Production commands that are not read-only probes | Recognised by name: `aws`, `gcloud` or `az` with `prod`, `kubectl` with a prod context. Add your own in `prodPatterns` |
+| Known secret formats in a command or a written file, and shell access to `.env`, `.pem` and SSH key files | The Stop hook also refuses to finish while added lines hold one (`scripts/hooks/stop.mjs`). This is pattern matching for common key formats, not a full scanner; the CI kit runs Gitleaks |
+| Direct writes to the gate config (`.ai-sdlc/`), feature state and Claude settings, and shell writes to CI and CODEOWNERS | A script that rewrites a state file can get past this; the PR diff shows it |
+| Deleting a folder tree outside the repo, piping a download into a shell (`curl ... \| sh`) | Scratch folders in the system temp directory are allowed |
+| MCP tools whose names merge, deploy, publish or change settings | Unless a person lists one in `mcpAllow` |
+| Commands only a person may give: approving or rejecting a gate, declaring a hotfix, changing lane, resuming after a pause | A person can allow a specific command with `bashAllow` in the config |
 
-The hook also asks a person before edits to CI, CODEOWNERS, agent and hook files and the repo's high-risk paths.
+The permission rules also **ask a person** before an edit to CI workflows, CODEOWNERS, agent and hook files, `.mcp.json` and the repo's high-risk paths. A repo set up before these rules existed has none until someone runs `sdlc init-repo` again.
 
-**Refusals are final.** Every refusal tells the agent it is an answer, not an error, so it must not retry, rephrase or reach for another tool. A second security refusal in a session (secrets, secrets files, production), or a second refusal of any kind on a protected branch, holds the session to read-only until a person replies ([ADR-0009](adr/0009-light-feature-branches.md)).
+**What the guards leave to the PR.** Local commits on main, `--no-verify`, code written before its stage, a bug fix that touches a dependency and an edited test are not refused locally. The gates, the test proof, CI and the reviewer judge them.
 
-**It fails closed.** If the guard itself crashes, only reads are allowed until a person fixes the cause (`scripts/hooks/pre-tool.mjs`, the `uncaughtException` handler).
+**Bypass mode turns the hook off.** In a session a developer starts in Claude Code's `bypassPermissions` mode, the hook refuses nothing except a person's pause, and logs what it would have refused ([ADR-0006](adr/0006-bypass-mode-means-no-guard-stops-the-session.md)). If your policy needs the local guards, disable that mode in your managed Claude Code settings.
 
-**Kill switch.** Any person can type `sdlc pause`. Every agent write and command is refused until `sdlc resume`.
+**Refusals are final.** Every refusal tells the agent it is an answer, not an error, so it should not retry, rephrase or reach for another tool. A second refusal by the same guard holds the session to read-only until a person replies: on a feature branch only the secret and production guards count, on a protected branch every guard does ([ADR-0009](adr/0009-light-feature-branches.md)).
+
+**It fails closed.** If the hook crashes or the config cannot be read, only reads are allowed until a person fixes the cause.
+
+**Kill switch.** A person types `sdlc pause`, and every agent write and command in that repo is refused until they type `sdlc resume`.
 
 ## Where a person decides
 
 | Decision | Default | Stricter option |
 |---|---|---|
 | What the work is for (the intent) | A person, always. Agents build to it and show it back | |
-| Define and Design gates | Pass on their checks on the feature branch ([ADR-0007](adr/0007-feature-branch-runs-on-checks-until-the-pr.md), [ADR-0010](adr/0010-the-pr-review-is-the-human-gate.md)). Design waits for a person on data work or a risky Security and privacy section | Name approvers per gate in `gateOwners`, or set `personGates`. Only those people can approve, recorded under their git name |
+| Define and Design gates | Pass on their checks on the feature branch ([ADR-0007](adr/0007-feature-branch-runs-on-checks-until-the-pr.md), [ADR-0010](adr/0010-the-pr-review-is-the-human-gate.md)). Design waits for a person on data work or a risky Security and privacy section | Name approvers per gate in `gateOwners`, or set `personGates`. Only those people can approve. The name recorded is their git user name, or their display name in a Claude project thread; neither is a verified identity, so use the GitHub review as your proof of who approved |
 | Declaring a hotfix | A person, always | |
-| The PR | A person who is not the author, through your ruleset and CODEOWNERS | Raise `required_approving_review_count` |
+| The PR | A person who is not the author, once the ruleset is applied | Raise `required_approving_review_count` |
 | Merge, deploy, release | Your org's process. The plugin never does them | |
 
 Agents cannot approve on a person's behalf: the prompt hook records an approval only from what a person typed, and the pre-tool hook refuses an agent's shell command that tries.
 
 ## Evidence-based gates
 
-A gate is a command, `sdlc request <feature>`, not a judgement call. It refuses with every reason listed when any of these is missing:
+A gate is a command, `sdlc request <feature>`, not a judgement call. For a feature, in either lane, it refuses and lists every reason when any of these is missing. For a bug or a task some evidence only warns (an empty section, an unproved repro, a missing failing run), and the warning reaches the reviewer in the PR ([ADR-0009](adr/0009-light-feature-branches.md)).
 
 - Each requirement has a Gherkin scenario, and each scenario has a test (`sdlc tests`).
 - The new tests pass on the branch and fail on the base commit (`sdlc proof`); their hashes are recorded, so a test cannot be weakened after the proof.
@@ -70,7 +74,8 @@ The working rules agents follow to meet those checks are in [standards/agent-con
 
 - **Where it runs.** On the developer's machine (or their Claude Code cloud session), in their repo, as Node scripts. There is no ai-sdlc server, service or account.
 - **Model access.** Through the developer's own Claude Code sign-in and subscription. The plugin never asks for an Anthropic API key, and its CI needs none. What your Claude plan or org policy says about data handling applies unchanged.
-- **Outbound calls the plugin makes.** `git` and `gh` against your own remote, to push the feature branch, open the PR and read checks. `/ai-sdlc:assess`, when someone runs it, fetches public vulnerability data: the CISA Known Exploited Vulnerabilities list, FIRST EPSS scores for the CVE ids found, and endoflife.date for the runtimes found (`scripts/assess.mjs`). Nothing else.
+- **Outbound calls the plugin makes.** `git` and `gh` against your own remote, to push the feature branch, open the PR and read checks. `/ai-sdlc:assess`, when someone runs it, fetches public vulnerability data: the CISA Known Exploited Vulnerabilities list, FIRST EPSS scores for the CVE ids found, and endoflife.date for the runtimes found (`scripts/assess.mjs`). `--offline` skips those lookups. The scanners it runs are separate tools with their own network use: OSV-Scanner, Opengrep and Trivy may each contact their own service or download rules, so check them against your policy.
+- **What the agent itself can reach.** Claude Code's web tools and any MCP servers the developer connected are outside the plugin. Control those with your managed Claude Code settings.
 - **Telemetry.** None by default. The plugin's feedback loop, which files run findings as GitHub issues, is off unless a person sets `"feedbackRepo": "<owner>/<repo>"` in `.ai-sdlc/config.json`; point it at a repo inside your organisation. When that repo is not the one the run is in, it sends only guard names, stages, verbs and counts: no command text, paths, repo or feature names. A note an agent adds with `sdlc feedback --note` is sent as written, so review notes like any other outbound text. `AI_SDLC_FEEDBACK=off` turns it off for a machine.
 - **What it writes.** `specs/<feature>/` (spec, tests trace, review ledger, state) is committed with the change and reviewed in the PR. Guard decisions are appended to a local audit log under the repo's git directory (`.git/ai-sdlc/audit.jsonl`), which is never pushed.
 
@@ -89,8 +94,8 @@ The working rules agents follow to meet those checks are in [standards/agent-con
 ## Supply chain
 
 - Plain Node scripts with no npm runtime dependencies (`package.json` has no `dependencies`). Nothing is downloaded at install beyond the plugin's own repo.
-- Every PR to the plugin runs the 469-test suite and 29 golden evals, one per promise the process makes (agents cannot approve, no merge, push or deploy, guardrails hold, the kill switch works, and so on). CI fails if any task that passed in the baseline fails now.
-- To control what your developers run, pin a release tag or mirror the repo into your own marketplace; see the [enterprise adoption guide](enterprise-adoption.md#control-the-version).
+- Every PR to the plugin runs the test suite (492 tests in December 2026) and 29 golden evals, one per promise the process makes (agents cannot approve, no merge or deploy, the kill switch works, and so on). CI fails if any task that passed in the baseline fails now.
+- To control what your developers run, mirror the repo into your own marketplace; see the [enterprise adoption guide](enterprise-adoption.md#control-the-version).
 
 ## How it supports common frameworks
 
@@ -107,5 +112,5 @@ The `safe-ai-sdlc-expert` agent applies these lenses to high-risk changes; its b
 ## Not verified
 
 - The GitHub workflows and ruleset in `templates/repo/.github/` are tested as scripts, not yet run end to end in a large organisation's repo.
-- The hooks are tested with recorded hook input (`npm test`) and in daily use on this repo; they have not had an external security review.
+- The guards are tested with recorded hook input (`npm test`). They have not had an external security review, and the slimmer guard and permission rules (ADR-0011, December 2026) have not yet been exercised in a live session.
 - The framework mapping above is the maintainer's reading, not an auditor's.

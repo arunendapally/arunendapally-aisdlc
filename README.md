@@ -1,6 +1,6 @@
 # ai-sdlc
 
-**A governed software development cycle for teams that build with Claude Code agents.** Agents write the spec, the tests and the code, review their own work and raise a pull request. A person states the intent at the start and decides at the PR review. Every gate in between passes on evidence (tests, a proof that the tests can fail, a review ledger), not on someone's say-so, and guardrail hooks stop agents from pushing to main, merging, deploying or touching production.
+**A governed software development cycle for teams that build with Claude Code agents.** Agents write the spec, the tests and the code, review their own work and raise a pull request. A person states the intent at the start and decides at the PR review. Every gate in between passes on evidence (tests, a proof that the tests can fail, a review ledger), not on someone's say-so, and local guards refuse what a PR could not undo: leaked secrets, force pushes, pushes to main, merges, deploys and production changes.
 
 It is a Claude Code plugin, MIT licensed, and it runs on the Claude Code seats your developers already have: no API key, no billed tokens in CI, no server to host.
 
@@ -22,7 +22,7 @@ It sits inside your existing process. Your backlog, sprints, ticketing, code rev
 | **Two lanes** | **Light** (Define, Build, Verify) for most work, and **full** (adds Design with ADRs) for data migrations, high-risk paths and new services. Bugs, tasks and hotfixes are kinds of the light lane with one document each. Triage picks the lane; risk moves work up, never down without a person. |
 | **Evidence-based gates** | Each gate is a command (`sdlc request`) that checks the artefacts and the runs: every requirement has a Gherkin scenario, every scenario has a test, the new tests pass on the branch and fail on the base code (`sdlc proof`), the passing count never drops below its baseline, the PR is under the lane's size limit, and the pre-review ledger has no open findings. A person is asked only where no evidence can stand in for them. |
 | **A human at the decisions that matter** | The person states the intent and reviews the PR ([ADR-0010](docs/adr/0010-the-pr-review-is-the-human-gate.md)). Repos that need a named sign-off on Define or Design set `gateOwners`. Merge, deploy and release stay your org's process ([ADR-0008](docs/adr/0008-the-plugin-stops-at-a-raised-pr.md)). |
-| **Guardrails that agents cannot talk past** | Hooks refuse pushes and commits to protected branches, force pushes, merges, deploys, publishing, production commands, secrets, and edits to config, CI and CODEOWNERS. A refusal is final; two in a session hold the agent to read-only until a person replies. The guard fails closed. |
+| **Guards only where a PR cannot help** | Hooks and Claude Code permission rules refuse secrets, force pushes, pushes to protected branches, deletes outside the repo, deploys, publishes, merges and production changes, and ask before CI and ownership edits. Everything a PR can undo is left to the gates and the review ([ADR-0011](docs/adr/0011-guards-refuse-only-what-a-pr-cannot-undo.md)). Your GitHub ruleset is the real enforcement; the kit includes one. |
 | **Four expert agents** | Product owner, architect, pre-reviewer and safe AI SDLC expert, on top of the session that builds. The strongest model sits where judgement is scarce. |
 | **PRs a reviewer can trust** | Every PR body carries the test results against the baseline, the proof, a pre-review with risk, "look here first" `file:line` pointers and a revert step, and a `## Not verified` section. CI checks the body, the size and the gate record. |
 | **An agent working contract** | [standards/agent-contract.md](standards/agent-contract.md): the spec is the goal, tests first, the coverage floor only goes up, failures become guards, and done is a raised PR with its proof. |
@@ -31,7 +31,7 @@ It sits inside your existing process. Your backlog, sprints, ticketing, code rev
 
 ## Quick start
 
-You need Claude Code, Node 22 or later, git and the GitHub CLI (`gh`). Works on Windows (PowerShell), macOS and Linux.
+You need Claude Code, Node 22 or later, git and the GitHub CLI (`gh`). Used on Windows (PowerShell) and Linux; macOS should work but is untested.
 
 ```bash
 claude plugin marketplace add arunendapally/arunendapally-aisdlc
@@ -41,13 +41,15 @@ claude plugin marketplace add arunendapally/arunendapally-aisdlc
 claude plugin install ai-sdlc@arunendapally-aisdlc
 ```
 
-Open a new Claude Code session in your product repo and ask for the work in plain words, for example "add a saved-for-later list to the cart". The agent opens a branch in the right lane, asks you for the intent, writes the spec and tests, builds, reviews and raises the PR. To start it yourself:
+Open a new Claude Code session in your product repo and set the repo up once, on a branch:
 
 ```
-sdlc worktree light saved-for-later
+sdlc init-repo
 ```
 
-The first run copies the repo kit in (constitution, agent rules, config, standards, CI templates) without overwriting anything, and sets the test and proof commands from what the repo holds. Check them in `.ai-sdlc/config.json`.
+It adds the constitution, agent rules, config, standards and Claude Code permission rules, never overwrites a file, and sets the test and proof commands from what the repo holds. Check those two in `.ai-sdlc/config.json`, then merge the branch. For a team, use `sdlc init-repo --ci` to add the GitHub workflows, ruleset and CODEOWNERS too.
+
+Then ask for work in plain words, for example "add a saved-for-later list to the cart". The agent opens a branch in the right lane, asks you for the intent, writes the spec and tests, builds, reviews and raises the PR. To name it yourself: `sdlc worktree light saved-for-later`.
 
 ## Read next
 
@@ -72,9 +74,9 @@ All docs are indexed in [docs/README.md](docs/README.md). Release notes are in [
 | [`hooks/`](hooks/), [`scripts/`](scripts/) | The guardrail hooks and the `sdlc` CLI that runs every gate |
 | [`skills/`](skills/) | The process summary agents follow, with templates for every artefact, and the C4 model page builder |
 | [`standards/`](standards/) | The agent contract, engineering and testing standards, the review checklist and the traps log |
-| [`templates/repo/`](templates/repo/) | The kit a product repo gets: constitution, agent rules, config, CI workflows and scripts, PR template, ruleset, CODEOWNERS |
+| [`templates/repo/`](templates/repo/) | The kit a product repo gets: constitution, agent rules, config and standards, plus CI workflows, PR template, ruleset and CODEOWNERS with `--ci` |
 | [`evals/`](evals/) | 29 golden tasks (one per promise the process makes, run in CI) and agent evals that score real agents' answers on your Claude Code quota |
-| [`tests/`](tests/) | 469 tests for every hook, guard, lane and CI script (`npm test`) |
+| [`tests/`](tests/) | The test suite for every hook, guard, lane and CI script (`npm test`) |
 
 The optional [`ai-sdlc-autopilot`](https://github.com/arunendapally/ai-sdlc-autopilot) mod, listed in the same marketplace, adds a gate board, stage rules in every turn and a test-and-fix loop.
 
