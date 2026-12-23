@@ -32,6 +32,10 @@ Removed, skipped or quarantined: none
 
 <!-- Written by the pre-reviewer agent before any human looks. -->
 
+Open findings: 0
+Lenses run: security, correctness, tests
+Revert: git revert the squash commit of this PR; no state or data migration.
+
 Risk: high. This changes where a feature's intent comes from, and the intent is what a person's review trusts.
 
 Look first at:

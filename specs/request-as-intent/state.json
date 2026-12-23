@@ -27,12 +27,20 @@
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-23T17:56:21.452Z",
+  "updatedAt": "2026-12-23T18:00:53.019Z",
   "gateRuns": {
     "4": {
       "ok": true,
       "count": 505,
       "at": "2026-12-23T17:56:05.035Z",
+      "tree": "ef4d90fc6c031910",
+      "runs": 1,
+      "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 505,
+      "at": "2026-12-23T18:00:48.241Z",
       "tree": "ef4d90fc6c031910",
       "runs": 1,
       "runtime": "v22.23.5"
@@ -62,7 +70,30 @@
     },
     "at": "2026-12-23T17:56:21.417Z"
   },
-  "lastPacketHead": "7633c66",
-  "ledgerIds": [],
-  "sizeChecked": 111
+  "lastPacketHead": "29432d3",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8",
+    "F9",
+    "F10",
+    "F11"
+  ],
+  "sizeChecked": 111,
+  "riskTier": "high",
+  "reviewRounds": 1,
+  "lastRefusal": {
+    "stage": 5,
+    "at": "2026-12-23T18:00:53.019Z",
+    "reasons": [
+      "the pre-review still has open findings: write \"Open findings: 0\", or name only open nits, for example \"Open findings: 0 (nits left open: F5)\"",
+      "the pre-review does not say which lenses ran (\"Lenses run: ...\")",
+      "the pre-review does not say how to undo this (\"Revert: <command or flag>\")"
+    ]
+  }
 }
