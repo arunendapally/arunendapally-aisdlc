@@ -10,7 +10,8 @@
       "leftAt": "2026-12-23T17:56:07.310Z"
     },
     "5": {
-      "enteredAt": "2026-12-23T17:56:07.310Z"
+      "enteredAt": "2026-12-23T17:56:07.310Z",
+      "leftAt": "2026-12-23T18:05:14.883Z"
     }
   },
   "gates": {
@@ -21,13 +22,21 @@
       "approvedAt": "2026-12-23T17:56:06.970Z",
       "auto": true,
       "fingerprint": "1e867a589cd672f3"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-23T18:05:14.094Z",
+      "approvedAt": "2026-12-23T18:05:14.094Z",
+      "auto": true,
+      "fingerprint": "1e867a589cd672f3"
     }
   },
   "retries": {},
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-23T18:00:53.019Z",
+  "updatedAt": "2026-12-23T18:05:14.883Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -40,7 +49,7 @@
     "5": {
       "ok": true,
       "count": 505,
-      "at": "2026-12-23T18:00:48.241Z",
+      "at": "2026-12-23T18:05:08.557Z",
       "tree": "ef4d90fc6c031910",
       "runs": 1,
       "runtime": "v22.23.5"
@@ -70,7 +79,7 @@
     },
     "at": "2026-12-23T17:56:21.417Z"
   },
-  "lastPacketHead": "29432d3",
+  "lastPacketHead": "b848bee",
   "ledgerIds": [
     "F1",
     "F2",
@@ -87,13 +96,32 @@
   "sizeChecked": 111,
   "riskTier": "high",
   "reviewRounds": 1,
-  "lastRefusal": {
-    "stage": 5,
-    "at": "2026-12-23T18:00:53.019Z",
-    "reasons": [
-      "the pre-review still has open findings: write \"Open findings: 0\", or name only open nits, for example \"Open findings: 0 (nits left open: F5)\"",
-      "the pre-review does not say which lenses ran (\"Lenses run: ...\")",
-      "the pre-review does not say how to undo this (\"Revert: <command or flag>\")"
-    ]
-  }
+  "reviewedSha": "b848beee460c8e3575b8fe4c77f844ea275db35f",
+  "reviewedFiles": [
+    "changelog.d/request-as-intent.md",
+    "commands/define.md",
+    "scripts/hooks/pre-tool.mjs",
+    "scripts/hooks/stop.mjs",
+    "scripts/hooks/user-prompt.mjs",
+    "scripts/lib.mjs",
+    "scripts/sdlc.mjs",
+    "specs/request-as-intent/bug.md",
+    "specs/request-as-intent/review-packet.md",
+    "specs/request-as-intent/review.md",
+    "specs/request-as-intent/state.json",
+    "tests/no-spec-code.test.mjs",
+    "tests/request-as-intent.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/request-as-intent.md": "fa2eb33370ceacf3",
+    "commands/define.md": "3b51fad32a676912",
+    "scripts/hooks/pre-tool.mjs": "6e1f32e2b1591c7c",
+    "scripts/hooks/stop.mjs": "7d77b92b4bc55569",
+    "scripts/hooks/user-prompt.mjs": "3ad9d526b079c80a",
+    "scripts/lib.mjs": "60f329f4ed86a550",
+    "scripts/sdlc.mjs": "9f22ee15dad16e7c",
+    "tests/no-spec-code.test.mjs": "80292b360d04c46b",
+    "tests/request-as-intent.test.mjs": "eac8c04a57cd04bc"
+  },
+  "closedAt": "2026-12-23T18:05:14.883Z"
 }
