@@ -5,8 +5,8 @@ argument-hint: <bug-slug> [what is wrong]
 
 You fix this bug yourself, in this session. Bug: $ARGUMENTS
 
-1. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" worktree bug <bug-slug>` (add `--issue <n>` to fill the Report line from a GitHub issue): it creates the repo's bug branch (`bugfix/<bug-slug>` unless `branchNames` says otherwise; add `--ticket <id>` when the bug has a tracker id) in its own worktree from the protected branch and starts the bug there. Work inside that worktree.
-2. Commit `specs/<bug-slug>/`. If the bug came from work shipped through this process, add `--caused-by <that-feature>`: it charges the escape to the gates that let it through.
+1. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" worktree bug <bug-slug>` (add `--issue <n>` to fill the Report line from a GitHub issue): it creates the repo's bug branch (`bugfix/<bug-slug>` unless `branchNames` says otherwise; add `--ticket <id>` when the bug has a tracker id) in its own worktree from the default branch and starts the bug there. Work inside that worktree.
+2. Commit `specs/<bug-slug>/`. If the bug came from work shipped through this process, add `--caused-by <that-feature>` to that command: it charges the escape to the gates that let it through.
 3. Fill `## Repro`, `## Expected and actual` and `## Root cause` in `specs/<bug-slug>/bug.md`.
 4. Write the test that reproduces it. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" gate <bug-slug>`: it must go red. That run records the repro.
 5. Make the smallest change that turns it green. No dependency, schema, CI or infrastructure changes; the hooks refuse them in this lane, except a version-only bump of `package.json` with the Edit tool. If the fix needs them, stop: it is a feature (open it with `sdlc worktree <light|full> <slug> [--kind bug|task]`).

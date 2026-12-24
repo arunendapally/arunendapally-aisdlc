@@ -7,7 +7,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { git } from './lib.mjs'
 
-export const TYPES = ['system', 'component', 'decision', 'trap', 'runbook', 'howto', 'glossary', 'playbook']
+export const TYPES = ['system', 'component', 'decision', 'trap', 'runbook', 'howto', 'glossary', 'playbook', 'guide']
 export const GRADES = ['Established', 'Moderate', 'Preliminary']
 export const OKF_VERSION = '0.2'
 const REQUIRED = ['type', 'title', 'description', 'sources', 'verified_commit', 'confidence']

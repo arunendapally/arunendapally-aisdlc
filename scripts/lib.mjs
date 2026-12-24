@@ -91,7 +91,7 @@ export const KINDS = {
 const DESTRUCTIVE = /\b(DROP\s+(TABLE|COLUMN|INDEX|CONSTRAINT)|TRUNCATE|RENAME\s+(TABLE|COLUMN|TO)|ALTER\s+COLUMN|ALTER\s+TABLE\s+\S+\s+(DROP|RENAME|ALTER|MODIFY))\b|\b(dropTable|dropColumn|renameColumn|renameTable|alterColumn|remove_column|rename_column|drop_table)\b/i
 export function destructiveMigrations(dir, cfg = loadConfig(dir)) {
   return changedFiles(dir, cfg).map(f => f.file)
-    .filter(f => matches(f, ['**/migrations/**', '**/*.sql', '**/schema.prisma']) && fs.existsSync(path.join(dir, f)) && DESTRUCTIVE.test(fs.readFileSync(path.join(dir, f), 'utf8')))
+    .filter(f => matches(f, ['**/migrations/**', '**/*.sql', '**/schema.prisma']) && isFile(path.join(dir, f)) && DESTRUCTIVE.test(fs.readFileSync(path.join(dir, f), 'utf8')))
 }
 
 // The artefact, sections and owner of a stage, as the feature's lane and kinds define them.
@@ -256,12 +256,13 @@ export function root(cwd = process.cwd()) {
 }
 
 // Git runs with no shell: args split on spaces, a "double-quoted" part kept whole, so nothing in an
-// argument (a path, a ref, a ledger location) is ever read as a shell metacharacter.
-const gitArgv = args => (args.match(/"[^"]*"|\S+/g) ?? []).map(a => a.replace(/^"([^"]*)"$/, '$1'))
+// argument (a path, a ref, a ledger location) is ever read as a shell metacharacter. Names come back as they
+// are on disk, not quoted, or a name such as résumé.md is a file nobody finds (B-9).
+const gitArgv = args => ['-c', 'core.quotePath=false', ...(args.match(/"[^"]*"|\S+/g) ?? []).map(a => a.replace(/^"([^"]*)"$/, '$1'))]
 
 export function git(args, cwd) {
   try {
-    return execFileSync('git', gitArgv(args), { cwd, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+    return execFileSync('git', gitArgv(args), { cwd, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 }).toString().trim()
   } catch {
     return ''
   }
@@ -342,15 +343,20 @@ export function writeState(dir, state) {
   fs.writeFileSync(file, JSON.stringify(state, null, 2) + '\n')
 }
 
+// Every checkout of this repo still on disk, this one included, and the branch each is on.
+export function worktrees(dir) {
+  return git('worktree list --porcelain', dir).split(/\r?\n\r?\n/).filter(Boolean)
+    .map(b => ({ where: b.match(/^worktree (.+)$/m)?.[1], branch: b.match(/^branch refs\/heads\/(.+)$/m)?.[1] }))
+    .filter(t => t.where && fs.existsSync(t.where))
+}
+
 // Where a feature's work lives (unattended-runs R9): the checkout of this repo whose copy of the feature is
 // on the feature's own branch, else any checkout that has it, else dir. A person answering in the main
 // checkout records for the feature in its worktree, and never starts a second copy.
 export function featureDir(dir, feature) {
   if (!feature || !/^[a-z0-9][a-z0-9-]*$/.test(feature)) return dir
   const has = d => fs.existsSync(path.join(d, loadConfig(d).specsDir, feature, 'state.json'))
-  const trees = git('worktree list --porcelain', dir).split(/\r?\n\r?\n/).filter(Boolean)
-    .map(b => ({ where: b.match(/^worktree (.+)$/m)?.[1], branch: b.match(/^branch refs\/heads\/(.+)$/m)?.[1] }))
-    .filter(t => t.where && fs.existsSync(t.where) && has(t.where))
+  const trees = worktrees(dir).filter(t => has(t.where))
   const own = trees.find(t => t.branch && readState(t.where, feature)?.branch === t.branch)
   if (own) return path.resolve(own.where)
   return has(dir) ? dir : trees[0] ? path.resolve(trees[0].where) : dir
@@ -502,30 +508,35 @@ export function withIntent(prdText, intent) {
   return lines.join('\n')
 }
 
+// Git lists a submodule, another worktree and a link to nothing or to a folder too: only a file can be read.
+export const isFile = file => fs.existsSync(file) && fs.statSync(file).isFile()
+
 // Lines changed on this branch against the protected branch it came from, uncommitted work
 // included, leaving out the paths that do not need a reviewer's line-by-line reading.
 export function changedFiles(dir, cfg = loadConfig(dir)) {
   const base = baseCommit(dir, cfg)
   if (!base) return []
-  const tracked = git(`diff --numstat ${base}`, dir).split('\n').filter(Boolean).map(line => {
+  // A moved file goes by its new name, which follows the old one.
+  const tracked = [...git(`diff --numstat -z ${base}`, dir).matchAll(/(\S+)\t\S+\t(?:\0[^\0]+\0)?([^\0]+)\0/g)].map(([, added, file]) => {
     // Only added lines count (guard-friction): a deletion is read at a glance, and counting it made a PR that
     // retires code look too big. A changed line counts once, as the line that replaced it.
-    const [added, , file] = line.split('\t')
     return { file, lines: Number(added) || 0 }
   })
   // New files not yet added count too, or a fresh file would slip past every limit.
-  const fresh = git('ls-files --others --exclude-standard', dir).split('\n').filter(Boolean).map(file => {
+  const fresh = git('ls-files --others --exclude-standard -z', dir).split('\0').filter(f => f && !f.endsWith('/')).map(file => {
     const full = path.join(dir, file)
-    const lines = fs.statSync(full).size > 1e6 ? 0 : fs.readFileSync(full, 'utf8').split('\n').length
+    const lines = !isFile(full) || fs.statSync(full).size > 1e6 ? 0 : fs.readFileSync(full, 'utf8').split('\n').length
     return { file, lines }
   })
   return [...tracked, ...fresh]
 }
 
-// The commit this branch's change is measured from: the merge-base with the protected branch, taken
-// from origin/<branch> when it is newer than the local copy, so merged PRs do not count (issue #62, item 5).
+// The branch this repo's work goes to, for the diff and for the PR: origin's default branch, whatever its
+// name, else the first protected branch there is. The commit a change is measured from is the merge-base with it,
+// taken from origin/<branch> when that is newer than the local copy, so merged PRs do not count (issue #62, item 5).
 export function baseRef(dir, cfg = loadConfig(dir)) {
-  for (const b of cfg.protectedBranches) {
+  const home = git('symbolic-ref --quiet --short refs/remotes/origin/HEAD', dir).replace(/^origin\//, '')
+  for (const b of [home, ...cfg.protectedBranches].filter(Boolean)) {
     const refs = [`origin/${b}`, b].filter(r => gitOk(`rev-parse --verify --quiet ${r}`, dir))
     if (!refs.length) continue
     if (refs.length === 2 && gitOk(`merge-base --is-ancestor ${refs[0]} ${refs[1]}`, dir)) return refs[1]
@@ -539,14 +550,39 @@ export function baseCommit(dir, cfg = loadConfig(dir)) {
 }
 
 // What the gate ran on, leaving out specs and the plugin's state: the same code gives the same id, so a
-// green run at Build still counts at Verify after only specs or state changed (issue #62, item 7).
+// green run at Build still counts at Verify after only specs or state changed (issue #62, item 7). Git's blob
+// ids, from the index and then from disk where it differs, so staging or committing the same content changes nothing.
 export function codeTree(dir, cfg = loadConfig(dir)) {
-  const own = f => !f.startsWith(`${cfg.specsDir}/`) && !f.startsWith('.ai-sdlc/')
-  const index = git('ls-files -s', dir).split('\n').filter(l => l && own(l.split('\t')[1] ?? '')).join('\n')
-  const dirty = git(`diff HEAD -- . ":!${cfg.specsDir}" ":!.ai-sdlc"`, dir)
-  const fresh = git('ls-files --others --exclude-standard', dir).split('\n').filter(f => f && own(f))
-    .map(f => `${f} ${fs.statSync(path.join(dir, f)).mtimeMs}`).join('\n')
-  return crypto.createHash('sha256').update([index, dirty, fresh].join('\n')).digest('hex').slice(0, 16)
+  const own = f => f && !f.endsWith('/') && !f.startsWith(`${cfg.specsDir}/`) && !f.startsWith('.ai-sdlc/')
+  const list = args => git(`ls-files -z ${args}`, dir).split('\0')
+  const ids = new Map(list('-s').map(l => [l.slice(l.indexOf('\t') + 1), l.split(' ')[1]]))
+  const files = []
+  for (const f of new Set(list('-m -o --exclude-standard').filter(own))) {
+    const full = path.join(dir, f)
+    const at = fs.lstatSync(full, { throwIfNoEntry: false })
+    if (!at) ids.delete(f)
+    else if (at.isSymbolicLink()) ids.set(f, crypto.createHash('sha1').update(`blob ${Buffer.byteLength(fs.readlinkSync(full))}\0${fs.readlinkSync(full)}`).digest('hex'))
+    // Its time stands in for a file git cannot read: at worst one more gate run, never a change missed.
+    else ids.set(f, at.isFile() ? files.push(f) && at.mtimeMs : git('rev-parse HEAD', full))
+  }
+  try {
+    const blobs = execFileSync('git', ['hash-object', '--stdin-paths'], { cwd: dir, input: files.join('\n'), stdio: ['pipe', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 }).toString().split('\n')
+    files.forEach((f, i) => ids.set(f, blobs[i]))
+  } catch {}
+  return crypto.createHash('sha256').update([...ids].filter(([f]) => own(f)).map(([f, id]) => `${id} ${f}`).sort().join('\n')).digest('hex').slice(0, 16)
+}
+
+// The passing tests of a gate run. A monorepo prints one summary per package, in any order, so every line that
+// reads like the last one is added up (B-8), its numbers, a "web:test:" prefix and what was skipped or failed aside.
+// A count of files, suites or snapshots, or a test's own name, is left out. A repo's own testCountPattern keeps its last match.
+export function passingCount(out, pattern = DEFAULT_CONFIG.testCountPattern) {
+  const found = [...out.matchAll(new RegExp(pattern, 'gi'))].map(m => ({
+    n: Number(m[1] ?? m[2]),
+    line: out.slice(out.lastIndexOf('\n', m.index) + 1, m.index + m[0].length).replace(/^\S+[: ]test\S*:\s|\d+ (skipped|todo|pending|failed)/gi, '').replace(/[^a-z]/gi, ''),
+  }))
+  if (pattern !== DEFAULT_CONFIG.testCountPattern) return found.at(-1)?.n ?? 0
+  const runs = found.filter(f => !f.line.startsWith('Snapshots'))
+  return runs.filter(f => f.line === runs.at(-1).line).reduce((sum, f) => sum + f.n, 0)
 }
 
 export function changedLines(dir, cfg = loadConfig(dir)) {

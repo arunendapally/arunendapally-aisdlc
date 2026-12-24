@@ -6,7 +6,7 @@
 //   retro learns from what only humans found.
 import fs from 'node:fs'
 import path from 'node:path'
-import { STAGES, git, loadConfig, matches, changedFiles, designDoc, overviewFile, decisionsOf, baseCommit, baseRef, runtimePath, laneName } from './lib.mjs'
+import { STAGES, git, isFile, loadConfig, matches, changedFiles, designDoc, overviewFile, decisionsOf, baseCommit, baseRef, runtimePath, laneName } from './lib.mjs'
 import { matrix, levels, levelOf } from './testmatrix.mjs'
 
 // A test file is one the test matrix gives a level, or anything in a test folder (helpers, fixtures).
@@ -60,14 +60,14 @@ function addedLines(dir, base) {
   let file = null
   let at = 0
   for (const line of git(`diff -U0 --no-color ${base}`, dir).split('\n')) {
-    if (line.startsWith('+++ ')) file = line.slice(6)
+    if (line.startsWith('+++ ')) file = line.slice(6).replace(/\t$/, '')
     else if (line.startsWith('@@')) at = Number(line.match(/\+(\d+)/)?.[1] ?? 0)
     else if (line.startsWith('+') && file) (out[file] ??= []).push({ n: at++, text: line.slice(1) })
   }
   // New files not yet added are all added lines; git diff does not show them.
-  for (const f of git('ls-files --others --exclude-standard', dir).split('\n').filter(Boolean)) {
+  for (const f of git('ls-files --others --exclude-standard -z', dir).split('\0')) {
     const full = path.join(dir, f)
-    if (fs.statSync(full).size > 1e6) continue
+    if (!isFile(full) || fs.statSync(full).size > 1e6) continue
     out[f] = fs.readFileSync(full, 'utf8').split('\n').map((text, i) => ({ n: i + 1, text }))
   }
   return out
@@ -101,7 +101,7 @@ export function packet(dir, state) {
   // A code file counts as tested when a changed test file is named after it or mentions it.
   const testTexts = tests.map(t => {
     const full = path.join(dir, t.file)
-    return fs.existsSync(full) && fs.statSync(full).size < 2e6 ? `${t.file}\n${fs.readFileSync(full, 'utf8')}` : t.file
+    return isFile(full) && fs.statSync(full).size < 2e6 ? `${t.file}\n${fs.readFileSync(full, 'utf8')}` : t.file
   }).join('\n')
   const rows = files.map(f => {
     const signals = []

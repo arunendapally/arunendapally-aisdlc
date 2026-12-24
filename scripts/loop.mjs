@@ -11,7 +11,7 @@ import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
-import { STAGES, git, loadConfig, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc, stageSpec, shapeOf, LANES } from './lib.mjs'
+import { STAGES, git, isFile, loadConfig, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc, stageSpec, shapeOf, LANES } from './lib.mjs'
 import { matrix } from './testmatrix.mjs'
 import { parseLedger } from './review.mjs'
 
@@ -59,11 +59,12 @@ export function judgeProof(acs, run) {
       return mine.some(c => c.red) ? { ac, red: true } : { ac, red: false, why: 'its tests passed against the base code, so they do not depend on this change' }
     })
   }
+  if (run.unstarted) return acs.map(ac => ({ ac, red: false, why: `the proof command did not start on the base code (${run.output.trim().split('\n').pop()}), so no test ran there` }))
   if (notCollected.test(run.output)) return acs.map(ac => ({ ac, red: false, why: 'the runner collected no tests' }))
   // Red because a package is missing is not red because the code under test is missing.
   const pkg = run.output?.match(/Cannot find (?:module|package) '((?:@[\w.-]+\/)?[\w][\w.-]*)'/)?.[1]
   if (run.status !== 0 && pkg) return acs.map(ac => ({ ac, red: false, why: `the base run failed on a missing package (${pkg}), not on the code under test` }))
-  return acs.map(ac => (run.status !== 0 ? { ac, red: true } : { ac, red: false, why: 'the run passed against the base code' }))
+  return acs.map(ac => (run.status !== 0 ? { ac, red: true } : { ac, red: false, why: 'the run passed against the base code: the tests do not depend on this change, or the runner loads an installed copy of it (pip install -e; with a src/ layout, pytest\'s pythonpath = ["src"] avoids that)' }))
 }
 
 // The criteria this branch adds: those the base commit's acceptance.feature does not already have.
@@ -79,8 +80,11 @@ const runIn = (cwd, files, cfg, report) => {
   // A node test runner inside another one reports to its parent and exits 0, so the proof runs alone.
   const env = { ...process.env }
   delete env.NODE_TEST_CONTEXT
-  const r = spawnSync(command, { cwd, env, shell: true, encoding: 'utf8', timeout: 600000 })
-  return { status: r.status, output: `${r.stdout ?? ''}${r.stderr ?? ''}`, cases: fs.existsSync(report) ? readJunit(fs.readFileSync(report, 'utf8')) : null }
+  const r = spawnSync(command, { cwd, env, shell: true, encoding: 'utf8', timeout: 600000, maxBuffer: 256 * 1024 * 1024 })
+  const output = `${r.stdout ?? ''}${r.stderr ?? ''}`
+  // The shell found no command to run (126, 127, or cmd.exe's words), unless a test that is itself a script says so.
+  const unstarted = Boolean(r.status) && ([126, 127].includes(r.status) || /^'[^']+' is not recognized as an internal/m.test(output)) && !files.some(f => output.includes(`${f}: `))
+  return { status: r.status, output, unstarted, cases: fs.existsSync(report) ? readJunit(fs.readFileSync(report, 'utf8')) : null }
 }
 
 // The proof: the traced tests pass on this branch, and fail against the base commit's code in a
@@ -117,6 +121,11 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
     .flatMap(e => [path.join(e.name, 'node_modules'), ...fs.readdirSync(path.join(dir, e.name), { withFileTypes: true })
       .filter(s => s.isDirectory() && !s.name.startsWith('.') && s.name !== 'node_modules').map(s => path.join(e.name, s.name, 'node_modules'))])]
     .filter(m => fs.existsSync(path.join(dir, m)))
+  // And the runner the command names, which the base may lack (B-4): the topmost folder holding nothing of the
+  // project (.venv) is shared; a file this branch adds is copied.
+  const named = cfg.proofCommand.split(/[\s"'=]+/).filter(t => !t.includes('..') && isFile(path.join(dir, t)))
+  modules.push(...named.map(t => t.split(/[\\/]/).slice(0, -1).map((_, i, parts) => parts.slice(0, i + 1).join('/'))
+    .find(p => !git(`ls-files -c -o --exclude-standard "${p}"`, dir))).filter(Boolean))
   const linked = []
   // Without a per-test report, one run over every file credits each criterion with any file's failure,
   // even a file the runner never collected (#76): then each file runs on its own, and a criterion is
@@ -139,7 +148,7 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
       fs.symlinkSync(path.join(dir, m), shared, 'junction')
       linked.push(shared)
     }
-    for (const f of files) {
+    for (const f of [...named.filter(t => !fs.existsSync(path.join(tree, t))), ...files]) {
       fs.mkdirSync(path.dirname(path.join(tree, f)), { recursive: true })
       fs.copyFileSync(path.join(dir, f), path.join(tree, f))
     }
@@ -198,6 +207,8 @@ export function proofProblems(dir, state, artefactText, cfg = loadConfig(dir)) {
   const p = state.proof
   if (!p) return { problems: [`the test proof has not run: sdlc proof ${state.feature}`], warning: null }
   if (!p.ok) return { problems: [`the test proof failed: ${p.problems.join('; ')}`], warning: null }
+  // With --files one failing file vouches for all of them (#76), which is for a lane with no criteria.
+  if (p.acs?.includes('the repro')) return { problems: [`the test proof ran with --files, which proves no criterion: run sdlc proof ${state.feature}`], warning: null }
   const changed = Object.entries(p.files).filter(([f, h]) => !fs.existsSync(path.join(dir, f)) || sha256(fs.readFileSync(path.join(dir, f), 'utf8')) !== h).map(([f]) => f)
   const problems = changed.map(f => `${f} changed after the proof; a test may not change between red and green: run sdlc proof ${state.feature} again`)
   // The files the proof was meant to run: proofSkipLevels left out, as in runProof.
@@ -290,7 +301,7 @@ export function advanceFeature(dir, state) {
 // The risk tier of a change (ADR-0005), set by what it touches, never by who wrote it. The pre-review's
 // "Risk:" label can raise it, never lower it, so an agent cannot talk its own work down.
 const TIERS = ['low', 'medium', 'high']
-const DOCS_ONLY = ['**/*.md', 'docs/**', '**/*.txt', 'specs/**']
+const DOCS_ONLY = ['**/*.md', 'docs/**', '**/*.txt', 'specs/**', ...['svg', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'ico'].map(e => `**/*.${e}`)]
 const ALWAYS_A_PERSON = ['.github/**', '**/migrations/**']
 export function riskTier(dir, all, preText = '', cfg = loadConfig(dir)) {
   const why = []

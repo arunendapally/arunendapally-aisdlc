@@ -2,7 +2,7 @@
 // test fails the Verify gate; the scenario's level is a hint, since levels are guessed from paths.
 import fs from 'node:fs'
 import path from 'node:path'
-import { git, loadConfig, matches, escapeRegExp } from './lib.mjs'
+import { git, isFile, loadConfig, matches, escapeRegExp } from './lib.mjs'
 import { lint } from './gherkin.mjs'
 
 // Where each level's tests live by default. A repo can add its own globs in config "testLevels".
@@ -41,7 +41,7 @@ export function matrix(dir, feature) {
   const scenarios = lint(fs.readFileSync(file, 'utf8')).scenarios.filter(s => s.ac)
   const map = levels(dir)
   const files = [...new Set([...git('ls-files', dir).split('\n'), ...git('ls-files --others --exclude-standard', dir).split('\n')])]
-    .filter(f => f && levelOf(f, map) && fs.existsSync(path.join(dir, f)) && fs.statSync(path.join(dir, f)).size < 2e6)
+    .filter(f => f && levelOf(f, map) && isFile(path.join(dir, f)) && fs.statSync(path.join(dir, f)).size < 2e6)
   const texts = files.map(f => ({ file: f, level: levelOf(f, map), text: fs.readFileSync(path.join(dir, f), 'utf8') }))
   const rows = scenarios.map(s => {
     const id = s.ac.slice(1)

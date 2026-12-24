@@ -14,7 +14,7 @@ The folder is an [Open Knowledge Format](https://github.com/GoogleCloudPlatform/
 
 ```
 ---
-type: system | component | decision | trap | runbook | howto | glossary | playbook
+type: system | component | decision | trap | runbook | howto | glossary | playbook | guide
 title: Payments retry
 description: One line on what the page answers.
 sources:

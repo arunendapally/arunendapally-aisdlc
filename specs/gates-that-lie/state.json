@@ -1,0 +1,54 @@
+{
+  "feature": "gates-that-lie",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-lsga7t",
+  "createdAt": "2026-12-23T21:49:50.062Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-23T21:49:50.062Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [
+    "bug"
+  ],
+  "updatedAt": "2026-12-24T02:21:31.690Z",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "da365ed",
+    "files": {
+      "tests/gate-measures.test.mjs": "ab9f43097ac35e4d",
+      "tests/ship-and-worktree.test.mjs": "bde0d92b62e6c178"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-24T02:16:06.377Z"
+  },
+  "lock": {
+    "files": {
+      "tests/gate-measures.test.mjs": "ab9f43097ac35e4d",
+      "tests/ship-and-worktree.test.mjs": "bde0d92b62e6c178"
+    },
+    "at": "2026-12-24T02:16:06.377Z"
+  },
+  "lastPacketHead": "da365ed",
+  "ledgerIds": [],
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 529,
+      "at": "2026-12-24T02:21:31.298Z",
+      "tree": "f13262b7b39ebecc",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 529,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "da365ede306c78fbad441af4344bf91d4053617d"
+}
