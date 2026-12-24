@@ -6,20 +6,21 @@ import { agentRegressions } from '../../evals/agents.mjs'
 
 // Every one of these must have run and passed; any other check on the commit must not have failed.
 export const EXPECTED = ['tests-and-golden-evals', 'pr-body', 'pr-size', 'secrets', 'dependencies']
-// What decides how agents and this pipeline are checked: a person merges a change to these.
-const HELD = /^(\.github|\.ai-sdlc|\.claude)\//
+// What decides how agents and this pipeline are checked, and the code it runs: a person merges a change to these.
+const HELD = /^(\.github\/|\.ai-sdlc\/|\.claude\/|evals\/[^/]+$|package\.json$)/
 
 // Whether to merge one open PR. tell is a comment for whoever owns the branch.
 export function decide({ pr, repo, runs, files, behindBy }) {
   if (pr.draft || pr.head.repo?.full_name !== repo) return { why: 'a draft or a fork' }
-  // The PR body check runs again on every edit: only the newest run of a name counts.
-  const latest = new Map([...runs].sort((a, b) => a.id - b.id).map(r => [r.name, r.conclusion]))
-  const open = [...new Set([...EXPECTED, ...latest.keys()])].filter(n => !['success', 'neutral', 'skipped'].includes(latest.get(n)))
+  // The PR body check runs again on every edit: only the newest run of a name counts. A review skips some
+  // checks on the same commit, and a skipped run never stands in for a real one.
+  const latest = new Map(runs.filter(r => r.conclusion !== 'skipped').sort((a, b) => a.id - b.id).map(r => [r.name, r.conclusion]))
+  const open = [...new Set([...EXPECTED, ...latest.keys()])].filter(n => !['success', 'neutral'].includes(latest.get(n)))
   if (open.length) return { why: `not green: ${open.join(', ')}` }
-  // GitHub starts no checks for a push made with its own token, so the branch's owner brings it up to date.
-  if (behindBy > 0) return { why: 'behind main', tell: 'This PR is green and next in line, but main has moved. Merge main into the branch and push: it merges by itself once the checks pass again.' }
   const held = files.find(f => HELD.test(f))
   if (held) return { why: `changes ${held}`, tell: `This PR is green, but it changes ${held}, part of how agents and the pipeline are checked. A person merges it.` }
+  // GitHub starts no checks for a push made with its own token, so the branch's owner brings it up to date.
+  if (behindBy > 0) return { why: 'behind main', tell: 'This PR is green and next in line, but main has moved. Merge main into the branch and push: it merges by itself once the checks pass again.' }
   return { merge: true, why: 'all checks green' }
 }
 
@@ -65,11 +66,12 @@ async function merge() {
       const r = await api(`pulls/${number}/merge`, { method: 'PUT', body: { sha, merge_method: 'squash' }, allow: [405, 409] })
       if (r.status !== 200) console.log(`#${number}: GitHub refused: ${r.json.message}`)
     } else if (tell && (next || why !== 'behind main')) {
-      // Said once per commit. Only the first in line catches up: each merge puts the others behind again.
-      if (why === 'behind main') next = false
       const mark = `<!-- pipeline ${sha} -->`
-      const said = await all(`issues/${number}/comments`)
-      if (!said.some(c => c.body.includes(mark))) await api(`issues/${number}/comments`, { method: 'POST', body: { body: `${tell}\n\n${mark}` } })
+      const said = (await all(`issues/${number}/comments`)).find(c => c.body.includes(mark))
+      // Only the first in line catches up, as each merge puts the others behind again. After an hour with no
+      // push it loses its place.
+      if (why === 'behind main') next = !!said && Date.now() - Date.parse(said.created_at) > 36e5
+      if (!said) await api(`issues/${number}/comments`, { method: 'POST', body: { body: `${tell}\n\n${mark}` } })
     }
   }
 }

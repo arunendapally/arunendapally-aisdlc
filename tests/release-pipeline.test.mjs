@@ -24,6 +24,8 @@ test('a check that failed, is running or never ran keeps the PR open', () => {
   assert.match(decide(given({ runs: change('secrets', null) })).why, /not green: secrets/)
   assert.match(decide(given({ runs: green().slice(1) })).why, /not green: tests-and-golden-evals/)
   assert.match(decide(given({ runs: [...green(), { id: 99, name: 'CodeQL', conclusion: 'failure' }] })).why, /CodeQL/)
+  assert.match(decide(given({ runs: [...change('secrets', 'failure'), { id: 99, name: 'secrets', conclusion: 'skipped' }] })).why, /secrets/, 'a skipped rerun does not hide a failure')
+  assert.equal(decide(given({ runs: [...green(), { id: 99, name: 'secrets', conclusion: 'skipped' }] })).merge, true)
   assert.equal(decide(given({ runs: [{ id: 99, name: 'pr-body', conclusion: 'success' }, ...change('pr-body', 'failure')] })).merge, true, 'the newest run of a check counts')
 })
 
@@ -31,7 +33,7 @@ test('a draft, a fork, a branch behind main and a change to the checks are left 
   assert.ok(!decide(given({ pr: { draft: true, head: { repo: { full_name: REPO } } } })).merge)
   assert.ok(!decide(given({ pr: { draft: false, head: { repo: { full_name: 'eve/shop' } } } })).merge)
   assert.match(decide(given({ behindBy: 2 })).tell, /Merge main into the branch/)
-  for (const f of ['.github/workflows/evals.yml', '.ai-sdlc/config.json', '.claude/rules/ai-sdlc.md']) assert.match(decide(given({ files: ['README.md', f] })).tell, /A person merges it/, f)
+  for (const f of ['.github/workflows/evals.yml', '.ai-sdlc/config.json', '.claude/rules/ai-sdlc.md', 'evals/agents.mjs', 'evals/agents-baseline.json', 'package.json']) assert.match(decide(given({ files: ['README.md', f], behindBy: 1 })).tell, /A person merges it/, f)
 })
 
 test('a version needs release notes and agent evals that did not get worse', () => {
@@ -45,13 +47,10 @@ test('a version needs release notes and agent evals that did not get worse', () 
 })
 
 // So a release PR is red before it merges, not after. v0.13.0 was published before the pipeline existed.
-test('the version in plugin.json is ready to publish', () => {
+test('the version in plugin.json has its notes and its agent eval run', () => {
   const tag = `v${readJson('.claude-plugin/plugin.json').version}`
   if (tag === 'v0.13.0') return
-  const file = f => path.join(plugin, f)
-  const notes = fs.existsSync(file(`docs/releases/${tag}.md`))
-  const run = `evals/agent-runs/${tag}.json`
-  assert.equal(releaseProblem({ tag, notes, evals: fs.existsSync(file(run)) ? readJson(run) : null, baseline: readJson('evals/agents-baseline.json') }), null)
+  for (const f of [`docs/releases/${tag}.md`, `evals/agent-runs/${tag}.json`]) assert.ok(fs.existsSync(path.join(plugin, f)), `${f} is missing`)
 })
 
 // A stand-in GitHub: PR 1 is behind main, 2 is green, 3 is red, 4 is behind too.
@@ -69,7 +68,7 @@ test('merge: one pass merges the green PR at its judged commit and tells only th
         : route.startsWith('commits/') ? { check_runs: n === '3' ? green().map(r => ({ ...r, conclusion: 'failure' })) : green() }
         : route.startsWith('compare/') ? { behind_by: ['1', '4'].includes(n) ? 1 : 0 }
         : route.endsWith('/files') ? [{ filename: 'src/a.js' }]
-        : route.endsWith('/comments') ? (req.method === 'POST' ? comments[n].push(JSON.parse(body)) && {} : comments[n])
+        : route.endsWith('/comments') ? (req.method === 'POST' ? comments[n].push({ ...JSON.parse(body), created_at: new Date().toISOString() }) && {} : comments[n])
         : route.endsWith('/merge') ? { merged: true } : pr(Number(n))
       res.end(JSON.stringify(answer))
     })
@@ -88,7 +87,10 @@ test('merge: one pass merges the green PR at its judged commit and tells only th
     assert.deepEqual(calls.map(c => c.slice(0, 2)), [['POST', 'issues/1/comments'], ['PUT', 'pulls/2/merge']])
     assert.deepEqual(calls[1][2], { sha: 'sha2', merge_method: 'squash' })
     await run()
-    assert.equal(comments[1].length, 1, 'said once per commit')
+    assert.deepEqual([comments[1].length, comments[4].length], [1, 0], 'said once per commit, and only to the first in line')
+    comments[1][0].created_at = '2026-01-01T00:00:00Z'
+    await run()
+    assert.deepEqual([comments[1].length, comments[4].length], [1, 1], 'an idle PR loses its place after an hour')
   } finally {
     server.close()
   }

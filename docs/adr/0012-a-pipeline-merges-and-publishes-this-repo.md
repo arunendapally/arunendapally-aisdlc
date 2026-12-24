@@ -19,7 +19,7 @@ Every PR here waited for Arun to paste a merge command, and every release for hi
 A GitHub Actions workflow merges a green PR and publishes a new version (.github/workflows/pipeline.yml).
 
 - **Merge:** a PR from this repo, not a draft, up to date with main, with all checks green, oldest first. A red check stops it.
-- **Stays with a person:** a PR that changes .github/, .ai-sdlc/ or .claude/, because those decide how agents and the pipeline are checked.
+- **Stays with a person:** a PR that changes .github/, .ai-sdlc/, .claude/, package.json or a file directly in evals/ (the eval runners and baselines), because those decide how agents and the pipeline are checked.
 - **Publish:** when the version in plugin.json has no release yet, with its notes from docs/releases/. The agent evals must have passed: a Claude Code session runs them on the subscription (no API key in CI) and commits evals/agent-runs/v<version>.json with the release PR.
 - **Next:** the first green PR that main has moved past gets a comment asking its owner to merge main in. GitHub starts no checks for a push made with the workflow's own token, so the workflow cannot do that itself.
 
