@@ -29,7 +29,7 @@ Removed, skipped or quarantined: none
 ## Pre-review
 
 Risk: high, because it touches .github/ and gives a workflow a token that can merge and publish
-Open findings: 5 (major F1, F2, F3; minor F4, F5), see specs/release-pipeline/review.md
+Open findings: 0 (F1 to F5 fixed, see specs/release-pipeline/review.md)
 Look here first: .github/scripts/pipeline.mjs:10 (are these all the paths you want to merge yourself?), docs/adr/0012-a-pipeline-merges-and-publishes-this-repo.md:31 (no person reads an ordinary PR before main)
 Lenses run: correctness, simplicity, tests, security, operability (one reviewer, one pass)
 Revert: git revert of the merge commit, or disable the pipeline workflow in the Actions tab; no data to back out, but PRs it merged and releases it published stay until reverted or deleted
