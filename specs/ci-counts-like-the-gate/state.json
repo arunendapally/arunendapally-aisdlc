@@ -1,0 +1,20 @@
+{
+  "feature": "ci-counts-like-the-gate",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-lsga7t",
+  "createdAt": "2026-12-24T03:25:15.682Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-24T03:25:15.682Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [
+    "task"
+  ],
+  "updatedAt": "2026-12-24T03:26:18.012Z",
+  "lastPacketHead": "001e620",
+  "ledgerIds": []
+}
