@@ -267,6 +267,7 @@ test('AC-10 the findings ledger refuses open serious findings, missing locations
   r.setState('demo', bug)
   r.fill('specs/demo/bug.md', ['## Repro', '## Expected and actual', '## Root cause', '## Fix', '## Test results', '## Not verified'], '\n## Pre-review\n\nRisk: high, it touches retries\nOpen findings: 0\nLenses run: correctness, tests\nRevert: git revert the merge commit\n')
   rounds({ status: `fixed: ${sha}`, location: 'src/gone.ts:1' })
+  r.sdlc('gate', 'demo')
   const ok = r.sdlc('request', 'demo')
   assert.equal(ok.status, 0, `${ok.out}: a fixed row may point at a file the fix removed`)
 })

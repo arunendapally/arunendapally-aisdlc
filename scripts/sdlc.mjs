@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { readRequests, STAGES, root, git, gitOk, branchName, loadConfig, readState, writeState, listFeatures, missingHeadings, isFrozen, destructiveMigrations,
   stageSpec, section, stripComments, matches, changedFiles, changedLines, createFeature, copyTemplate, TEMPLATES, overdueGates, overduePostmortems,
-  KINDS, trustedGates, promotable, readTrust, writeTrust, lessonPaid, lessonProblem, lessonsOwed, audit, withIntent, INTENT_PARTS, autonomy, designDoc, BRANCH_AUTO, branchAutoBlock, overviewFile, decisionProblems, openDoneItems, slicesOf, roadmapProblems, LANES, shapeOf, laneName, baseCommit, baseRef, configFile, codeTree, mainWorktree, relPath, detectChecks, setCheck } from './lib.mjs'
+  KINDS, trustedGates, promotable, readTrust, writeTrust, lessonPaid, lessonProblem, lessonsOwed, audit, withIntent, INTENT_PARTS, autonomy, designDoc, BRANCH_AUTO, branchAutoBlock, overviewFile, decisionProblems, openDoneItems, slicesOf, roadmapProblems, LANES, shapeOf, laneName, baseCommit, baseRef, configFile, codeTree, passingCount, mainWorktree, worktrees, featureDir, relPath, detectChecks, setCheck } from './lib.mjs'
 import { check, conformance, OKF_VERSION, relevant, writeIndex } from './knowledge.mjs'
 import { collect, analyze, report, approvalSignals, approvalLines } from './retro.mjs'
 import { runFeedback } from './feedback.mjs'
@@ -35,6 +35,20 @@ const flag = name => {
   return i === -1 ? undefined : rest[i + 1]
 }
 
+// The branches no work lives on: the one this repo's work goes to, whatever its name, and the protected ones.
+const mainlines = cfg => [...new Set([baseRef(dir, cfg)?.replace(/^origin\//, ''), ...cfg.protectedBranches])].filter(Boolean)
+// Origin names its default branch and sends it as it is now, so the base is right after a rename, a "git init" and
+// in a clone of one branch. One time cap covers it all; offline, what is recorded stands.
+const askOrigin = cfg => {
+  const end = Date.now() + 20000
+  const ask = (...args) => spawnSync('git', args, { cwd: dir, encoding: 'utf8', timeout: Math.max(1, end - Date.now()), env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } })
+  const said = ask('ls-remote', '--symref', 'origin', 'HEAD')
+  const home = said.stdout?.match(/^ref: refs\/heads\/(\S+)/)?.[1]
+  for (const b of said.status !== 0 ? [] : home ? [home] : cfg.protectedBranches) ask('fetch', '--quiet', 'origin', `+${b}:refs/remotes/origin/${b}`)
+  if (home) git(`symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/${home}`, dir)
+  return said.status === 0
+}
+
 // The branch new work lives on (branch-convention): --branch names one; else the branch checked out, when
 // it is the developer's own (not protected, no other work on it); else the repo's convention (branchNames),
 // created and switched to here, so "sdlc bug <slug>" on main leaves you on bugfix/<slug>.
@@ -42,7 +56,7 @@ const startBranch = lane => {
   const cfg = loadConfig(dir)
   const here = git('rev-parse --abbrev-ref HEAD', dir)
   const given = flag('branch')
-  const own = here && here !== 'HEAD' && !cfg.protectedBranches.includes(here) && !listFeatures(dir).some(s => s.branch === here)
+  const own = here && here !== 'HEAD' && !mainlines(cfg).includes(here) && !listFeatures(dir).some(s => s.branch === here)
   const branch = given ?? (own ? here : branchName(cfg, lane, feature, flag('ticket') ?? flag('issue')))
   return { branch, go: () => {
     if (!here || here === 'HEAD' || here === branch) return ''
@@ -68,12 +82,12 @@ const closeIfMerged = (state, prNumber) => {
   const cfg = loadConfig(dir)
   const open = why => ({ closed: false, line: `${state.feature}: still open, ${why}` })
   if (!slug) return open('no GitHub origin to read its PR from')
-  const merged = p => p?.merged_at && cfg.protectedBranches.includes(p.base?.ref)
+  const merged = p => p?.merged_at && mainlines(cfg).includes(p.base?.ref)
   let pr
   if (prNumber) {
     pr = ghRead(`repos/${slug}/pulls/${prNumber}`)
     if (!pr) return open(`PR #${prNumber} could not be read`)
-    if (!merged(pr)) return open(`PR #${prNumber} is not merged into ${cfg.protectedBranches.join(' or ')}`)
+    if (!merged(pr)) return open(`PR #${prNumber} is not merged into ${mainlines(cfg).join(' or ')}`)
     // A PR from another branch counts only if it carries this spec's documents, so one PR cannot close
     // unrelated work. A state.json alone does not count: other work's commits can carry it.
     const files = pr.head?.ref === state.branch ? null : ghRead(`repos/${slug}/pulls/${prNumber}/files?per_page=100`)
@@ -130,14 +144,36 @@ const feedbackAfter = (run, features) => {
 const need = () => {
   if (!feature) fail(`Usage: sdlc ${cmd} <feature>`)
   const state = readState(dir, feature)
+  const home = state ? dir : featureDir(dir, feature)
+  if (home !== dir) fail(`"${feature}" lives in another worktree. Run this there: cd "${home}"`)
   if (!state) fail(`No feature "${feature}". Run: sdlc init <feature>`)
   return state
+}
+// The work in this checkout, then what the repo's other worktrees hold on its own branch, each slug once.
+const allFeatures = () => {
+  const all = listFeatures(dir)
+  for (const { where, branch } of worktrees(dir)) {
+    try {
+      all.push(...listFeatures(where).filter(s => s.branch === branch && !all.some(a => a.feature === s.feature)).map(s => ({ ...s, worktree: where })))
+    } catch (e) { console.error(`The work in ${where} could not be read: ${e.message}`) }
+  }
+  return all
 }
 // The gate, proof, review and Build or Verify requests judge the diff of the branch checked out, so
 // they run only on the feature's own branch: otherwise one feature is judged by another's code.
 const onBranch = state => {
   const here = git('rev-parse --abbrev-ref HEAD', dir)
   if (state.branch && here !== state.branch) fail(`${feature} lives on ${state.branch}, but ${here} is checked out, so its diff would be the wrong one. Switch first: git switch ${state.branch}`)
+  // With no commit to measure from, every check of the change sees an empty one and passes, so the work stops here.
+  const cfg = loadConfig(dir)
+  const raises = ['ship', 'pr'].includes(cmd)
+  const reached = !(raises || cmd === 'gate' || !baseCommit(dir, cfg)) || askOrigin(cfg)
+  const base = baseRef(dir, cfg)
+  const why = !base && !reached ? 'origin could not be reached, and this clone has no copy of its default branch'
+    : !base ? 'origin did not name a default branch. Check the remote, or run "git remote set-head origin <branch>"'
+      : raises && mainlines(cfg)[0] === state.branch ? `${state.branch} is origin's default branch itself. Move the work to its own branch, or change the default on the remote`
+        : !baseCommit(dir, cfg) && `this clone shares no history with ${base}. If it is shallow, run "git fetch --unshallow"`
+  if (why && (raises || git('remote', dir))) fail(`Cannot measure what ${feature} changes: ${why}, then run this again.`)
 }
 const kinds = () => {
   const list = (flag('kind') ?? '').split(',').map(k => k.trim()).filter(Boolean)
@@ -368,8 +404,10 @@ const requestIntent = n => {
 }
 
 // The gates waiting on a person, oldest first (agile change 3): the human queue is the constraint.
-const gateQueue = () => listFeatures(dir).filter(s => !s.closedAt && s.gates[s.stage]?.status === 'waiting')
+const gateQueue = () => allFeatures().filter(s => !s.closedAt && s.gates[s.stage]?.status === 'waiting')
   .sort((a, b) => Date.parse(a.gates[a.stage].requestedAt) - Date.parse(b.gates[b.stage].requestedAt))
+
+const refuseFrozen = () => isFrozen(dir) && fail('The error budget is spent, so new features wait until a human unfreezes it. Bug, hotfix and reliability tasks stay open (sdlc bug, sdlc task).')
 
 const commands = {
   // What people asked for in this repo, newest first, as the prompt hook kept it (request-as-intent).
@@ -385,7 +423,7 @@ const commands = {
   init() {
     if (!feature || !/^[a-z0-9][a-z0-9-]*$/.test(feature)) fail('Usage: sdlc init <feature-slug> [--full] [--kind a,b] [--branch <name>] [--capability <capability>] [--request <n>]')
     if (readState(dir, feature)) fail(`Feature "${feature}" already exists.`)
-    if (isFrozen(dir)) fail('The error budget is spent, so new features wait until a human unfreezes it. Bug, hotfix and reliability tasks stay open (sdlc bug, sdlc task).')
+    refuseFrozen()
     // An optional WIP limit a person sets: new features wait while that many gates wait on a person.
     const wip = loadConfig(dir).wipLimit
     const queued = wip ? gateQueue().length : 0
@@ -513,6 +551,7 @@ const commands = {
     const state = need()
     onBranch(state)
     const cfg = loadConfig(dir)
+    const base = mainlines(cfg)[0]
     const file = path.join(dir, cfg.specsDir, feature, stageSpec(state, 5).artefact)
     if (!fs.existsSync(file)) fail(`No ${relPath(dir, file)} to use as the PR body.`)
     const text = stripComments(fs.readFileSync(file, 'utf8'))
@@ -553,7 +592,11 @@ const commands = {
     const slug = githubRepo()
     if (!slug) fail('Cannot tell the GitHub repo from the origin remote. Set origin to the GitHub repo and run sdlc pr again.')
     const r = run(['api', `repos/${slug}/pulls`, '-f', `title=${title}`, '-f', `head=${state.branch}`,
-      '-f', `base=${cfg.protectedBranches[0]}`, '-F', `body=@${bodyFile}`, '--jq', '.number, .html_url'])
+      '-f', `base=${base}`, '-F', `body=@${bodyFile}`, '--jq', '.number, .html_url'])
+    if (r.error) fail(`${state.branch} is pushed, but the GitHub CLI (gh) is not installed or not on the PATH, so its PR is not open. Install it from https://cli.github.com, run "gh auth login", then: sdlc pr ${feature}`)
+    // A review fix goes to the PR that is open. A person may have edited its title and body, so they stay.
+    const open = r.status !== 0 && /already exists/i.test(r.stderr + r.stdout) && ghRead(`repos/${slug}/pulls?state=open&head=${slug.split('/')[0]}:${encodeURIComponent(state.branch)}&base=${encodeURIComponent(base)}`)?.[0]
+    if (open) return console.log(`Pushed to the PR that is already open; its title and body are left as they were.\n${open.html_url}`)
     if (r.status !== 0) fail(`Opening the PR failed: ${(r.stderr || r.stdout).trim()}`)
     const [number, url] = r.stdout.trim().split('\n')
     // The lane label, and a bug, task or hotfix kind label, are a convenience: a refusal never fails the PR.
@@ -568,18 +611,25 @@ const commands = {
   },
 
   // A worktree for one piece of work, on its lane's branch, with the work started in it (issue #62,
-  // item 6): sdlc worktree <bug|task|light|full> <slug> [--issue n]. A hotfix is a person's to declare.
+  // item 6): sdlc worktree <bug|task|light|full> <slug>, with any flag the start command takes. A hotfix is a
+  // person's to declare.
   worktree() {
     // Two lanes: "light --kind bug" (or task) is the same as "bug" (or "task"), kept for the shorter spelling.
     const lane = feature === 'light' && ['bug', 'task'].includes(flag('kind')) ? flag('kind') : feature
-    const slug = rest[0]
+    const [slug, ...given] = rest
+    // The kind that named the lane is spent; every other flag goes to the start command.
+    const flags = lane === feature ? given : given.filter((a, i) => a !== '--kind' && given[i - 1] !== '--kind')
     const start = { bug: ['bug', slug], task: ['task', slug], light: ['init', slug], full: ['init', slug, '--full'] }[lane]
-    if (!start || !slug || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) fail('Usage: sdlc worktree <light|full> <slug> [--kind bug|task] [--ticket <id>] [--issue <n>] (bug and task also work as the lane). A hotfix is declared by a person.')
+    if (!start || !slug || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) fail('Usage: sdlc worktree <light|full> <slug> [--kind bug|task] [--ticket <id>] [--issue <n>] [--branch <name>], and what init or bug takes: [--kind a,b] [--capability <c>] [--request <n>] [--caused-by <feature>] (bug and task also work as the lane). A hotfix is declared by a person.')
+    // The new worktree starts from the remote, so it cannot see these two.
+    if (allFeatures().some(s => s.feature === slug)) fail(`"${slug}" already exists (sdlc status shows where).`)
+    if (start[0] === 'init') refuseFrozen()
     const cfg = loadConfig(dir)
     const branch = flag('branch') ?? branchName(cfg, lane, slug, flag('ticket') ?? flag('issue'))
     const where = path.join(mainWorktree(dir) ?? dir, '.claude', 'worktrees', slug)
     if (fs.existsSync(where)) fail(`${relPath(dir, where)} already exists.`)
     git('fetch --quiet origin', dir)
+    askOrigin(cfg)
     const base = baseRef(dir, cfg) ?? 'HEAD'
     const add = spawnSync('git', ['worktree', 'add', '-b', branch, where, base], { cwd: dir, encoding: 'utf8' })
     if (add.status !== 0) fail(`git worktree add failed: ${(add.stderr || add.stdout).trim()}`)
@@ -592,10 +642,14 @@ const commands = {
       const had = fs.existsSync(exclude) ? fs.readFileSync(exclude, 'utf8') : ''
       fs.writeFileSync(exclude, `${had}${had && !had.endsWith('\n') ? '\n' : ''}/.claude/worktrees/\n`)
     }
-    const issue = flag('issue')
-    const r = spawnSync('node', [fileURLToPath(import.meta.url), ...start, '--branch', branch, ...(issue && lane === 'bug' ? ['--issue', issue] : [])], { cwd: where, encoding: 'utf8' })
-    console.log(`${(r.stdout + r.stderr).trim()}\nWorktree: ${where} on ${branch} from ${base}. Work there.`)
-    if (r.status !== 0) process.exit(r.status)
+    const r = spawnSync('node', [fileURLToPath(import.meta.url), ...start, ...flags, '--branch', branch], { cwd: where, encoding: 'utf8' })
+    const said = (r.stdout + r.stderr).trim()
+    if (r.status !== 0) {
+      spawnSync('git', ['worktree', 'remove', '--force', where], { cwd: dir })
+      spawnSync('git', ['branch', '-D', branch], { cwd: dir })
+      fail(`${said}\nNothing was started. New work starts from ${base}, so what is not merged there is not seen.`)
+    }
+    console.log(`${said}\nWorktree: ${where} on ${branch} from ${base}. Work there.`)
   },
 
   // Remove worktrees whose branch is merged into the protected branch on the remote, and their local
@@ -617,7 +671,7 @@ const commands = {
     for (const b of blocks) {
       const where = b.match(/^worktree (.+)$/m)?.[1]
       const branch = b.match(/^branch refs\/heads\/(.+)$/m)?.[1]
-      if (!where || !branch || path.resolve(where) === path.resolve(main ?? '') || cfg.protectedBranches.includes(branch)) continue
+      if (!where || !branch || path.resolve(where) === path.resolve(main ?? '') || mainlines(cfg).includes(branch)) continue
       if (!merged.has(branch) && !gone.has(branch)) continue
       if (git('status --porcelain', where)) { kept.push(`${branch} (${where}: uncommitted changes)`); continue }
       const rm = spawnSync('git', ['worktree', 'remove', where], { cwd: dir, encoding: 'utf8' })
@@ -648,9 +702,15 @@ const commands = {
     const loose = git('status --porcelain --untracked-files=all', dir).split(/\r?\n/).filter(Boolean)
       .map(l => l.trim().replace(/^\S{1,2}\s+/, '').replace(/^.* -> /, '').replace(/^"|"$/g, '')).filter(f => !f.startsWith(`${cfg.specsDir}/`))
     if (loose.length) fail(`Commit the change before ship: it commits only ${cfg.specsDir}/${feature}/, and these are not committed:\n${loose.map(f => `- ${f}`).join('\n')}`)
+    if (state.merged || state.closedReason) fail(`${feature} is closed${state.merged ? `: its PR #${state.merged.pr} merged` : ''}. Open new work for what comes next (sdlc worktree).`)
+    // The work's own documents and the plugin's state are not a change; another spec, a roadmap for one, is.
+    const own = f => /^\.ai-sdlc\/(?!config\.json$)/.test(f) || (f.startsWith(`${cfg.specsDir}/`) && (f.endsWith('/state.json') || f.startsWith(`${cfg.specsDir}/${feature}/`)))
+    if (git(`diff --name-only -z ${baseCommit(dir, cfg)} HEAD`, dir).split('\0').every(f => !f || own(f))) fail(`${state.branch} changes nothing but ${cfg.specsDir}/${feature}/ against ${baseRef(dir, cfg)}, so there is nothing to ship. If the change was made in another checkout (git worktree list), commit it on this branch.`)
+    // Verify passed on the code of that day: what was committed since, a review fix for one, goes through it again.
+    const verified = () => { const s = readState(dir, feature); return s.closedAt && !unreviewedChanges(dir, s, cfg).length }
     console.log(step('gate', feature).split('\n').pop())
-    for (let i = 0; i < 3 && !readState(dir, feature).closedAt; i++) console.log(step('request', feature).split('\n').pop())
-    if (!readState(dir, feature).closedAt) fail(`${feature} did not complete Verify; run "sdlc request ${feature}" to see why.`)
+    for (let i = 0; i < 3 && !verified(); i++) console.log(step('request', feature).split('\n').pop())
+    if (!verified()) fail(`${feature} did not complete Verify; run "sdlc request ${feature}" to see why.`)
     const folder = `${cfg.specsDir}/${feature}`
     spawnSync('git', ['add', '--', folder], { cwd: dir })
     if (git('diff --cached --name-only', dir)) {
@@ -671,7 +731,7 @@ const commands = {
     const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '# Changelog\n\n## [Unreleased]\n'
     if (!/^## \[Unreleased\]/m.test(text)) fail('CHANGELOG.md has no "## [Unreleased]" section to add to.')
     const entries = files.map(f => fs.readFileSync(path.join(folder, f), 'utf8').trim()).filter(Boolean).join('\n')
-    fs.writeFileSync(file, text.replace(/^## \[Unreleased\]\r?\n(\r?\n)?/m, `## [Unreleased]\n\n${entries}\n`))
+    fs.writeFileSync(file, text.replace(/^## \[Unreleased\]\r?\n(\r?\n)?/m, () => `## [Unreleased]\n\n${entries}\n`))
     for (const f of files) fs.rmSync(path.join(folder, f))
     console.log(`Added ${files.length} fragment(s) to CHANGELOG.md and removed them from changelog.d/.`)
   },
@@ -690,7 +750,8 @@ const commands = {
     if (moved.length) {
       for (const k of ['closedAt', 'outcome', 'postmortemDue']) delete state[k]
       delete state.gates[5]
-      delete state.gateRuns?.[5]
+      // A run made since, on this very code, still counts.
+      if (state.gateRuns?.[5]?.tree !== codeTree(dir, cfg)) delete state.gateRuns?.[5]
       delete state.stages[5]?.leftAt
       writeState(dir, state)
       audit(dir, { event: 'reopen', feature, files: moved.slice(0, 20) })
@@ -776,6 +837,7 @@ const commands = {
       const prior = state.gateRuns?.[4]
       const run = state.gateRuns?.[state.stage] ?? (state.stage === 5 && prior?.ok && prior.tree && prior.tree === codeTree(dir, cfg) ? prior : undefined)
       if (!run?.ok) missing.push(`the full gate has not passed at this stage. Run: sdlc gate ${feature}`)
+      else if (run.tree !== codeTree(dir, cfg)) missing.push(`the code is not what the full gate passed on: it changed since, or an older plugin version recorded the run. Run: sdlc gate ${feature}`)
       else if (run.count < (state.baseline ?? 0)) missing.push(`${run.count} passing tests is below the baseline of ${state.baseline}`)
     }
     // One spec gate: the PRD, its acceptance criteria, and facts when the work changes what exists.
@@ -1059,9 +1121,6 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
   gate() {
     const state = need()
     onBranch(state)
-    // The PR size is measured against the remote base as it is now, not a stale local copy (cli-friction,
-    // critic item 5). Offline, or with no remote, the fetch fails quietly and the local base is used.
-    for (const b of loadConfig(dir).protectedBranches) spawnSync('git', ['fetch', '--quiet', 'origin', `+${b}:refs/remotes/origin/${b}`], { cwd: dir, stdio: 'ignore', timeout: 20000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } })
     const { gateCommand, testCountPattern, dataCheckCommand, gateRepeats } = loadConfig(dir)
     if (!gateCommand) fail(`No gateCommand in ${relPath(dir, configFile(dir))}. Run "sdlc ask" and put its question, so the person sets it with one click, or they type one of these; every worktree then uses it.
   PowerShell: node "${path.join(PLUGIN, 'scripts', 'sdlc.mjs')}" gate-command "npm test"
@@ -1076,11 +1135,11 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
       // A node test runner inside another one reports to its parent and runs nothing, as in the proof.
       const env = { ...process.env }
       delete env.NODE_TEST_CONTEXT
-      const r = spawnSync(gateCommand, { cwd: dir, env, shell: true, encoding: 'utf8' })
+      const r = spawnSync(gateCommand, { cwd: dir, env, shell: true, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
+      if (r.error) fail(`The gate run could not be read (${r.error.code === 'ENOBUFS' ? 'it printed more than 256 MB: make the test runner print less' : r.error.message}), so it is neither green nor red and is not recorded.`)
       const out = `${r.stdout ?? ''}${r.stderr ?? ''}`
-      const counts = [...out.matchAll(new RegExp(testCountPattern, 'gi'))].map(m => Number(m[1] ?? m[2]))
       const leak = dataCheckCommand ? spawnSync(dataCheckCommand, { cwd: dir, shell: true, encoding: 'utf8' }) : null
-      runs.push({ ok: r.status === 0, count: counts.length ? counts[counts.length - 1] : 0, out, leaked: leak ? leak.status !== 0 : false, leakOut: leak ? `${leak.stdout}${leak.stderr}` : '' })
+      runs.push({ ok: r.status === 0, count: passingCount(out, testCountPattern), out, leaked: leak ? leak.status !== 0 : false, leakOut: leak ? `${leak.stdout}${leak.stderr}` : '' })
       if (r.status !== 0 && repeats === 1) break
     }
     const out = runs[runs.length - 1].out
@@ -1156,7 +1215,9 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
   },
 
   status() {
-    const features = feature ? [need()] : listFeatures(dir)
+    const one = feature && feature !== '--json'
+    const features = allFeatures().filter(s => !one || s.feature === feature)
+    if (one && !features.length) need()
     if (rest.includes('--json') || feature === '--json') return console.log(JSON.stringify(features, null, 2))
     const granted = autonomy(dir)
     if (granted?.byDefault) console.log('Gates pass on their checks; the PR review is where a person decides.')
@@ -1172,7 +1233,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
       for (const horizon of ['now', 'next', 'later'].filter(h => all.some(s => s.horizon === h))) {
         console.log(`  ${horizon}`)
         for (const { slug, line, enabler } of all.filter(s => s.horizon === horizon)) {
-          const s = readState(dir, slug)
+          const s = features.find(f => f.feature === slug)
           const after = line.match(/Depends on:\s*([^.]+)/i)?.[1].trim()
           const waits = after && !/^none$/i.test(after) ? `, depends on ${after}` : ''
           const where = s ? (s.closedAt ? `complete (${laneName(s)})` : `${STAGES[s.stage].name} (${laneName(s)})`) : `not started (${line.match(/Status:\s*([^.\n]+)/i)?.[1].trim() ?? 'no status'})`
@@ -1182,10 +1243,11 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
       for (const p of roadmapProblems(text)) console.log(`  ROADMAP: ${p}`)
     }
     if (!features.length) return console.log('No features in flight. Start one with sdlc worktree <lane> <slug>.')
-    const overdue = overdueGates(dir)
+    const overdue = [...new Set(features.map(s => s.worktree ?? dir))].flatMap(d => overdueGates(d))
     const noPostmortem = overduePostmortems(dir).map(s => s.feature)
     const lateOutcomes = overdueOutcomes(dir).map(s => s.feature)
     const queue = gateQueue()
+    const elsewhere = s => (s.worktree ? `, in ${relPath(dir, s.worktree)}` : '')
     console.log(`Gate queue: ${queue.length} waiting on a person${queue.length ? `, oldest ${queue[0].feature} for ${hours(queue[0].gates[queue[0].stage].requestedAt)}h` : ''}`)
     for (const s of features) {
       if (s.closedAt) {
@@ -1196,7 +1258,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
         const how = s.closedReason ? `closed at ${STAGES[s.stage].name} by ${s.closedBy}: ${s.closedReason}` : s.merged ? `complete, PR #${s.merged.pr} merged` : 'complete'
         // Only on the feature's own branch: elsewhere HEAD holds other work. Merged work is done with its branch.
         const moved = !s.closedReason && !s.merged && s.branch === git('rev-parse --abbrev-ref HEAD', dir) && unreviewedChanges(dir, s).length ? ', CHANGED AFTER VERIFY: request Verify again' : ''
-        console.log(`${s.feature}: ${how} (${laneName(s)})${moved}${due}${outcome}`)
+        console.log(`${s.feature}: ${how} (${laneName(s)})${moved}${due}${outcome}${elsewhere(s)}`)
         continue
       }
       const gate = s.gates[s.stage]
@@ -1204,7 +1266,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
       const deadline = late ? ` OVERDUE (deadline ${late.limit}h): escalate to a backup reviewer` : ''
       const wait = gate?.status === 'waiting' ? `, waiting on ${stageSpec(s).owner} for ${hours(gate.requestedAt)}h${deadline}` : ''
       const revisions = Object.entries(s.revisions ?? {}).map(([n, v]) => `${STAGES[n].name} v${v}`).join(', ')
-      console.log(`${s.feature}: ${STAGES[s.stage].name} (${laneName(s)})${s.spike ? ', SPIKE' : ''}, gate ${gate?.status ?? 'not requested'}${wait}${revisions ? ` [${revisions}]` : ''}`)
+      console.log(`${s.feature}: ${STAGES[s.stage].name} (${laneName(s)})${s.spike ? ', SPIKE' : ''}, gate ${gate?.status ?? 'not requested'}${wait}${revisions ? ` [${revisions}]` : ''}${elsewhere(s)}`)
       for (const [ac, c] of Object.entries(s.conflicts ?? {})) if (c.status === 'open') console.log(`  conflict on ${ac} waiting for a person: ${c.reason}`)
       if (s.lastRefusal?.stage === s.stage) console.log(`  last request refused ${hours(s.lastRefusal.at)}h ago: ${s.lastRefusal.reasons.join('; ')}`)
     }
@@ -1227,6 +1289,9 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     const files = flag('files')?.split(',').map(f => f.trim()).filter(Boolean)
     if (!fs.existsSync(path.join(dir, cfg.specsDir, feature, 'acceptance.feature')) && !files?.length) fail(`${feature} has no acceptance.feature: name the tests to prove with --files a,b`)
     const base = flag('base') ?? (shapeOf(state) === 'hotfix' ? state.proofBase : undefined)
+    const start = shapeOf(state) === 'hotfix' ? state.proofBase : baseCommit(dir, cfg)
+    // Any test fails on a commit picked for lacking the code, so only where the work started counts (B-4).
+    if (flag('base') && start && git(`rev-parse --verify --quiet ${base}^{commit}`, dir) !== start) fail(`--base ${base} is not the commit this branch started from (${start.slice(0, 7)}), so a proof against it shows nothing. Run: sdlc proof ${feature}`)
     // A proved test changes only through a conflict a person settled (test-lock). The old proof stays.
     const changed = lockedFiles(state).filter(f => !fs.existsSync(path.join(dir, f)) || sha256(fs.readFileSync(path.join(dir, f), 'utf8')) !== state.lock.files[f])
     if (changed.length) fail(`${changed.join(', ')} changed after the proof, and no conflict a person settled covers it. Restore it (git checkout -- ${changed.join(' ')}), or if it contradicts the spec, run "sdlc conflict ${feature} <AC-n> <reason>" and wait for the person.`)

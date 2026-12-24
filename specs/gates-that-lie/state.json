@@ -1,0 +1,143 @@
+{
+  "feature": "gates-that-lie",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-lsga7t",
+  "createdAt": "2026-12-23T21:49:50.062Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-23T21:49:50.062Z",
+      "leftAt": "2026-12-24T02:27:10.243Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-24T02:27:10.243Z",
+      "leftAt": "2026-12-24T02:27:15.117Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-24T02:27:09.928Z",
+      "approvedAt": "2026-12-24T02:27:09.928Z",
+      "auto": true,
+      "fingerprint": "52670f05a9a92a72"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-24T02:27:14.522Z",
+      "approvedAt": "2026-12-24T02:27:14.522Z",
+      "auto": true,
+      "fingerprint": "52670f05a9a92a72"
+    }
+  },
+  "retries": {},
+  "kinds": [
+    "bug"
+  ],
+  "updatedAt": "2026-12-24T02:27:15.118Z",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "da365ed",
+    "files": {
+      "tests/gate-measures.test.mjs": "ab9f43097ac35e4d",
+      "tests/ship-and-worktree.test.mjs": "bde0d92b62e6c178"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-24T02:16:06.377Z"
+  },
+  "lock": {
+    "files": {
+      "tests/gate-measures.test.mjs": "ab9f43097ac35e4d",
+      "tests/ship-and-worktree.test.mjs": "bde0d92b62e6c178"
+    },
+    "at": "2026-12-24T02:16:06.377Z"
+  },
+  "lastPacketHead": "ff485df",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8",
+    "F9",
+    "F10"
+  ],
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 529,
+      "at": "2026-12-24T02:27:08.006Z",
+      "tree": "f13262b7b39ebecc",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 529,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "da365ede306c78fbad441af4344bf91d4053617d",
+  "sizeChecked": 177,
+  "riskTier": "high",
+  "reviewedSha": "ff485dfeafa523be36eedad35f9bda1c84cfd8e8",
+  "reviewedFiles": [
+    "changelog.d/gates-that-lie.md",
+    "commands/bug.md",
+    "commands/verify.md",
+    "docs/getting-started.md",
+    "docs/org-ai-sdlc-process.md",
+    "knowledge/README.md",
+    "scripts/knowledge.mjs",
+    "scripts/lib.mjs",
+    "scripts/loop.mjs",
+    "scripts/review.mjs",
+    "scripts/sdlc.mjs",
+    "scripts/testmatrix.mjs",
+    "skills/org-ai-sdlc/templates/bug.md",
+    "skills/org-ai-sdlc/templates/hotfix.md",
+    "skills/org-ai-sdlc/templates/knowledge-page.md",
+    "skills/org-ai-sdlc/templates/task.md",
+    "specs/gates-that-lie/bug.md",
+    "specs/gates-that-lie/review-packet.md",
+    "specs/gates-that-lie/review.md",
+    "specs/gates-that-lie/state.json",
+    "templates/repo/knowledge/README.md",
+    "tests/failures.test.mjs",
+    "tests/gate-measures.test.mjs",
+    "tests/lanes.test.mjs",
+    "tests/quality.test.mjs",
+    "tests/ship-and-worktree.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/gates-that-lie.md": "6d48f47b73865785",
+    "commands/bug.md": "b210a41d46ec9f78",
+    "commands/verify.md": "e608806c15ab6878",
+    "docs/getting-started.md": "a040f1ea6e804e58",
+    "docs/org-ai-sdlc-process.md": "b255ecedcb9c37b1",
+    "knowledge/README.md": "af38a04f2fe0569c",
+    "scripts/knowledge.mjs": "f02519cb0d69a6d1",
+    "scripts/lib.mjs": "98aa79f22e784deb",
+    "scripts/loop.mjs": "65e3684db480911b",
+    "scripts/review.mjs": "a4fae5d0abb280d6",
+    "scripts/sdlc.mjs": "7fa21fa042ff8d15",
+    "scripts/testmatrix.mjs": "ac94c3d8a4679a47",
+    "skills/org-ai-sdlc/templates/bug.md": "f7b1f9c191ac0efc",
+    "skills/org-ai-sdlc/templates/hotfix.md": "772c87289ca99061",
+    "skills/org-ai-sdlc/templates/knowledge-page.md": "23e806c9582160c5",
+    "skills/org-ai-sdlc/templates/task.md": "42627bdaf47c1e40",
+    "templates/repo/knowledge/README.md": "af38a04f2fe0569c",
+    "tests/failures.test.mjs": "d1d4ab58a8842c67",
+    "tests/gate-measures.test.mjs": "ab9f43097ac35e4d",
+    "tests/lanes.test.mjs": "6ebfeaf94a9650ab",
+    "tests/quality.test.mjs": "8d0008d96b9949f8",
+    "tests/ship-and-worktree.test.mjs": "bde0d92b62e6c178"
+  },
+  "closedAt": "2026-12-24T02:27:15.117Z"
+}

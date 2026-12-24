@@ -46,7 +46,7 @@ Checked mechanically: npm ls lodash shows one version; npm audit clean; no secre
 Could not check: lodash in the browser bundle
 
 Risk: never below the floor the change sets; the gate refuses a lower label.
-  low     only *.md, *.txt, docs/ and specs/ files (a file on a high path stays high)
+  low     only *.md, *.txt, picture, docs/ and specs/ files (a file on a high path stays high)
   medium  any other change, behind a flag or not, including copy inside code files
   high    auth, payments or migrations folders, infra/, terraform/, .github/, CODEOWNERS, .claude/agents/, .claude/hooks/, .mcp.json,
           a .sql or Prisma schema that drops, renames or alters, and any path in the repo's highRiskPaths or askPaths

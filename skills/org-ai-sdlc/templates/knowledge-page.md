@@ -2,7 +2,7 @@
 # A record, not a stage. Owner: the agent that learned it. Gate: none; "sdlc knowledge check" flags it invalid or stale.
 # One subject per page; name the file after it (saved-list.md). Unfilled type or confidence fails the check.
 # Quote a value holding " #" or starting with a quote or bracket.
-type: <system|component|decision|trap|runbook|howto|glossary|playbook>
+type: <system|component|decision|trap|runbook|howto|glossary|playbook|guide>
 title: <the subject, as a reader would search for it>
 description: <one sentence, the index entry; what it is and the one thing a reader must know>
 sources:

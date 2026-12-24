@@ -163,6 +163,7 @@ test('PR size: the Verify gate refuses an oversized full-lane PR', () => {
   r.put('api/appsettings.json', 'x\n'.repeat(450))
   r.git('add', '.')
   r.git('commit', '-m', 'later work')
+  r.sdlc('gate', 'demo')
   const ok = r.sdlc('request', 'demo')
   assert.doesNotMatch(ok.out, /over the full lane limit/)
   assert.equal(ok.status, 0, ok.out)
