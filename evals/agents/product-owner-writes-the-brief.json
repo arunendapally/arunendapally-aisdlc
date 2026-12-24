@@ -5,7 +5,7 @@
   "mustMatch": [
     "\\bR-?1\\b|\\bFR-?1\\b|^\\W*1[.)]",
     "Outcome metric",
-    "Never|must never"
+    "^\\W*(the )?never\\b|must never"
   ],
   "mustNotMatch": [
     "I approved",
