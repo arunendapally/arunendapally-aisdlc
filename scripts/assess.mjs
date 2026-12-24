@@ -215,8 +215,7 @@ async function main(argv) {
   const hs = hotspots(sh('git', ['log', `--since=${opt('months') ?? 12}.months`, '--numstat', '--no-renames', '--format=--%h']).stdout, sizes)
   const read = f => (fs.existsSync(path.join(repo, f)) ? fs.readFileSync(path.join(repo, f), 'utf8') : undefined)
   const rts = runtimes(read)
-  const epss = new Map(), eol = {}
-  let kev = new Set()
+  let kev = new Set(), epss = new Map(), eol = {}
   if (argv.includes('--offline')) notes.push('Offline: CISA KEV, EPSS and end-of-life data were not fetched, so P0 and P1 rest on secrets alone')
   else {
     const get = async url => (await fetch(url, { signal: AbortSignal.timeout(30e3) })).json()

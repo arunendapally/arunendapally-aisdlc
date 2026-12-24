@@ -17,14 +17,13 @@ export const rules = {
   'no-eval': 'error',
   'no-implied-eval': 'error',
   'no-new-func': 'error',
-  // What never changes says so, and a variable stays in its own block.
+  // A var leaks out of its block and can be read before it is set.
   'no-var': 'error',
-  'prefer-const': ['error', { destructuring: 'all' }],
   // Dead code hides the live code. Dropping a key with ({ key, ...rest }) is fine.
   'no-unused-vars': ['error', { ignoreRestSiblings: true }],
   // An unawaited subtest is cancelled when its parent ends (standards/traps.md: Subtests that were never awaited).
   'no-restricted-syntax': ['error', {
-    selector: "ExpressionStatement > CallExpression[callee.object.name='t'][callee.property.name='test']",
+    selector: ":matches(ExpressionStatement, CallExpression[callee.property.name='forEach'] > ArrowFunctionExpression) > CallExpression[callee.object.name='t'][callee.property.name='test']",
     message: 'Await this subtest, or it is cancelled when its parent test ends.',
   }],
   // Off: taste, not bugs.
@@ -33,7 +32,8 @@ export const rules = {
 }
 
 export default [
-  { ignores: ['**/fixtures/**'] },
+  // .claude/worktrees holds other branches, each linted on its own.
+  { ignores: ['**/fixtures/**', '.claude/worktrees/**'] },
   js.configs.recommended,
   { languageOptions: { globals: globals.node }, linterOptions: { reportUnusedDisableDirectives: 'error' }, rules },
 ]

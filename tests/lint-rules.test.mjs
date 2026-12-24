@@ -14,7 +14,6 @@ const BAD = {
   'no-implied-eval': "setTimeout('go()', 1)",
   'no-new-func': "export const f = new Function('return 1')",
   'no-var': 'export var a = 1',
-  'prefer-const': 'let a = 1; export const b = a',
   'no-unused-vars': 'const a = 1',
   'no-restricted-syntax': "export const f = async t => { t.test('x', () => {}) }",
 }
@@ -24,6 +23,10 @@ const caught = async code => (await eslint.lintText(code, { filePath: 'scripts/s
 test('every rule has a bad example, and catches it', async () => {
   assert.deepEqual(Object.keys(BAD).sort(), Object.keys(rules).filter(r => rules[r] !== 'off').sort())
   for (const [rule, code] of Object.entries(BAD)) assert.ok((await caught(code)).includes(rule), `${rule} missed: ${code}`)
+})
+
+test('a subtest started in a forEach is caught too', async () => {
+  assert.deepEqual(await caught("export const f = (t, a) => a.forEach(x => t.test(x, () => {}))"), ['no-restricted-syntax'])
 })
 
 test('the allowed forms pass', async () => {

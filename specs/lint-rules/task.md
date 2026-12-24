@@ -7,19 +7,19 @@ Lint this repo before its tests, with a short list of bug-catching rules that ea
 
 ## Change
 
-- eslint.config.mjs: new. ESLint's recommended rules plus 10 of ours, each with its reason in a comment. One comes from a known trap: a subtest that is not awaited.
+- eslint.config.mjs: new. ESLint's recommended rules plus 9 of ours, each with its reason in a comment. One comes from a known trap: a subtest that is not awaited.
 - package.json, package-lock.json: `npm run lint` installs the locked linter and runs it; `pretest` runs it before every `npm test`, so the gate and CI get it with no change to their config. Three dev dependencies: eslint, @eslint/js, globals.
 - tests/lint-rules.test.mjs: new. Every rule must have a bad example that it catches.
-- scripts/ (assess, gherkin, review, lib, hooks/stop) and tests/ (review, systems, test-lock): the findings fixed: unused imports, `let` that never changes, a needless escape, and a reason written in each empty `catch`.
+- scripts/ (assess, review, lib, hooks/stop) and tests/ (review, systems, test-lock): the findings fixed: unused imports, a needless escape, and a reason written in each empty `catch`.
 - standards/agent-contract.md (and its template copy), standards/traps.md: agents read the lint config before writing code and add a rule there with its reason; the subtest trap names its lint rule.
 
 ## Why
 
-Arun asked for linting, analyzers and a remembered ruleset of good code, so problems are found at build and fixes come with tests (project thread, 2026-12-24), without over-engineering. The repo had tests, evals and a CodeQL scan before push, but no linter. Left out as not worth it now: a TypeScript check (57 errors on scripts/, read through: gaps in inferred types, no bug seen), complexity limits, and style rules.
+Arun asked for linting, analyzers and a remembered ruleset of good code, so problems are found at build and fixes come with tests (project thread, 2026-12-24), without over-engineering. The repo had tests, evals and a CodeQL scan before push, but no linter. Left out as not worth it now: a TypeScript check (57 errors on scripts/, read through: gaps in inferred types, no bug seen), complexity limits, and style rules such as prefer-const.
 
 ## Behaviour change
 
-None, because the script edits are comments, `let` to `const`, and an escape that means the same inside a character class. The plugin installs nothing new for its users: the linter is a dev dependency of this repo.
+None in the plugin's code, because the script edits are comments and an escape that means the same inside a character class. One line of guidance does reach users: repos set up from now on get an agent contract that tells agents to read the repo's lint config first. The linter is a dev dependency of this repo; no plugin script imports it.
 
 ## Test results
 
