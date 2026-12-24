@@ -1,0 +1,31 @@
+{
+  "feature": "lint-rules",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-edcu5x",
+  "createdAt": "2026-12-24T03:40:27.080Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-24T03:40:27.080Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [
+    "task"
+  ],
+  "updatedAt": "2026-12-24T03:43:32.763Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 529,
+      "at": "2026-12-24T03:43:32.546Z",
+      "tree": "f13262b7b39ebecc",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 529,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "001e620f7f288a545ceb697e15acdb4f61337cac"
+}

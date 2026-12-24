@@ -1,0 +1,1 @@
+- **Lint runs before the tests in this repo** (lint-rules). `npm test` first runs ESLint with a short list of bug-catching rules, each with its reason, in `eslint.config.mjs`, so the gate and CI stop at build. Agents add a rule there when a mistake is a kind a linter can catch. The plugin itself still installs nothing. Tests in `tests/lint-rules.test.mjs`.
