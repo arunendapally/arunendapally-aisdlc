@@ -1354,12 +1354,24 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     console.log(state.spike ? `${feature} is a spike: it cannot pass Verify until a non-spike slice replaces it (sdlc spike ${feature} --off).` : `${feature} is no longer a spike.`)
   },
 
-  // Close the outcome follow-up, or raise a breach. Only a human declares a hotfix.
+  // Close the outcome follow-up, move its date when there is nothing to read yet, or raise a breach. Only a
+  // human declares a hotfix.
   outcome() {
     const state = need()
     const result = rest[0]
     if (!state.outcome) fail(`${feature} has no outcome follow-up: one opens when a full or light feature completes Verify.`)
-    if (!['met', 'missed', 'breach'].includes(result)) fail('Usage: sdlc outcome <feature> met|missed|breach [note]')
+    if (!['met', 'missed', 'breach', 'extend'].includes(result)) fail('Usage: sdlc outcome <feature> met|missed|breach [note], or sdlc outcome <feature> extend <YYYY-MM-DD> <why it cannot be read yet>')
+    if (result === 'extend') {
+      const [day, ...why] = rest.slice(1)
+      const due = Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(day ?? '') ? `${day}T00:00:00Z` : '')
+      if (!(due > Date.now()) || !why.length) fail(`Usage: sdlc outcome ${feature} extend <YYYY-MM-DD, after today> <why it cannot be read yet>`)
+      if (state.outcome.status !== 'open') fail(`The outcome for ${feature} is already ${state.outcome.status}.`)
+      const from = state.outcome.due
+      state.outcome = { ...state.outcome, due: new Date(due).toISOString(), extended: [...(state.outcome.extended ?? []), { from, at: new Date().toISOString(), why: why.join(' ') }] }
+      writeState(dir, state)
+      audit(dir, { event: 'outcome-extended', feature, from, to: state.outcome.due, why: why.join(' ') })
+      return console.log(`${state.outcome.owner} reads the outcome for ${feature} by ${day} now, not ${from.slice(0, 10)}: ${why.join(' ')}`)
+    }
     const note = rest.slice(1).join(' ')
     // The person's own bar, shown when the outcome is read, never required as a note (human-asks ruling 6).
     if (state.intent?.dropIf) console.log(`Your drop-if: ${state.intent.dropIf}`)

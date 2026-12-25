@@ -89,9 +89,11 @@ export const KINDS = {
 
 // Migrations that alter or drop what already exists: these are the hard-to-undo changes.
 const DESTRUCTIVE = /\b(DROP\s+(TABLE|COLUMN|INDEX|CONSTRAINT)|TRUNCATE|RENAME\s+(TABLE|COLUMN|TO)|ALTER\s+COLUMN|ALTER\s+TABLE\s+\S+\s+(DROP|RENAME|ALTER|MODIFY))\b|\b(dropTable|dropColumn|renameColumn|renameTable|alterColumn|remove_column|rename_column|drop_table)\b/i
+// A down migration is the backout the data kind asks for: it drops what its up migration added, so only the up counts.
+const DOWN = ['**/down/**', '**/*.down.sql', '**/*_down.sql', '**/*-down.sql', '**/down.sql']
 export function destructiveMigrations(dir, cfg = loadConfig(dir)) {
   return changedFiles(dir, cfg).map(f => f.file)
-    .filter(f => matches(f, ['**/migrations/**', '**/*.sql', '**/schema.prisma']) && isFile(path.join(dir, f)) && DESTRUCTIVE.test(fs.readFileSync(path.join(dir, f), 'utf8')))
+    .filter(f => !matches(f, DOWN) && matches(f, ['**/migrations/**', '**/*.sql', '**/schema.prisma']) && isFile(path.join(dir, f)) && DESTRUCTIVE.test(fs.readFileSync(path.join(dir, f), 'utf8')))
 }
 
 // The artefact, sections and owner of a stage, as the feature's lane and kinds define them.

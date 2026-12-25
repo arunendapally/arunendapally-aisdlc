@@ -90,7 +90,7 @@ The QA verdict and security results (when the pre-review says `Risk: high`), C4 
 
 ## After the PR
 
-Record the outcome when its owner has read it: `sdlc.mjs outcome <slug> met|missed|breach`. A breach goes to the incident commander; never declare a hotfix yourself. When `status` says RETRO DUE, tell the human and suggest `/ai-sdlc:retro`.
+Record the outcome when its owner has read it: `sdlc.mjs outcome <slug> met|missed|breach`. When there is nothing to read yet, move the date instead of guessing: `outcome <slug> extend <YYYY-MM-DD> <why>`. A breach goes to the incident commander; never declare a hotfix yourself. When `status` says RETRO DUE, tell the human and suggest `/ai-sdlc:retro`.
 
 ## Autonomy
 
