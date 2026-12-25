@@ -36,7 +36,7 @@
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-25T07:42:40.446Z",
+  "updatedAt": "2026-12-25T07:47:59.337Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -45,9 +45,17 @@
       "tree": "868f3ff31565f315",
       "runs": 1,
       "runtime": "v22.23.5"
+    },
+    "5": {
+      "ok": true,
+      "count": 578,
+      "at": "2026-12-25T07:47:57.104Z",
+      "tree": "ed7d95a1b244465b",
+      "runs": 1,
+      "runtime": "v22.23.5"
     }
   },
-  "baseline": 577,
+  "baseline": 578,
   "baselineRuntime": "v22.23.5",
   "proofBase": "5c3b92c9e01062e0ebd23b00dd7452d3faaa434a",
   "proof": {
@@ -55,19 +63,19 @@
     "problems": [],
     "base": "5c3b92c",
     "files": {
-      "tests/relay-preamble.test.mjs": "3eb4eb56569369b6"
+      "tests/relay-preamble.test.mjs": "8bf1ccca449e3063"
     },
     "acs": [
       "the repro"
     ],
     "perTest": false,
-    "at": "2026-12-25T07:42:14.519Z"
+    "at": "2026-12-25T07:47:59.315Z"
   },
   "lock": {
     "files": {
-      "tests/relay-preamble.test.mjs": "3eb4eb56569369b6"
+      "tests/relay-preamble.test.mjs": "8bf1ccca449e3063"
     },
-    "at": "2026-12-25T07:42:14.519Z"
+    "at": "2026-12-25T07:47:59.315Z"
   },
   "sizeChecked": 4,
   "riskTier": "medium",
