@@ -1,0 +1,32 @@
+{
+  "feature": "short-light-path",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-qo69av",
+  "createdAt": "2026-12-25T17:40:35.777Z",
+  "stages": {
+    "1": {
+      "enteredAt": "2026-12-25T17:40:35.777Z",
+      "leftAt": "2026-12-25T17:41:10.147Z"
+    },
+    "4": {
+      "enteredAt": "2026-12-25T17:41:10.147Z"
+    }
+  },
+  "gates": {
+    "1": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T17:41:10.137Z",
+      "approvedAt": "2026-12-25T17:41:10.137Z",
+      "auto": true,
+      "fingerprint": "c461866f5e98d2d3"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-25T17:41:10.147Z",
+  "revisions": {
+    "1": 1
+  }
+}
