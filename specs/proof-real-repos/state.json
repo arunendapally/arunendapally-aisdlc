@@ -1,25 +1,47 @@
 {
   "feature": "proof-real-repos",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-1w8nz6",
   "createdAt": "2026-12-25T12:38:25.650Z",
   "stages": {
     "4": {
-      "enteredAt": "2026-12-25T12:38:25.650Z"
+      "enteredAt": "2026-12-25T12:38:25.650Z",
+      "leftAt": "2026-12-25T12:49:49.841Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-25T12:49:49.841Z",
+      "leftAt": "2026-12-25T12:49:52.292Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T12:49:49.672Z",
+      "approvedAt": "2026-12-25T12:49:49.672Z",
+      "auto": true,
+      "fingerprint": "5b8b4bffcb77a3cd"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T12:49:51.889Z",
+      "approvedAt": "2026-12-25T12:49:51.889Z",
+      "auto": true,
+      "fingerprint": "5b8b4bffcb77a3cd"
+    }
+  },
   "retries": {},
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-25T12:45:37.987Z",
+  "updatedAt": "2026-12-25T12:49:52.292Z",
   "gateRuns": {
     "4": {
       "ok": true,
       "count": 602,
-      "at": "2026-12-25T12:44:15.804Z",
+      "at": "2026-12-25T12:49:48.227Z",
       "tree": "fb998956ea1c9d80",
       "runs": 1,
       "runtime": "v22.24.0"
@@ -28,6 +50,45 @@
   "baseline": 602,
   "baselineRuntime": "v22.24.0",
   "proofBase": "8e521c8e522e1323e0dafce8fb84bebddd574d53",
-  "lastPacketHead": "4e5c0f3",
-  "ledgerIds": []
+  "lastPacketHead": "2446378",
+  "ledgerIds": [],
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "8e521c8",
+    "files": {
+      "tests/proof-real-repos.test.mjs": "92d12fae3df34b5d"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-25T12:46:15.657Z"
+  },
+  "lock": {
+    "files": {
+      "tests/proof-real-repos.test.mjs": "92d12fae3df34b5d"
+    },
+    "at": "2026-12-25T12:46:15.657Z"
+  },
+  "sizeChecked": 24,
+  "riskTier": "medium",
+  "reviewedSha": "2446378dc7f31224282032a391662224fb2ff554",
+  "reviewedFiles": [
+    "changelog.d/proof-real-repos.md",
+    "scripts/lib.mjs",
+    "scripts/loop.mjs",
+    "specs/proof-real-repos/bug.md",
+    "specs/proof-real-repos/review-packet.md",
+    "specs/proof-real-repos/review.md",
+    "specs/proof-real-repos/state.json",
+    "tests/proof-real-repos.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/proof-real-repos.md": "4ae395266f3e9fc9",
+    "scripts/lib.mjs": "187a5cfa61ebdc99",
+    "scripts/loop.mjs": "e20244320831815e",
+    "tests/proof-real-repos.test.mjs": "92d12fae3df34b5d"
+  },
+  "closedAt": "2026-12-25T12:49:52.292Z"
 }
