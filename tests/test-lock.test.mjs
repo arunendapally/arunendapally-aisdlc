@@ -4,8 +4,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
-import fs from 'node:fs'
-import path from 'node:path'
 import { makeRepo, READY_PRD, READY_FEATURE } from './helpers.mjs'
 import { lockedFiles } from '../scripts/loop.mjs'
 
