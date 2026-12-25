@@ -102,7 +102,7 @@ If the feature already has a GitHub Spec Kit `spec.md`, start the Define gate fr
 - **Retire work that will not ship:** type `sdlc close <feature> <reason>`. It keeps its history and leaves the board. It is refused while a lesson is owed or a postmortem is open.
 - **When review keeps going round:** after three refused Verify rounds the gate stops. Read what is going wrong, then type `sdlc reject <feature> 5 rethink: <the new approach>`.
 - **Error budget spent:** type `sdlc freeze`. No new feature starts (`sdlc init` and `sdlc worktree` refuse it); bug fixes, hotfixes and tasks carry on until `sdlc unfreeze`.
-- **When Verify completes a full or light feature:** its outcome follow-up opens with the owner and read date from the PRD's `## Outcome metric` (or none, for `Metric: None, because ...`). Status shows OUTCOME DUE, then OVERDUE. An agent records `sdlc outcome <feature> met|missed|breach`; a breach alerts the incident commander, who decides whether to declare a hotfix. Set a lane to 0 in `"outcomeWindowDays"` to turn it off.
+- **When Verify completes a full or light feature:** its outcome follow-up opens with the owner and read date from the PRD's `## Outcome metric` (or none, for `Metric: None, because ...`). Status shows OUTCOME DUE, then OVERDUE. An agent records `sdlc outcome <feature> met|missed|breach`, or `extend <YYYY-MM-DD> <why>` when there is nothing to read yet; a breach alerts the incident commander, who decides whether to declare a hotfix. Set a lane to 0 in `"outcomeWindowDays"` to turn it off.
 - **When the retro is due early:** an escalation past the retry cap, or the same serious review finding in two features, shows RETRO DUE in `status`. Running the retro clears it.
 
 ## 6. Set it up for a team

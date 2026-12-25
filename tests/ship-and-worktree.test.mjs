@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { makeRepo, plugin } from './helpers.mjs'
+import { githubOrigin, makeRepo, plugin } from './helpers.mjs'
 
 const CLI = path.join(plugin, 'scripts', 'sdlc.mjs')
 const BUG = ['## Repro', '## Expected and actual', '## Root cause', '## Fix', '## Test results', '## Not verified'].map(h => `${h}\n\nFilled.\n`).join('\n')
@@ -52,6 +52,7 @@ esac
   s.git('clone', '-q', bare, path.join(base, 'shop'))
   const r = at(path.join(base, 'shop'))
   who(r.git)
+  githubOrigin(r.git, bare)
   return r
 }
 // A bug fix on its own branch, ready to ship.
@@ -265,4 +266,21 @@ esac
   assert.deepEqual([w.state('x').merged.pr, w.state('x').closedAt], [7, closedAt])
   assert.match(stop(), /no open spec.*src\/late\.js/)
   assert.match(w.sdlc('merged', 'x').out, /x is already complete/)
+})
+
+test('#168: an origin that is a folder is nobody\'s GitHub repo, and ship says so before it pushes', () => {
+  const r = shop()
+  const w = fixed(r)
+  const bare = r.git('remote', 'get-url', 'origin')
+  for (const url of [bare, `file://${bare}`]) {
+    r.git('config', 'remote.origin.url', url)
+    for (const step of ['ship', 'pr']) {
+      const out = w.sdlc(step, 'x')
+      assert.notEqual(out.status, 0, step)
+      assert.match(out.out, /is not a GitHub repo.*Nothing was pushed/, `${step} ${url}`)
+    }
+  }
+  assert.equal(r.git('ls-remote', '--heads', 'origin', 'bugfix/x'), '')
+  assert.equal(r.gh(), '', 'GitHub was not asked')
+  assert.equal(w.state('x').closedAt, undefined, 'the work is still open')
 })

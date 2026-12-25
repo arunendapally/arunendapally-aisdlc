@@ -12,6 +12,13 @@ process.env.AI_SDLC_FEEDBACK ??= 'off'
 
 const PERSON_GATES = { 1: ['Test Human'], 3: ['Test Human'] }
 
+// An origin that is acme/shop on GitHub to the plugin and a bare folder to git, so nothing leaves the machine.
+export function githubOrigin(git, bare) {
+  git('config', 'remote.origin.url', 'https://github.com/acme/shop.git')
+  git('config', 'remote.origin.fetch', '+refs/heads/*:refs/remotes/origin/*')
+  git('config', `url.${bare}.insteadOf`, 'https://github.com/acme/shop.git')
+}
+
 export function makeRepo(branch = 'feature/demo') {
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-sdlc-'))
   const g = (...a) => execFileSync('git', a, { cwd: repo, stdio: 'ignore' })
@@ -66,7 +73,7 @@ export function makeRepo(branch = 'feature/demo') {
     remote: () => {
       const bare = fs.mkdtempSync(path.join(os.tmpdir(), 'ai-sdlc-origin-'))
       execFileSync('git', ['init', '--bare', '-b', 'main'], { cwd: bare, stdio: 'ignore' })
-      api.git('remote', 'add', 'origin', bare)
+      githubOrigin(api.git, bare)
       api.git('push', '-q', 'origin', 'main')
       return bare
     },

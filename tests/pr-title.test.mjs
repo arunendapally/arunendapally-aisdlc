@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { makeRepo, plugin } from './helpers.mjs'
+import { githubOrigin, makeRepo, plugin } from './helpers.mjs'
 
 // A stand-in gh that records each call and copies the body file it is sent.
 const fakeGh = () => {
@@ -28,7 +28,7 @@ function openPr(doc) {
   const remote = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'remote-')), 'acme', 'shop.git')
   fs.mkdirSync(remote, { recursive: true })
   execFileSync('git', ['init', '--bare', '-q', remote])
-  r.git('remote', 'add', 'origin', remote)
+  githubOrigin(r.git, remote)
   r.sdlc('bug', 'mug')
   r.put('specs/mug/bug.md', doc)
   r.git('add', '.')
