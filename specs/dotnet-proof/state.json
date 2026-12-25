@@ -1,0 +1,118 @@
+{
+  "feature": "dotnet-proof",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-rqcogq",
+  "createdAt": "2026-12-25T08:18:05.150Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-25T08:18:05.150Z",
+      "leftAt": "2026-12-25T08:33:30.960Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-25T08:33:30.960Z",
+      "leftAt": "2026-12-25T08:37:32.285Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T08:33:30.722Z",
+      "approvedAt": "2026-12-25T08:33:30.722Z",
+      "auto": true,
+      "fingerprint": "df02cc6309d750d9"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T08:37:31.793Z",
+      "approvedAt": "2026-12-25T08:37:31.793Z",
+      "auto": true,
+      "fingerprint": "df02cc6309d750d9"
+    }
+  },
+  "retries": {},
+  "kinds": [
+    "bug"
+  ],
+  "updatedAt": "2026-12-25T08:37:32.285Z",
+  "lastPacketHead": "3e28024",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5"
+  ],
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "9760d18",
+    "files": {
+      "tests/dotnet-proof.test.mjs": "e82bfcffc87dd222"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-25T08:29:14.152Z"
+  },
+  "lock": {
+    "files": {
+      "tests/dotnet-proof.test.mjs": "e82bfcffc87dd222"
+    },
+    "at": "2026-12-25T08:29:14.152Z"
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 589,
+      "at": "2026-12-25T08:33:20.556Z",
+      "tree": "cdb45f8523a09406",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 589,
+      "at": "2026-12-25T08:37:28.739Z",
+      "tree": "cdb45f8523a09406",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 589,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "9760d18477d4b2de2d63c75704fdac817d83edef",
+  "sizeChecked": 184,
+  "riskTier": "medium",
+  "reviewedSha": "3e280241dfe60bd171ec7963469bcf1f1c1de005",
+  "reviewedFiles": [
+    "changelog.d/dotnet-proof.md",
+    "commands/verify.md",
+    "docs/getting-started.md",
+    "docs/org-ai-sdlc-process.md",
+    "scripts/dotnet.mjs",
+    "scripts/lib.mjs",
+    "scripts/loop.mjs",
+    "scripts/sdlc.mjs",
+    "specs/dotnet-proof/bug.md",
+    "specs/dotnet-proof/state.json",
+    "tests/dotnet-proof.test.mjs",
+    "specs/dotnet-proof/review-packet.md",
+    "specs/dotnet-proof/review.md"
+  ],
+  "reviewedHashes": {
+    "changelog.d/dotnet-proof.md": "68a93eb7e90d660f",
+    "commands/verify.md": "c52f8523fe272437",
+    "docs/getting-started.md": "be2317c2173e6ce8",
+    "docs/org-ai-sdlc-process.md": "d21095bc5c711182",
+    "scripts/dotnet.mjs": "559dc2bbc3ad7623",
+    "scripts/lib.mjs": "3aa0ab57f1152c0c",
+    "scripts/loop.mjs": "6ee77bad571ee1d7",
+    "scripts/sdlc.mjs": "023fe9d5fa4d8c80",
+    "tests/dotnet-proof.test.mjs": "e82bfcffc87dd222"
+  },
+  "closedAt": "2026-12-25T08:37:32.285Z"
+}

@@ -23,7 +23,7 @@ import { factsGateProblems, assumptionProblems } from './facts.mjs'
 import { erProblems, openapiProblems, breakingChanges, undefinedFields } from './contracts.mjs'
 import { solutionWarnings } from './solutions.mjs'
 import { parseSpecKit, prdFromSpecKit, featureFromSpecKit } from './speckit.mjs'
-import { runProof, lockedFiles, sha256, proofProblems, advanceFeature, completeFeature, overdueOutcomes, riskTier, gateFingerprint, unreviewedChanges, contentHashes, readTriggers, addTrigger, clearTriggers, repeatedFindings, requestChecks } from './loop.mjs'
+import { runProof, lockedFiles, sha256, proofProblems, noProofCheck, advanceFeature, completeFeature, overdueOutcomes, riskTier, gateFingerprint, unreviewedChanges, contentHashes, readTriggers, addTrigger, clearTriggers, repeatedFindings, requestChecks } from './loop.mjs'
 
 const dir = root()
 // owner/repo from the origin remote, in any form: git@github.com:o/r.git, https://github.com/o/r, or a
@@ -1109,6 +1109,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
       }, null, 2))
     }
     if (checks.length) return console.log(JSON.stringify({ questions: checks }, null, 2))
+    if (noProofCheck(state, cfg)) fail(`The person decides one thing for ${feature}: no proof check is known for this stack, so Verify is refused until they set one (sdlc proof-command "<command>") or waive it with a reason ("proofWaived" in the repo config).`)
     fail(`Nothing to ask the person for ${feature}: no gate is waiting${state.stage === 1 && !state.intent ? '' : ' and the intent is set'}. Run sdlc request ${feature} first.`)
   },
 
@@ -1258,6 +1259,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     const queue = gateQueue()
     const elsewhere = s => (s.worktree ? `, in ${relPath(dir, s.worktree)}` : '')
     console.log(`Gate queue: ${queue.length} waiting on a person${queue.length ? `, oldest ${queue[0].feature} for ${hours(queue[0].gates[queue[0].stage].requestedAt)}h` : ''}`)
+    for (const s of features.filter(s => s.stage === 5 && noProofCheck(s, loadConfig(s.worktree ?? dir)))) console.log(`WAITING ON A PERSON: ${s.feature} cannot pass Verify until they set a proof check. Run "sdlc ask ${s.feature}".`)
     for (const s of features) {
       if (s.closedAt) {
         const noProof = loadConfig(dir).proofCommand && !s.proof?.ok ? '; the test proof has not passed' : ''

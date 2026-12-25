@@ -12,6 +12,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { STAGES, git, isFile, loadConfig, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc, stageSpec, shapeOf, LANES } from './lib.mjs'
+import { proveDotnet, judgeDotnet } from './dotnet.mjs'
 import { matrix } from './testmatrix.mjs'
 import { parseLedger } from './review.mjs'
 
@@ -114,6 +115,26 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
   if (!files.length) return { ok: false, problems: ['no test traces any criterion yet: write the tests first (sdlc tests)'] }
   const missing = files.filter(f => !fs.existsSync(path.join(dir, f)))
   if (missing.length) return { ok: false, problems: [`${missing.join(', ')} does not exist`] }
+  const testsOf = ac => (opts.files ? files : traced.rows.find(r => r.ac === ac).tests.map(t => t.replace(/ \(\w+\)$/, '')))
+  const finish = (verdicts, perTest) => {
+    const problems = verdicts.filter(v => !v.red).map(v => `${v.ac}: ${v.why}`)
+    const hashes = Object.fromEntries(files.map(f => [f, sha256(fs.readFileSync(path.join(dir, f), 'utf8'))]))
+    // A base with no code (finding F-9): every test fails there for want of the code, which proves less.
+    const listed = git(`ls-tree -r --name-only ${base}`, dir).split('\n').filter(Boolean)
+    // What "sdlc init-repo" writes is not product code either (finding V2).
+    const scaffold = scaffoldFiles()
+    const greenfield = listed.length > 0 && !listed.some(f => !matches(f, cfg.prLineExcludes) && !scaffold.has(f))
+    return { ok: !problems.length, problems, base: base.slice(0, 7), files: hashes, acs, ...(untested.length ? { untested } : {}), ...(due.length ? { due } : {}), ...(skipped.length ? { skipped, skipLevels: skip } : {}), perTest, ...(greenfield ? { greenfield } : {}), at: new Date().toISOString() }
+  }
+  // dotnet test takes a project and a filter, not files (issue #158).
+  if (cfg.proofCommand.includes('{project}')) {
+    const { problems, runs } = proveDotnet(dir, base, files, cfg.proofCommand)
+    if (problems) return { ok: false, problems }
+    return finish(acs.map(ac => {
+      const mine = testsOf(ac).map(f => judgeDotnet(ac, runs[f]))
+      return mine.find(v => v.red) ?? mine[0]
+    }), !opts.files && Object.values(runs).every(r => r.base.cases.length))
+  }
   const tree = fs.mkdtempSync(path.join(os.tmpdir(), 'sdlc-proof-'))
   const report = path.join(os.tmpdir(), `sdlc-proof-${process.pid}.xml`)
   // Every installed node_modules, at the root and in subfolders such as web/ or packages/x/.
@@ -156,18 +177,11 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
     const own = perFile && Object.fromEntries(files.map(f => [f, runIn(tree, [f], cfg, report)]))
     const verdicts = perFile
       ? acs.map(ac => {
-        const mine = traced.rows.find(r => r.ac === ac).tests.map(t => t.replace(/ \(\w+\)$/, '')).filter(f => own[f]).map(f => judgeProof([ac], own[f])[0])
+        const mine = testsOf(ac).filter(f => own[f]).map(f => judgeProof([ac], own[f])[0])
         return mine.find(v => v.red) ?? mine[0]
       })
       : judgeProof(acs, opts.files ? { ...red, cases: null } : red)
-    const problems = verdicts.filter(v => !v.red).map(v => `${v.ac}: ${v.why}`)
-    const hashes = Object.fromEntries(files.map(f => [f, sha256(fs.readFileSync(path.join(dir, f), 'utf8'))]))
-    // A base with no code (finding F-9): every test fails there for want of the code, which proves less.
-    const listed = git(`ls-tree -r --name-only ${base}`, dir).split('\n').filter(Boolean)
-    // What "sdlc init-repo" writes is not product code either (finding V2).
-    const scaffold = scaffoldFiles()
-    const greenfield = listed.length > 0 && !listed.some(f => !matches(f, cfg.prLineExcludes) && !scaffold.has(f))
-    return { ok: !problems.length, problems, base: base.slice(0, 7), files: hashes, acs, ...(untested.length ? { untested } : {}), ...(due.length ? { due } : {}), ...(skipped.length ? { skipped, skipLevels: skip } : {}), perTest: Boolean(red?.cases) && !opts.files, ...(greenfield ? { greenfield } : {}), at: new Date().toISOString() }
+    return finish(verdicts, Boolean(red?.cases) && !opts.files)
   } finally {
     // Unlink the shared folder first, so removing the worktree cannot reach through it.
     for (const shared of linked) fs.unlinkSync(shared)
@@ -191,12 +205,15 @@ export function lockedFiles(state) {
   return Object.keys(p.files).filter(f => !freed.includes(f))
 }
 
+// Verify waits for a person to set the proof command, or to waive it with a reason (issue #158).
+export const noProofCheck = (state, cfg) => ['full', 'light'].includes(shapeOf(state)) && !state.closedAt && !cfg.proofCommand && !(typeof cfg.proofWaived === 'string' && cfg.proofWaived.trim())
+
 // What the Verify gate requires of the proof. Without a proofCommand it refuses, unless a person waived
 // the proof for this repo with a reason ("proofWaived"); then it warns, and the PR must say the proof did not run.
 export function proofProblems(dir, state, artefactText, cfg = loadConfig(dir)) {
   if (!['full', 'light'].includes(shapeOf(state))) return { problems: [], warning: null }
   if (state.spike) return { problems: ['this slice is a spike: spike code merges only once a non-spike slice replaces it (sdlc spike <feature> --off)'], warning: null }
-  if (!cfg.proofCommand && !(typeof cfg.proofWaived === 'string' && cfg.proofWaived.trim())) return { problems: ['no proof check is set, so nothing shows the tests fail without the change. A person sets it in their terminal (sdlc proof-command "<command>", for example node --test {files}), or waives it for this repo with a reason: "proofWaived": "<why>" in the repo config'], warning: null }
+  if (noProofCheck(state, cfg)) return { problems: ['no proof check is set, so nothing shows the tests fail without the change. A person sets it: run "sdlc ask" and put its question, or they type it in their terminal (sdlc proof-command "<command>", for example node --test {files}), or waives it for this repo with a reason: "proofWaived": "<why>" in the repo config'], warning: null }
   if (!cfg.proofCommand) {
     const notVerified = section(artefactText, '## Not verified') ?? ''
     return {
