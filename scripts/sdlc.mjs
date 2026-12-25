@@ -24,7 +24,7 @@ import { factsGateProblems, assumptionProblems } from './facts.mjs'
 import { erProblems, openapiProblems, breakingChanges, undefinedFields } from './contracts.mjs'
 import { solutionWarnings } from './solutions.mjs'
 import { parseSpecKit, prdFromSpecKit, featureFromSpecKit } from './speckit.mjs'
-import { runProof, lockedFiles, sha256, proofProblems, noProofCheck, advanceFeature, completeFeature, overdueOutcomes, riskTier, gateFingerprint, unreviewedChanges, contentHashes, readTriggers, addTrigger, clearTriggers, repeatedFindings, requestChecks } from './loop.mjs'
+import { runProof, lockedFiles, isProved, proofProblems, noProofCheck, advanceFeature, completeFeature, overdueOutcomes, riskTier, gateFingerprint, unreviewedChanges, contentHashes, readTriggers, addTrigger, clearTriggers, repeatedFindings, requestChecks } from './loop.mjs'
 
 const dir = root()
 // owner/repo from the origin remote, in any form: git@github.com:o/r.git, https://github.com/o/r, or a
@@ -1321,7 +1321,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     // Any test fails on a commit picked for lacking the code, so only where the work started counts (B-4).
     if (flag('base') && start && git(`rev-parse --verify --quiet ${base}^{commit}`, dir) !== start) fail(`--base ${base} is not the commit this branch started from (${start.slice(0, 7)}), so a proof against it shows nothing. Run: sdlc proof ${feature}`)
     // A proved test changes only through a conflict a person settled (test-lock). The old proof stays.
-    const changed = lockedFiles(state).filter(f => !fs.existsSync(path.join(dir, f)) || sha256(fs.readFileSync(path.join(dir, f), 'utf8')) !== state.lock.files[f])
+    const changed = lockedFiles(state).filter(f => !isProved(dir, f, state.lock.files[f]))
     if (changed.length) fail(`${changed.join(', ')} changed after the proof, and no conflict a person settled covers it. Restore it (git checkout -- ${changed.join(' ')}), or if it contradicts the spec, run "sdlc conflict ${feature} <AC-n> <reason>" and wait for the person.`)
     const result = runProof(dir, state, { files, base }, cfg)
     state.proof = result

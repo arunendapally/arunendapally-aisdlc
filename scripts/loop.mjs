@@ -18,6 +18,15 @@ import { parseLedger } from './review.mjs'
 
 export const sha256 = text => crypto.createHash('sha256').update(text).digest('hex').slice(0, 16)
 
+// A proved test, whatever line endings a checkout wrote (core.autocrlf). The last two match a hash taken before
+// endings were left out of it.
+const lf = text => text.replace(/\r\n/g, '\n')
+export const isProved = (dir, f, hash) => {
+  if (!fs.existsSync(path.join(dir, f))) return false
+  const text = fs.readFileSync(path.join(dir, f), 'utf8')
+  return [lf(text), text, lf(text).replaceAll('\n', '\r\n')].some(t => sha256(t) === hash)
+}
+
 const mergeBase = (dir, cfg) => baseCommit(dir, cfg)
 
 // The test files that trace this feature's criteria, from the test matrix.
@@ -141,7 +150,7 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
   const testsOf = ac => (opts.files ? files : traced.rows.find(r => r.ac === ac).tests.map(t => t.replace(/ \(\w+\)$/, '')))
   const finish = (verdicts, perTest) => {
     const problems = verdicts.filter(v => !v.red).map(v => `${v.ac}: ${v.why}`)
-    const hashes = Object.fromEntries(files.map(f => [f, sha256(fs.readFileSync(path.join(dir, f), 'utf8'))]))
+    const hashes = Object.fromEntries(files.map(f => [f, sha256(lf(fs.readFileSync(path.join(dir, f), 'utf8')))]))
     // A base with no code (finding F-9): every test fails there for want of the code, which proves less.
     const listed = git(`ls-tree -r --name-only ${base}`, dir).split('\n').filter(Boolean)
     // What "sdlc init-repo" writes is not product code either (finding V2).
@@ -269,7 +278,7 @@ export function proofProblems(dir, state, artefactText, cfg = loadConfig(dir)) {
   if (!p.ok) return { problems: [`the test proof failed: ${p.problems.join('; ')}`], warning: null }
   // With --files one failing file vouches for all of them (#76), which is for a lane with no criteria.
   if (p.acs?.includes('the repro')) return { problems: [`the test proof ran with --files, which proves no criterion: run sdlc proof ${state.feature}`], warning: null }
-  const changed = Object.entries(p.files).filter(([f, h]) => !fs.existsSync(path.join(dir, f)) || sha256(fs.readFileSync(path.join(dir, f), 'utf8')) !== h).map(([f]) => f)
+  const changed = Object.entries(p.files).filter(([f, h]) => !isProved(dir, f, h)).map(([f]) => f)
   const problems = changed.map(f => `${f} changed after the proof; a test may not change between red and green: run sdlc proof ${state.feature} again`)
   // The files the proof was meant to run: proofSkipLevels left out, as in runProof.
   const { files } = provable(dir, state.feature, cfg)
@@ -401,7 +410,7 @@ export function gateFingerprint(dir, state, stage, cfg = loadConfig(dir)) {
 
 // What Verify reviewed, file by file, so Release can tell reviewed code from code added later.
 export const contentHashes = (dir, files) => Object.fromEntries(files.filter(f => fs.existsSync(path.join(dir, f)) && fs.statSync(path.join(dir, f)).isFile())
-  .map(f => [f, sha256(fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r\n/g, '\n'))]))
+  .map(f => [f, sha256(lf(fs.readFileSync(path.join(dir, f), 'utf8')))]))
 
 // Code that changed after Verify reviewed it never reached a reviewer (ADR-0005). A file committed
 // later with the content the review saw is not new.
