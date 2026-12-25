@@ -48,6 +48,7 @@ A repo that adopts the plugin gets a gate that runs its tests and nothing else: 
 ## Out of scope
 
 - Third-party analyzer packages. Tried on the catalog and 16 planted mistakes, on top of these rules: SonarAnalyzer caught 4 more but raised 7 findings on good code, and its licence needs a company's own review; Roslynator caught 1 more; Meziantou and the Visual Studio threading analyzers caught none at their default levels.
+- ESLint core and Ruff rule names in reports sent to another repo: a team's own rule can look the same, so they stay in the repo they came from. The .NET and typescript-eslint names are sent.
 - A formatting check: it catches no bugs.
 - Changing the gate of repos already set up: a person's choice.
 
