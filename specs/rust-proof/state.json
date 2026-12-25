@@ -1,27 +1,59 @@
 {
   "feature": "rust-proof",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-1w8nz6",
   "createdAt": "2026-12-25T18:23:24.469Z",
   "stages": {
     "4": {
-      "enteredAt": "2026-12-25T18:23:24.469Z"
+      "enteredAt": "2026-12-25T18:23:24.469Z",
+      "leftAt": "2026-12-25T18:34:09.416Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-25T18:34:09.416Z",
+      "leftAt": "2026-12-25T18:34:13.093Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T18:34:09.171Z",
+      "approvedAt": "2026-12-25T18:34:09.171Z",
+      "auto": true,
+      "fingerprint": "2043afc905ee2e36"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T18:34:12.655Z",
+      "approvedAt": "2026-12-25T18:34:12.655Z",
+      "auto": true,
+      "fingerprint": "2043afc905ee2e36"
+    }
+  },
   "retries": {},
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-25T18:29:12.138Z",
-  "lastPacketHead": "84f81d7",
-  "ledgerIds": [],
+  "updatedAt": "2026-12-25T18:34:13.093Z",
+  "lastPacketHead": "f97ff24",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8",
+    "F9"
+  ],
   "gateRuns": {
     "4": {
       "ok": true,
       "count": 672,
-      "at": "2026-12-25T18:28:22.878Z",
+      "at": "2026-12-25T18:34:07.414Z",
       "tree": "278bce640395d5b2",
       "runs": 1,
       "runtime": "v22.24.0"
@@ -48,5 +80,35 @@
       "tests/rust-proof.test.mjs": "4d8aeeecb99493c9"
     },
     "at": "2026-12-25T18:29:12.114Z"
-  }
+  },
+  "sizeChecked": 96,
+  "riskTier": "medium",
+  "reviewedSha": "f97ff24de8f8d6b4c4322482a5ba631a0ee20e6c",
+  "reviewedFiles": [
+    "changelog.d/rust-proof.md",
+    "docs/getting-started.md",
+    "scripts/checks.mjs",
+    "scripts/lib.mjs",
+    "scripts/loop.mjs",
+    "scripts/rust.mjs",
+    "scripts/testmatrix.mjs",
+    "specs/rust-proof/bug.md",
+    "specs/rust-proof/review-packet.md",
+    "specs/rust-proof/review.md",
+    "specs/rust-proof/state.json",
+    "tests/first-run-friction.test.mjs",
+    "tests/rust-proof.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/rust-proof.md": "7c874c6e4f39cdce",
+    "docs/getting-started.md": "c95bbb1682f5c9cf",
+    "scripts/checks.mjs": "2b9f33ad350aa108",
+    "scripts/lib.mjs": "0f7817cada311dd1",
+    "scripts/loop.mjs": "bc8258a22b041054",
+    "scripts/rust.mjs": "529cfcb75f47621d",
+    "scripts/testmatrix.mjs": "79df7a2e9ab761d9",
+    "tests/first-run-friction.test.mjs": "98af295374801ebf",
+    "tests/rust-proof.test.mjs": "4d8aeeecb99493c9"
+  },
+  "closedAt": "2026-12-25T18:34:13.093Z"
 }
