@@ -1,0 +1,115 @@
+{
+  "feature": "guard-command-judging",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/guard-command-judging-179816863948",
+  "createdAt": "2026-12-25T03:17:19.679Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-25T03:17:19.679Z",
+      "leftAt": "2026-12-25T03:24:06.826Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-25T03:24:06.826Z",
+      "leftAt": "2026-12-25T03:29:10.189Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T03:24:06.665Z",
+      "approvedAt": "2026-12-25T03:24:06.665Z",
+      "auto": true,
+      "fingerprint": "e8e76df5af7ef98b"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T03:29:09.864Z",
+      "approvedAt": "2026-12-25T03:29:09.864Z",
+      "auto": true,
+      "fingerprint": "81bfdbc9d82ca9b4"
+    }
+  },
+  "retries": {},
+  "kinds": [
+    "bug"
+  ],
+  "updatedAt": "2026-12-25T03:29:10.189Z",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "5decc99",
+    "files": {
+      "tests/guard-command-judging.test.mjs": "36da1a8d402084dd"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-25T03:18:05.796Z"
+  },
+  "lock": {
+    "files": {
+      "tests/guard-command-judging.test.mjs": "36da1a8d402084dd"
+    },
+    "at": "2026-12-25T03:18:05.796Z"
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 574,
+      "at": "2026-12-25T03:24:05.532Z",
+      "tree": "38401f2f024b853c",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 574,
+      "at": "2026-12-25T03:29:07.445Z",
+      "tree": "6650188dae11c497",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 574,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "5decc99bb4b74a18a60f60abc25957886d23a409",
+  "lastPacketHead": "dafc9fe",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6"
+  ],
+  "sizeChecked": 139,
+  "riskTier": "high",
+  "reviewedSha": "dafc9fe121703d6163032a9d4388365e59ea7e51",
+  "reviewedFiles": [
+    "changelog.d/guard-command-judging.md",
+    "knowledge/guardrail-hooks.md",
+    "scripts/hooks/pre-tool.mjs",
+    "scripts/lib.mjs",
+    "scripts/segments.mjs",
+    "specs/guard-command-judging/bug.md",
+    "specs/guard-command-judging/review-packet.md",
+    "specs/guard-command-judging/review.md",
+    "specs/guard-command-judging/state.json",
+    "tests/guard-command-judging.test.mjs",
+    "tests/loop.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/guard-command-judging.md": "71469105cc5d2553",
+    "knowledge/guardrail-hooks.md": "978072dc71003f9c",
+    "scripts/hooks/pre-tool.mjs": "4a769fc01091544f",
+    "scripts/lib.mjs": "6a0f1cceaee8290b",
+    "scripts/segments.mjs": "df0322d815f3ab4f",
+    "tests/guard-command-judging.test.mjs": "36da1a8d402084dd",
+    "tests/loop.test.mjs": "bc624a61c717b882"
+  },
+  "closedAt": "2026-12-25T03:29:10.189Z"
+}

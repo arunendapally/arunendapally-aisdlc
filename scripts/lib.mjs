@@ -131,11 +131,18 @@ const GH_API = 'gh\\s+api\\b(?!\\s+graphql\\b(?!.*\\bmutation\\b))'
 // Opening an issue and commenting on one pass too (guard-friction): both are undone by a person in a click.
 // The number may be xargs' {} or a shell variable, when the PR was raised in the same command.
 const GH_NUM = '(\\d+|\\{\\}|\\$\\{?\\w+\\}?)'
-const GH_RAISE = `\\s/?repos/[\\w.-]+/[\\w.-]+/(pulls|pulls/${GH_NUM}/requested_reviewers|issues|issues/${GH_NUM}/(assignees|labels|comments))(?![\\w/])`
+// So do a label the repo lacks and a comment on a line of a PR. {owner} and {repo} are gh's own placeholders.
+const GH_NAME = '([\\w.-]+|\\{\\w+\\}|\\$\\{?\\w+\\}?)'
+const GH_RAISE = `\\s/?repos/${GH_NAME}/${GH_NAME}/(labels|pulls|pulls/${GH_NUM}/(requested_reviewers|comments(/${GH_NUM}/replies)?)|issues|issues/${GH_NUM}/(assignees|labels|comments))(?![\\w/])`
 const GH_API_WRITES = [
   `${GH_API}(?!(?=.*(-X|--method)[\\s=]*POST\\b)(?=.*${GH_RAISE})).*(-X|--method)[\\s=]*(?!GET\\b)[A-Z]+`,
   `${GH_API}(?!.*(-X|--method)[\\s=]*[A-Z])(?!.*${GH_RAISE}).*\\s(-f|-F|--field|--raw-field|--input)(?=[\\s=])`,
 ]
+
+// The names a repo commits as a template of its .env file.
+export const ENV_TEMPLATE = 'example|sample|template|dist'
+// A rehearsal changes nothing; --dry-run=false and =none are the real thing.
+const REAL = '(?!.*\\s--dry-run(=(client|server|true))?(\\s|$))'
 
 export const DEFAULT_CONFIG = {
   specsDir: 'specs',
@@ -148,18 +155,18 @@ export const DEFAULT_CONFIG = {
   askPaths: ['.github/workflows/**', '.github/CODEOWNERS', 'CODEOWNERS', '.claude/agents/**', '.claude/hooks/**', '.mcp.json'],
   highRiskPaths: ['**/auth/**', '**/payments/**', '**/migrations/**', 'infra/**', 'terraform/**'],
   deployPatterns: ['vercel\\b.*(--prod|--target[= ]production|\\bpromote\\b|\\balias\\b)', 'terraform\\s+apply', 'netlify\\s+deploy\\b.*--prod', 'fly(ctl)?\\s+deploy\\b',
-    'firebase\\s+deploy\\b', 'wrangler\\s+(deploy|publish)\\b', '(npm|pnpm|yarn)\\s+(run\\s+)?deploy\\b', 'kubectl\\s+(apply|delete|rollout)', 'helm\\s+(install|upgrade)', 'npm\\s+publish',
+    'firebase(-tools)?(@\\S+)?\\s+deploy\\b', 'wrangler\\s+(deploy|publish)\\b', '(npm|pnpm|yarn)\\s+(run\\s+)?deploy\\b', `kubectl\\s+(apply|delete|rollout(?!\\s+(status|history)\\b))${REAL}`, `helm\\s+(install|upgrade)${REAL}`, `npm\\s+publish${REAL}`,
     'gh\\s+pr\\s+merge', 'gh\\s+release\\s+create', 'gh\\s+(ruleset|secret|repo\\s+edit)\\b', ...GH_API_WRITES, 'git\\s+config\\b.*\\balias\\.',
     // A person's verbs are refused when a command runs them, never when a message, a file or git names them
     // (guard-permissions): each pattern starts where a command starts.
     '(^|[\\n|;&(])\\s*(npx\\s+)?sdlc\\s+(settle|approve|reject|lane|hotfix|intent|autonomy|trust|distrust|resume|unfreeze|close|gate-command|proof-command)\\b',
     // The same verbs through the CLI's terminal path, and the hook fed a prompt by hand, are a person's alone.
     '(^|[\\n|;&(])\\s*node\\s+\\S*sdlc\\.mjs["\']?\\s+(settle|approve|reject|lane|hotfix|intent|autonomy|distrust|resume|unfreeze|close|gate-command|proof-command)\\b',
-    '(^|[\\n|;&(])\\s*node\\s+["\']?\\S*hooks[\\\\/]user-prompt\\.mjs',
+    '(^|[\\n|;&(])\\s*node\\s+["\']?\\S*hooks[\\\\/](user-prompt|answers)\\.mjs',
     // A nested Claude prompted with a verb would reach the prompt hook as if a person typed it.
     '(^|[\\n|;&(])\\s*claude\\b[^\\n]*\\bsdlc\\s+(settle|approve|reject|lane|hotfix|intent|autonomy|trust|distrust|resume|unfreeze|close)\\b'],
   // Production is touched only by read-only probes: a command matching these must also be a probe.
-  prodPatterns: ['\\b(aws|gcloud|az)\\b.*\\bprod(uction)?\\b', 'kubectl\\b.*--context[= ]\\S*prod'],
+  prodPatterns: ['(^|\\s)(aws|gcloud|az|\\S*/aws-cli)\\s.*\\bprod(uction)?\\b', 'kubectl\\b.*--context[= ]\\S*prod'],
   // House-style text bans apply to these files. A repo can widen it, for example to "**".
   bannedTextPaths: ['**/*.md'],
   // Who may approve each gate, by git user.name. Empty means anyone at the keyboard.
@@ -243,7 +250,7 @@ const ADDITIVE = ['bannedText', 'bannedTextPaths', 'protectedBranches', 'denyPat
 
 // A read-only production probe: a read verb and no write verb.
 export function isProbe(command) {
-  return /\b(get|list|ls|describe|show|status|logs|top|get-\S+|list-\S+|describe-\S+)\b/.test(command) &&
+  return /\b(get|list|ls|describe|show|status|logs|read|head|tail|top|get-\S+|list-\S+|describe-\S+)\b/.test(command) &&
     !/\b(rm|delete|put|create|update|apply|patch|cp|mv|sync|set|scale|rollout|exec|edit|deploy|remove|stop|start|restart|terminate)\b|\b\w+-(delete|put|create|update|set|remove)\b/.test(command)
 }
 
@@ -816,9 +823,6 @@ export function globToRegex(glob) {
 export function matches(rel, globs) {
   return globs.some(g => globToRegex(g).test(rel))
 }
-
-// Suffixes of an env file that holds no secret: the template every repo commits.
-export const ENV_TEMPLATE = 'example|sample|template|dist'
 
 // A path the config denies. The default env glob does not cover a template; a glob a repo adds itself does.
 export function denied(rel, cfg) {

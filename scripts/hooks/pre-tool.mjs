@@ -6,8 +6,8 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { DEFAULT_CONFIG, root, git, loadConfig, isPaused, isProbe, matches, denied, relPath, readStdin, audit, runtimePath, SECRET } from '../lib.mjs'
-import { segments } from '../segments.mjs'
+import { DEFAULT_CONFIG, ENV_TEMPLATE, root, git, gitOk, loadConfig, isPaused, isProbe, matches, denied, relPath, readStdin, audit, runtimePath, SECRET } from '../lib.mjs'
+import { segments, commands } from '../segments.mjs'
 
 // What is allowed instead, per guard, so a refusal says where to go (issue #62, item 3).
 const INSTEAD = {
@@ -85,6 +85,12 @@ const decide = (permissionDecision, reason, rule) => {
 const deny = (reason, rule) => decide('deny', reason, rule)
 const ask = (reason, rule) => decide('ask', reason, rule)
 
+// Whether a command the line runs matches a config pattern; text that may be a command has to start with it.
+const runsPattern = (r, p) => {
+  const m = r.text.match(new RegExp(p, 'i'))
+  return m && (!r.strict || m.index === 0)
+}
+
 // Paused or held, a session reads only what is local: a URL or a search query can carry data out.
 const READ_ONLY = ['Read', 'Glob', 'Grep', 'ToolSearch', 'TodoWrite']
 if (cfg.configError && !READ_ONLY.includes(tool)) deny(cfg.configError, 'config-broken')
@@ -111,7 +117,7 @@ if (tool === 'AskUserQuestion' && ti.answers && Object.keys(ti.answers).length &
 }
 // A tool that runs a command elsewhere (a terminal, a remote shell) runs it all the same.
 if (tool.startsWith('mcp__') && typeof ti.command === 'string' && !cfg.mcpAllow.includes(tool)) {
-  const hit = cfg.deployPatterns.find(p => new RegExp(p, 'i').test(ti.command))
+  const hit = commands(ti.command, () => true).some(r => cfg.deployPatterns.some(p => runsPattern(r, p)))
   if (hit) deny(`"${ti.command.slice(0, 60)}" merges, deploys, changes settings or records a human decision, through ${tool}. A human runs it.`, 'human-action')
 }
 if (tool.startsWith('mcp__') && new RegExp(cfg.mcpAskPattern, 'i').test(tool.split('__').pop()) && !cfg.mcpAllow.includes(tool)) {
@@ -190,7 +196,6 @@ if (cd) {
 }
 const atCfg = at === dir ? cfg : loadConfig(at)
 const branch = git('rev-parse --abbrev-ref HEAD', at)
-const onProtected = atCfg.protectedBranches.includes(branch)
 // The files a shell segment writes, moves or deletes (review F2): a redirect's target, sed -i, cp or
 // Copy-Item's destination, and every argument of mv, rm, tee, touch, truncate and their PowerShell names.
 const unquote = a => (/^("(\\[^]|[^"\\])*"|'[^']*')$/.test(a) ? a.slice(1, -1) : a.replace(/["']/g, ''))
@@ -300,6 +305,21 @@ const plainPowerShell = t => t.replace(POWERSHELL, (all, q, text, end) => {
   return all[0] === "'" ? all : all.replace(/`(\r?\n|["'`$])/g, ' ')
 })
 
+// A secrets file is refused to a command that reads, copies, sends, stages or writes it, not to one that names it.
+const SECRET_FILE = /(^|[=@:,/\\])(\.env([.*:{]\S*)?|id_(rsa|dsa|ecdsa|ed25519)\*?|[^\s/\\:=]*\.pem)(:\S*)?$/i
+const isSecretFile = w => SECRET_FILE.test(w) && !new RegExp(`\\.(${ENV_TEMPLATE}|pub)(\\.(bak|old|orig)|~)?$`, 'i').test(w)
+const NAMES_ONLY = /^(echo|printf|write-\w+|ls|stat|test|\[\[?|find(?!.* -(exec|ok|delete))|mkdir|git (check-\w+|ls-files|status|reset|log(?!.* -(p|u|-patch)\b)|(rm|restore)\b.* --(cached|staged)))(\s|$)/
+const readsSecrets = r => {
+  if ([...r.ins, ...r.outs, ...r.paths].some(isSecretFile)) return true
+  if ((NAMES_ONLY.test(r.text) && !r.fed) || (r.strict && !r.known)) return false
+  // A message, a title, an exclusion and what a search looks for are text.
+  const text = /^(git|gh)$/.test(r.tool) ? /^(-\w*m|-[btSG]|--(message|body|title|notes|subject|grep))$/ : /^(-e|--regexp|--(exclude|ignore)\S*)$/
+  const args = [...r.args, ...r.flags].filter((a, i, all) => !/^--(exclude|ignore)/.test(a) && !text.test(all[i - 1] ?? ''))
+  const search = /^(e|f)?grep$|^(rg|sed|jq|yq)$/.test(r.tool) || (r.tool === 'git' && args[0] === 'grep' && args.shift())
+  if (search && !r.args.some(a => /^(-e|--regexp)/.test(a))) args.splice(args.findIndex(a => !a.startsWith('-')), 1)
+  return args.some(isSecretFile)
+}
+
 if (tool === 'Bash' || tool === 'PowerShell') {
   const c = tool === 'PowerShell' ? plainPowerShell(ti.command ?? '') : ti.command ?? ''
   // Judges each segment with the folder it runs in and a reader of the variables set before it. One leading cd
@@ -324,23 +344,14 @@ if (tool === 'Bash' || tool === 'PowerShell') {
     const run = name === 'eval' ? w.slice(1).join(' ') : flag > 0 ? w[flag + 1] : ''
     if (run && depth < 5) walk(segments(run) ?? [{ text: run, heredocs: [], unsure: true }], judge, here, new Map(vars), depth + 1)
   })
-  // Each segment is judged on what it runs (docs/decisions/2026-10-23-bash-guard-targets.md). A heredoc
-  // body is data only when a quoted delimiter feeds it to a file write or a commit message; fed to
-  // anything else, or unquoted (so $( ) runs), it is code and is judged with its segment. When the
-  // parse is unsure, the whole line is one segment, as before.
+  // Each segment is judged on what it writes and deletes (docs/decisions/2026-10-23-bash-guard-targets.md),
+  // and on what it runs, below. When the parse is unsure, the whole line is one segment.
   const parts = segments(c) ?? [{ text: c, heredocs: [], unsure: true }]
   const quotedOnly = p => p.heredocs.every(h => h.quoted)
   const writeTarget = p => {
     const t = p.text.replace(/<<-?\s*(['"])\w+\1/, '').trim()
     return p.heredocs.length && quotedOnly(p) ? t.match(/^cat\s*>>?\s*([^\s$`'"]+)$/)?.[1] ?? t.match(/^tee\s+(?:-a\s+)?([^\s$`'"]+)$/)?.[1] : undefined
   }
-  const isData = p => !p.unsure && p.heredocs.length > 0 && quotedOnly(p) && (writeTarget(p) !== undefined || /^git\s+commit\b/.test(p.text))
-  // A gh issue or PR title or body only carries text (issue #15): single-quoted, or double-quoted with
-  // no $( ) or backticks, it is blanked before the checks, so mentioning a verb or a path is not running it.
-  const ghText = p => !p.unsure && /^gh\s+(issue|pr)\s+(create|comment|edit)\b/.test(p.text)
-  const blankText = t => t.replace(/(\s(?:--body|-b|--title|-t)\s+)('[^']*'|"(?:[^"\\$`]|\\.)*")/g, '$1""')
-  const code = p => (ghText(p) ? blankText(p.text) : isData(p) ? p.text : [p.text, ...p.heredocs.map(h => h.body)].join('\n'))
-  const scan = parts.filter(ghText).reduce((t, p) => t.replace(p.text, blankText(p.text)), c)
   // A segment that only reads (unattended-runs R1): a read verb, no redirect, substitution or heredoc.
   // Naming a person's command or the prompt hook in a search or a cat is not running it.
   // A read verb can still run code from its own arguments (pre-review F1): a PowerShell group "(cmd)" or
@@ -357,48 +368,71 @@ if (tool === 'Bash' || tool === 'PowerShell') {
   const allReads = parts.every(readOnly)
   counts = !allReads
 
-  // A push is judged on its own arguments: a protected branch in any form, a +refspec, a force flag.
-  const protectedRef = new RegExp(atCfg.protectedBranches.map(b => `(?:^|[\\s:/+])${b}(?:\\s|$|["')])`).join('|'))
+  // What the line really runs (scripts/segments.mjs): every check below but the secret scan judges these.
+  // Like the Write tool (guard-friction), text written to a source file or a note is text; a script
+  // (scriptPaths) or a file with no extension may be run as it is, so what is written to one is judged.
+  const runs = commands(c, f => !/\.\w+$/.test(path.basename(f)) || matches(relPath(cwdNow, f).toLowerCase(), cfg.scriptPaths))
+
   // A new repo (F-1 of the calculator run): a remote with no protected branch yet has nothing to
   // protect, so the first push of main to it is the start of the repo, not a breach.
-  const firstPush = args => {
-    const remote = args.trim().split(/\s+/).find(a => a && !a.startsWith('-')) ?? 'origin'
-    if (!/^[\w.-]+$/.test(remote) || git(`remote get-url ${remote}`, at) === '') return false
+  const firstPush = (remote, where) => {
+    if (!/^[\w.-]+$/.test(remote) || git(`remote get-url ${remote}`, where) === '') return false
     // Only a remote that answered, and answered with no refs at all; an unreachable one is not empty.
-    const r = spawnSync('git', ['ls-remote', remote], { cwd: at, encoding: 'utf8', timeout: 15000 })
+    const r = spawnSync('git', ['ls-remote', remote], { cwd: where, encoding: 'utf8', timeout: 15000 })
     return r.status === 0 && r.stdout.trim() === ''
   }
-  for (const p of parts) {
-    const run = code(p)
-    if (!/\bgit\b[^;&|\n]*\bpush\b/.test(run)) continue
-    const args = run.replace(/[\s\S]*?\bpush\b/, '')
-    if (/(^|\s)(--force|-f|--force-with-lease|--force-if-includes)\b|(^|\s)\+\S/.test(args)) deny('Force push is not allowed for agents.', 'force-push')
-    if ((protectedRef.test(args) || /(^|\s)--(mirror|all)\b/.test(args) || onProtected) && !firstPush(args)) deny(`Agents never push to ${atCfg.protectedBranches.join('/')}. Push the feature branch and open a PR.`, 'push-protected')
+  // A push is judged on the branch it reaches: its refspecs, or the current branch of the folder it runs in,
+  // following -C, a cd and an earlier checkout. A variable the guard cannot see counts as the current branch.
+  let here = fs.existsSync(cwdNow) ? cwdNow : at
+  let [back, moved] = [input.cwd ?? dir, cwdNow]
+  const pushed = []
+  const branches = new Map()
+  const current = where => branches.get(where) ?? branches.set(where, git('rev-parse --abbrev-ref HEAD', where)).get(where)
+  for (const [n, r] of runs.entries()) {
+    if (MOVES.test(r.tool) && !(cd && n === 0)) {
+      const to = r.args.at(-1) ?? ''
+      moved = path.resolve(here, /^pop/.test(r.tool) ? pushed.pop() ?? '' : to === '-' ? back : to)
+      if (r.top && fs.existsSync(moved)) {
+        if (/^push/.test(r.tool)) pushed.push(here)
+        back = here
+        here = moved
+      }
+    }
+    // The prompt and answer hooks take a person's words, so an agent never feeds them, from any folder.
+    const isPersonHook = a => /[\\/]hooks[\\/](user-prompt|answers)\.mjs$/i.test(path.resolve(moved, a))
+    if (/^(node|bun|deno)$/.test(r.tool) && !r.flags.includes('--check') && [...r.args, ...r.flags].some(isPersonHook)) {
+      deny('Only a person answers for a person: the prompt and answer hooks are never run by hand.', 'human-action')
+    }
+    if (r.tool !== 'git') continue
+    const where = r.flags.includes('-C') ? path.resolve(here, r.flags[r.flags.indexOf('-C') + 1] ?? '') : here
+    const [verb, ...args] = r.args
+    if (!/^(checkout|switch|push)$/.test(verb)) continue
+    const names = (where === cwdNow ? atCfg : loadConfig(repoAt(where) || dir)).protectedBranches
+    const isOne = branch => names.some(b => new RegExp(`^(${b})$`).test(branch))
+    if (verb !== 'push') {
+      if (args.includes('--')) continue
+      const made = args.findIndex(a => /^(-[bc]|--orphan)$/i.test(a))
+      const to = made < 0 ? args.find(a => !/^-./.test(a)) : args[made + 1]
+      if (to === '-' && branches.has(where)) branches.delete(where)
+      else if (to === '-') branches.set(where, git('rev-parse --abbrev-ref @{-1}', where) || current(where))
+      else if (to && (isOne(to) || (r.top && (made >= 0 || gitOk(`show-ref ${to}`, where))))) branches.set(where, to)
+      continue
+    }
+    if (args.some(a => /^(--force|-\w*f|\+)/.test(a))) deny('Force push is not allowed for agents.', 'force-push')
+    const [remote = 'origin', ...refs] = args.filter((a, i) => !a.startsWith('-') && !/^(-o|--push-option)$/.test(args[i - 1] ?? ''))
+    const isProtected = ref => {
+      const to = ref.split(':').at(-1).replace(/^refs\/heads\//, '')
+      return to.includes('*') || isOne(/^(HEAD|@|)$|\$/.test(to) ? current(where) : to)
+    }
+    if ((args.some(a => /^--(mirror|all|branches)$/.test(a)) || (refs.length ? refs : ['HEAD']).some(isProtected)) && !firstPush(remote, where)) deny(`Agents never push to ${names.join('/')}. Push the feature branch and open a PR.`, 'push-protected')
   }
   if (SECRET.test(c)) deny('The command contains what looks like a secret. Use the secret store and reference it by name.', 'secret')
   // A person may let agents run a command the guard would hand back: "bashAllow" patterns in the config.
   const allowed = (cfg.bashAllow ?? []).map(a => new RegExp(a, 'i'))
-  // A person's command is judged in what each segment runs (guard-false-blocks): a segment that only reads
-  // runs nothing, and a quoted heredoc written to a note (.md or .txt) or a commit message is text. A
-  // heredoc written to any other file may be run next, so its body is judged with the segment.
-  // Like the Write tool (guard-friction): a source or test file is text, a script (scriptPaths) or a file with
-  // no extension may be run as it is, so its body is judged.
-  const note = p => isData(p) && (writeTarget(p) === undefined || (/\.\w+$/.test(path.basename(writeTarget(p))) && !matches(relPath(cwdNow, writeTarget(p)).toLowerCase(), cfg.scriptPaths)))
-  const runs = p => (ghText(p) ? blankText(p.text) : note(p) ? p.text : [p.text, ...p.heredocs.map(h => h.body)].join('\n'))
-  // A segment that may run what another segment prints (a shell, an interpreter, xargs, eval) makes the
-  // whole line count, as before: grep "<verb>" notes | sh runs the verb.
-  const runner = p => p.unsure || INTERPRETER.test(p.text) || /^(sudo\s+)?(xargs|eval|source|\.|exec|parallel|watch|timeout|nohup|time|env)(\s|$)/.test(p.text)
-  const kept = parts.filter(p => !allowed.some(a => a.test(p.text)))
-  const whole = allowed.length ? kept.map(code).join('\n') : scan
-  const human = allReads ? '' : parts.some(runner) ? whole : kept.filter(p => !readOnly(p)).map(runs).join('\n')
-  for (const p of cfg.deployPatterns) {
-    if (new RegExp(p, 'i').test(human)) deny(`"${c.slice(0, 60)}" merges, deploys, changes settings or records a human decision. A human runs it.`, 'human-action')
-  }
-  for (const p of cfg.prodPatterns) {
-    if (new RegExp(p, 'i').test(scan) && !isProbe(c)) deny(`"${c.slice(0, 60)}" touches production. Agents run read-only probes only.`, 'production')
-  }
-  if (/\b(curl|wget)\b[^|]*\|\s*(sudo\s+)?(ba|z)?sh\b/.test(c)) deny('Piping a download into a shell runs untrusted code.', 'curl-sh')
-  if (/(^|[\s'"/])\.env(?!\.example)(\.[\w-]+)?\b/.test(c) || /\bid_rsa\b|\.pem\b/.test(c)) deny('Commands may not read or write secrets files.', 'secrets-file')
+  if (runs.some(r => !allowed.some(a => a.test(r.seg)) && cfg.deployPatterns.some(p => runsPattern(r, p)))) deny(`"${c.slice(0, 60)}" merges, deploys, changes settings or records a human decision. A human runs it.`, 'human-action')
+  if (runs.some(r => cfg.prodPatterns.some(p => runsPattern(r, p)) && !isProbe(r.text))) deny(`"${c.slice(0, 60)}" touches production. Agents run read-only probes only.`, 'production')
+  if (runs.some(r => r.download)) deny('Piping a download into a shell runs untrusted code.', 'curl-sh')
+  if (runs.some(readsSecrets)) deny('Commands may not read or write secrets files.', 'secrets-file')
   // A guardrail file is judged by what a plain writer targets, never by the words a command carries
   // (guard-permissions): naming one to stage, commit, grep or describe it is normal work, and the PR shows it.
   // Paths, not words: PAUSED and BUDGET_FROZEN live under .ai-sdlc (ADR-0009).
