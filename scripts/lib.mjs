@@ -146,7 +146,8 @@ const REAL = '(?!.*\\s--dry-run(=(client|server|true))?(\\s|$))'
 
 export const DEFAULT_CONFIG = {
   specsDir: 'specs',
-  bannedText: ['\u2014'],
+  // A repo's own house style: words or characters agents may not write. Ours is not a customer's.
+  bannedText: [],
   protectedBranches: ['main', 'master'],
   // The branch a new piece of work gets (branch-convention): {slug} is its name, {ticket} the tracker id
   // from --ticket or --issue, dropped with its separator when there is none. A repo sets its own.
@@ -237,7 +238,7 @@ export const DEFAULT_CONFIG = {
   // Days after a hotfix ships by which its postmortem must exist.
   postmortemDays: 2,
   // The test proof (ADR-0002): runs the traced test files against the base branch's code, where they
-  // must fail. {files} becomes the quoted test files; {report}, if used, a JUnit XML path to write.
+  // must fail. {files} becomes the quoted test files; for Go, {packages} their folders and {tests} their test names; {report}, if used, a JUnit XML path to write.
   proofCommand: '',
   // Days after release by which the outcome metric is read, unless the PRD names a "Read on:" date. Only the
   // lanes listed here open an outcome follow-up (agile change 2 turned it on for light); 0 turns a lane off.
@@ -588,6 +589,9 @@ export function passingCount(out, pattern = DEFAULT_CONFIG.testCountPattern) {
     line: out.slice(out.lastIndexOf('\n', m.index) + 1, m.index + m[0].length).replace(/^\S+[: ]test\S*:\s|\d+ (skipped|todo|pending|failed)/gi, '').replace(/[^a-z]/gi, ''),
   }))
   if (pattern !== DEFAULT_CONFIG.testCountPattern) return found.at(-1)?.n ?? 0
+  // go test prints no total, so each passing test and subtest counts.
+  const go = out.match(/^\s*--- PASS: /gm)
+  if (go) return go.length
   const runs = found.filter(f => !f.line.startsWith('Snapshots'))
   return runs.filter(f => f.line === runs.at(-1).line).reduce((sum, f) => sum + f.n, 0)
 }
@@ -912,6 +916,16 @@ export function audit(dir, entry) {
   fs.appendFileSync(file, JSON.stringify({ at: new Date().toISOString(), ...entry }) + '\n')
 }
 
+// The checks run with the project's own virtual environment first on the PATH, as they do for the person who
+// made it: an agent's shell has not activated it, and a worktree has none of its own. An active one wins.
+export function toolEnv(dir, env = process.env) {
+  if (env.VIRTUAL_ENV) return { ...env }
+  const bin = [dir, mainWorktree(dir)].filter(Boolean)
+    .flatMap(d => ['.venv', 'venv'].map(v => path.join(d, v, process.platform === 'win32' ? 'Scripts' : 'bin'))).find(b => fs.existsSync(b))
+  const key = Object.keys(env).find(k => k.toUpperCase() === 'PATH') ?? 'PATH'
+  return bin ? { ...env, [key]: `${bin}${path.delimiter}${env[key] ?? ''}` } : { ...env }
+}
+
 export const isDotnet = dir => fs.readdirSync(dir).some(f => /\.(slnx?|csproj)$/.test(f))
 
 // The gate and proof checks a repo already has, from a fixed table, never from an agent's choice
@@ -929,7 +943,7 @@ export function detectChecks(dir) {
   const tests = pkg?.scripts?.test && !/no test specified/.test(pkg.scripts.test)
   return pkg ? { gateCommand: pkg.scripts?.gate ? 'npm run gate' : tests ? 'npm test' : '', proofCommand: deps.vitest ? 'npx vitest run {files}' : deps.jest ? 'npx jest {files}' : /node\s+--test/.test(pkg.scripts?.test ?? '') ? 'node --test {files}' : '' }
     : has('pyproject.toml') || has('requirements.txt') ? { gateCommand: 'pytest', proofCommand: 'pytest {files}', runtimeCommand: 'python --version' }
-    : has('go.mod') ? { gateCommand: 'go test ./...', proofCommand: '', runtimeCommand: 'go version' }
+    : has('go.mod') ? { gateCommand: 'go test -v ./...', proofCommand: 'go test {packages} -run {tests}', runtimeCommand: 'go version' }
     : isDotnet(dir) ? { gateCommand: 'dotnet test', proofCommand: 'dotnet test {project} --filter {classes} --logger trx --results-directory {report}', runtimeCommand: 'dotnet --version' } : null
 }
 

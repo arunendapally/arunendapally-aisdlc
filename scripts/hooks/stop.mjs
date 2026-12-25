@@ -2,7 +2,7 @@
 // checked, so text that was already there is left alone. House style is checked when a file is written.
 import fs from 'node:fs'
 import path from 'node:path'
-import { root, git, isFile, readStdin, configFile, loadConfig, listFeatures, runtimePath, baseCommit, SECRET } from '../lib.mjs'
+import { root, git, isFile, readStdin, configFile, loadConfig, listFeatures, runtimePath, baseCommit, SECRET, scaffoldFiles } from '../lib.mjs'
 
 const input = readStdin()
 if (input.stop_hook_active) process.exit(0)
@@ -57,7 +57,10 @@ function noSpecCode() {
   const base = baseCommit(dir, cfg)
   const changed = [...(base ? names(`diff --name-only ${base}`) : []), ...untracked]
   const docs = f => f.startsWith(`${cfg.specsDir}/`) || f.startsWith('.ai-sdlc/') || /^(docs|knowledge|changelog\.d)\//.test(f) || /\.(md|txt)$/i.test(f)
-  const code = [...new Set(changed.filter(f => !docs(f)))]
+  // The branch that sets the plugin up holds what init-repo wrote: that is not work without a spec.
+  const setUp = changed.includes('.ai-sdlc/config.json') && !(base && git(`ls-tree --name-only ${base} .ai-sdlc/config.json`, dir))
+  const kit = f => setUp && (scaffoldFiles().has(f) || ['.claude/settings.json', '.globalconfig'].includes(f))
+  const code = [...new Set(changed.filter(f => !docs(f) && !kit(f)))]
   if (!code.length) return null
   fs.mkdirSync(path.dirname(file), { recursive: true })
   fs.writeFileSync(file, JSON.stringify({ ...said, [branch]: new Date().toISOString() }, null, 2) + '\n')

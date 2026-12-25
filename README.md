@@ -1,6 +1,14 @@
 # ai-sdlc
 
-**A governed software development cycle for teams that build with Claude Code agents.** Agents write the spec, the tests and the code, review their own work and raise a pull request. A person states the intent at the start and decides at the PR review. Every gate in between passes on evidence (tests, a proof that the tests can fail, a review ledger), not on someone's say-so, and local guards refuse what a PR could not undo: leaked secrets, force pushes, pushes to main, merges, deploys and production changes.
+**Pull requests from Claude Code agents that tell the reviewer where to look.** Every PR that ai-sdlc raises gives its risk, names the few `file:line` places that need a person's judgement, shows that the new tests fail without the change, and lists what nobody checked. From [a real one](https://github.com/arunendapally/arunendapally-aisdlc/pull/161), shortened:
+
+> **Risk:** medium, because it changes the gate that newly set up repos get, and touches no high-risk path
+>
+> **Look here first:** `scripts/checks.mjs:27` (is it right that a check which fails at setup is left out of the gate and only reported?)
+>
+> **Not verified:** Windows, and .NET 9 and 10. Real Go and TypeScript repos: the checks chosen for them are tested, the tools were not run.
+
+Behind that PR is a governed development cycle. Agents write the spec, the tests and the code, review their own work and raise a pull request. A person states the intent at the start and decides at the PR review. Every gate in between passes on evidence (tests, a proof that the tests can fail, a review ledger), not on someone's say-so, and local guards refuse what a PR could not undo: leaked secrets, force pushes, pushes to main, merges, deploys and production changes.
 
 It is a Claude Code plugin, MIT licensed, and it runs on the Claude Code seats your developers already have: no API key, no billed tokens in CI, no server to host.
 
@@ -41,13 +49,13 @@ claude plugin marketplace add arunendapally/arunendapally-aisdlc
 claude plugin install ai-sdlc@arunendapally-aisdlc
 ```
 
-Open a new Claude Code session in your product repo and set the repo up once, on a branch:
+Open a new Claude Code session in your product repo and set the repo up once, on a branch. `sdlc` is not a program in your terminal: send it as a message in the session, and Claude runs it.
 
 ```
 sdlc init-repo
 ```
 
-It adds the constitution, agent rules, config, standards and Claude Code permission rules, never overwrites a file, and sets the test and proof commands from what the repo holds. Check those two in `.ai-sdlc/config.json`, then merge the branch. For a team, use `sdlc init-repo --ci` to add the GitHub workflows, ruleset and CODEOWNERS too.
+It adds the constitution, agent rules, config, standards and Claude Code permission rules, never overwrites a file, and sets the test and proof commands from what the repo holds. It knows Node, Python, Go and .NET repos; in any other, it tells you which two commands to set. Check those two in `.ai-sdlc/config.json`, then merge the branch before you ask for work. For a team, use `sdlc init-repo --ci` to add the GitHub workflows, ruleset and CODEOWNERS too.
 
 Then ask for work in plain words, for example "add a saved-for-later list to the cart". The agent opens a branch in the right lane, asks you for the intent, writes the spec and tests, builds, reviews and raises the PR. To name it yourself: `sdlc worktree light saved-for-later`.
 
@@ -82,7 +90,7 @@ The optional [`ai-sdlc-autopilot`](https://github.com/arunendapally/ai-sdlc-auto
 
 ## Status and support
 
-ai-sdlc is at version 0.13 and changes often; read the release notes before you update. It is maintained by one person, with no commercial support or SLA. Report problems and ideas as [GitHub issues](https://github.com/arunendapally/arunendapally-aisdlc/issues). Each PR to this repo runs the test suite and the golden evals; see [Security and governance](docs/security-and-governance.md#not-verified) for what has not been proven in a real organisation yet.
+ai-sdlc is at version 0.14 and changes often; read the release notes before you update. It is maintained by one person, with no commercial support or SLA. Report problems and ideas as [GitHub issues](https://github.com/arunendapally/arunendapally-aisdlc/issues). Each PR to this repo runs the test suite and the golden evals; see [Security and governance](docs/security-and-governance.md#not-verified) for what has not been proven in a real organisation yet.
 
 ## License
 

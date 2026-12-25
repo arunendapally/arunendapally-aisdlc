@@ -1,0 +1,18 @@
+{
+  "feature": "first-run-friction",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-y73tgu",
+  "createdAt": "2026-12-25T12:37:59.559Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-25T12:37:59.559Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [
+    "bug"
+  ],
+  "updatedAt": "2026-12-25T12:37:59.559Z"
+}
