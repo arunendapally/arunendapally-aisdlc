@@ -26,12 +26,12 @@ None, because only documents changed: no script and no test is in the diff. `sdl
 
 ## Test results
 
-GATELINE
+Suite: 602 passed, 0 failed, 0 skipped, and the golden evals (sdlc gate proof-after-review)
 Removed, skipped or quarantined: none
 
 ## Pre-review
 
-Risk: RISKLINE
+Risk: low, because every changed file is a document
 Open findings: 0
 Look here first: standards/agent-contract.md:9 (is "never change code to match a merged spec" the rule you want?)
 Lenses run: self-review (small change)
