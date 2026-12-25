@@ -739,7 +739,7 @@ export const decisionProblems = text => decisionsOf(text).flatMap(d => {
 // The light lane's own short template where there is one (short-light-path), else the full one.
 export function templateFor(state, name) {
   const short = path.join(TEMPLATES, 'light', name)
-  return state && shapeOf(state) === 'light' && fs.existsSync(short) ? short : path.join(TEMPLATES, name)
+  return state?.lane === 'light' && shapeOf(state) !== 'hotfix' && fs.existsSync(short) ? short : path.join(TEMPLATES, name)
 }
 
 // Copy an artefact template into the feature folder; returns its repo-relative path.

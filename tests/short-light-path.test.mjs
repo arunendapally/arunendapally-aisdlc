@@ -57,13 +57,6 @@ test('AC-2: a worktree, a change request and a typed intent say it too, and extr
   assert.match(r.say('sdlc intent typed change: save; smallest: a button; drop if: nobody saves'), /The whole path/)
 })
 
-test('AC-1: a bug keeps its full documents', () => {
-  const r = makeRepo()
-  r.sdlc('bug', 'oops')
-  r.sdlc('review', 'oops')
-  assert.match(fs.readFileSync(path.join(r.repo, 'specs/oops/review.md'), 'utf8'), /Humans: agree with an agent row/)
-})
-
 test('AC-5: a short PRD that mentions sign-in is pointed at the full lane', () => {
   const r = makeRepo()
   r.config({ gateOwners: {} })

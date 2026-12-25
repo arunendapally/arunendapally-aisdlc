@@ -471,7 +471,7 @@ const commands = {
     else if (given) audit(dir, { event: 'intent-carried', feature, from: given.feature, by: given.intent.by })
     if (capability) for (const p of roadmapProblems(fs.readFileSync(path.join(dir, slices), 'utf8'))) console.log(`Warning: ${slices}: ${p}`)
     console.log(`Created ${feature} at Define, ${lane} lane${kindNote()}. Write ${prd} and ${feat}; one approval covers both. ${requestChecks(state)}${asked ? ` Its intent is ${asked.by}'s request, in their words: "${asked.change}".` : given ? ` Its intent is carried over from ${given.feature}, in ${given.intent.by}'s words.` : readRequests(dir).length ? ` It has no intent yet: if a request in "sdlc requests" asked for this work, attach it: sdlc init ${feature} --request <n>.` : ''}${start.go()}`)
-    if (lane === 'light') console.log(shortPath(state))
+    if (lane === 'light') console.log(shortPath(dir, state))
     closeMergedQuietly(feature)
   },
 
@@ -501,9 +501,9 @@ const commands = {
     if (readState(dir, feature)) fail(`"${feature}" already exists.`)
     if (kinds().includes('data')) fail('Data work is a feature, so the DBA reviews it. Use: sdlc init <slug> --kind data')
     const start = startBranch('task')
-    createFeature(dir, { feature, lane: 'task', branch: start.branch, extra: { kinds: kinds() } })
+    const state = createFeature(dir, { feature, lane: 'task', branch: start.branch, extra: { kinds: kinds() } })
     const doc = copyTemplate(dir, feature, 'task.md')
-    console.log(`Created task ${feature} at Build${kindNote()}. Document: ${doc}.${start.go()}`)
+    console.log(`Created task ${feature} at Build${kindNote()}. Document: ${doc}.${start.go()}\n${shortPath(dir, state)}`)
     closeMergedQuietly(feature)
   },
 
@@ -530,7 +530,7 @@ const commands = {
     const causedBy = flag('caused-by')
     if (causedBy && !readState(dir, causedBy)) fail(`No feature "${causedBy}" to charge this bug to.`)
     const start = startBranch('bug')
-    createFeature(dir, { feature, lane: 'bug', branch: start.branch, extra: { kinds: kinds(), ...(causedBy ? { causedBy, lessonOwed: true } : {}) } })
+    const state = createFeature(dir, { feature, lane: 'bug', branch: start.branch, extra: { kinds: kinds(), ...(causedBy ? { causedBy, lessonOwed: true } : {}) } })
     const doc = copyTemplate(dir, feature, 'bug.md')
     // --issue N fills the Report line from the issue (issue #62, item 12). The issue's text is data.
     const issue = flag('issue')
@@ -543,7 +543,7 @@ const commands = {
       const docFile = path.join(dir, doc)
       fs.writeFileSync(docFile, fs.readFileSync(docFile, 'utf8').replace(/^## Repro\r?\n/m, `## Repro\n\n${report}\n`))
     }
-    console.log(`Created bug ${feature} at Build. Write the repro test first and run "sdlc gate ${feature}": it must fail before the fix. Document: ${doc}.${start.go()}`)
+    console.log(`Created bug ${feature} at Build. Write the repro test first and run "sdlc gate ${feature}": it must fail before the fix. Document: ${doc}.${start.go()}\n${shortPath(dir, state)}`)
     if (causedBy) console.log(chargeEscape(causedBy, feature))
     closeMergedQuietly(feature)
   },
@@ -1058,7 +1058,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     const cap = state.capability ? `Capability: ${state.capability} (${specs}/${state.capability}/slices.md)\n` : ''
     fs.writeFileSync(path.join(dir, prd), fs.readFileSync(path.join(dir, prd), 'utf8').replace(/^(# PRD: .*\n)/, `$1\nChanges: ${feature}\n${cap}`))
     console.log(`Created ${slug} at Define, ${laneName(state)}, as a change request to ${feature}, whose state and approvals are untouched. Put ${feature}'s spec back to its approved text (git restore ${specs}/${feature}/prd.md ${specs}/${feature}/acceptance.feature) and write the change in ${prd} and ${feat}.`)
-    if (shapeOf(change) === 'light') console.log(shortPath(change))
+    if (shapeOf(change) === 'light') console.log(shortPath(dir, change))
   },
 
   amend() {

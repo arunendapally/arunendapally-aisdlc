@@ -1,0 +1,144 @@
+{
+  "feature": "short-bug-task-path",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-qo69av",
+  "createdAt": "2026-12-25T18:17:57.412Z",
+  "stages": {
+    "1": {
+      "enteredAt": "2026-12-25T18:17:57.412Z",
+      "leftAt": "2026-12-25T18:17:58.195Z"
+    },
+    "4": {
+      "enteredAt": "2026-12-25T18:17:58.195Z",
+      "leftAt": "2026-12-25T18:29:27.807Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-25T18:29:27.807Z",
+      "leftAt": "2026-12-25T18:34:02.316Z"
+    }
+  },
+  "gates": {
+    "1": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T18:17:58.188Z",
+      "approvedAt": "2026-12-25T18:17:58.188Z",
+      "auto": true,
+      "fingerprint": "f9676273d78b594c"
+    },
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T18:29:27.590Z",
+      "approvedAt": "2026-12-25T18:29:27.590Z",
+      "auto": true,
+      "fingerprint": "15bdc41152d33a51"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T18:34:01.875Z",
+      "approvedAt": "2026-12-25T18:34:01.875Z",
+      "auto": true,
+      "fingerprint": "15bdc41152d33a51"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-25T18:34:02.316Z",
+  "revisions": {
+    "1": 1
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 650,
+      "at": "2026-12-25T18:29:25.895Z",
+      "tree": "3f63ab8a7360d348",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 650,
+      "at": "2026-12-25T18:33:58.641Z",
+      "tree": "3f63ab8a7360d348",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 650,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "6199e362c438494994a35a216dbfbafbebdd1666",
+  "sizeChecked": 40,
+  "lastPacketHead": "e784753",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5"
+  ],
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "6199e36",
+    "files": {
+      "tests/short-bug-task-path.test.mjs": "c89a1da625bbd1bb"
+    },
+    "acs": [
+      "AC-1",
+      "AC-2",
+      "AC-3"
+    ],
+    "perTest": false,
+    "at": "2026-12-25T18:29:33.721Z"
+  },
+  "lock": {
+    "files": {
+      "tests/short-bug-task-path.test.mjs": "c89a1da625bbd1bb"
+    },
+    "at": "2026-12-25T18:29:33.721Z"
+  },
+  "riskTier": "medium",
+  "reviewedSha": "e78475366890806636ff0f8760d078a3de1de441",
+  "reviewedFiles": [
+    "changelog.d/short-bug-task-path.md",
+    "commands/bug.md",
+    "commands/task.md",
+    "knowledge/lanes-and-kinds.md",
+    "scripts/hooks/user-prompt.mjs",
+    "scripts/lib.mjs",
+    "scripts/loop.mjs",
+    "scripts/sdlc.mjs",
+    "skills/org-ai-sdlc/SKILL.md",
+    "skills/org-ai-sdlc/templates/light/bug.md",
+    "skills/org-ai-sdlc/templates/light/task.md",
+    "specs/short-bug-task-path/acceptance.feature",
+    "specs/short-bug-task-path/pr.md",
+    "specs/short-bug-task-path/prd.md",
+    "specs/short-bug-task-path/review.md",
+    "specs/short-bug-task-path/state.json",
+    "specs/short-bug-task-path/tasks.md",
+    "tests/short-bug-task-path.test.mjs",
+    "tests/short-light-path.test.mjs",
+    "specs/short-bug-task-path/review-packet.md"
+  ],
+  "reviewedHashes": {
+    "changelog.d/short-bug-task-path.md": "952c748d03aa4e77",
+    "commands/bug.md": "fc0a9c348ee6298c",
+    "commands/task.md": "9f9afcbe9fb8325b",
+    "knowledge/lanes-and-kinds.md": "78e9d80243d4559b",
+    "scripts/hooks/user-prompt.mjs": "c17a4a41f16e498e",
+    "scripts/lib.mjs": "e0c4ac9f158a14eb",
+    "scripts/loop.mjs": "408d628efc63454f",
+    "scripts/sdlc.mjs": "ed9a6a654619ad3d",
+    "skills/org-ai-sdlc/SKILL.md": "0398af4b23aacfb0",
+    "skills/org-ai-sdlc/templates/light/bug.md": "3a09a133a089bf27",
+    "skills/org-ai-sdlc/templates/light/task.md": "e61e8e200d4fe075",
+    "tests/short-bug-task-path.test.mjs": "c89a1da625bbd1bb",
+    "tests/short-light-path.test.mjs": "f6d5d36d495a917e"
+  },
+  "closedAt": "2026-12-25T18:34:02.316Z"
+}
