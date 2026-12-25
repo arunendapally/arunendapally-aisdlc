@@ -25,21 +25,45 @@
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-25T12:51:13.042Z",
+  "updatedAt": "2026-12-25T13:06:27.865Z",
   "revisions": {
     "1": 1
   },
   "gateRuns": {
     "4": {
       "ok": true,
-      "count": 597,
-      "at": "2026-12-25T12:51:12.782Z",
-      "tree": "7caadfa93bfb88d7",
+      "count": 605,
+      "at": "2026-12-25T13:06:27.606Z",
+      "tree": "7a3a9719011fdf35",
       "runs": 1,
       "runtime": "v22.24.0"
     }
   },
-  "baseline": 597,
+  "baseline": 605,
   "baselineRuntime": "v22.24.0",
-  "proofBase": "8e521c8e522e1323e0dafce8fb84bebddd574d53"
+  "proofBase": "8e521c8e522e1323e0dafce8fb84bebddd574d53",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "8e521c8",
+    "files": {
+      "tests/run-tokens.test.mjs": "b60c3ecd8a4b68c1"
+    },
+    "acs": [
+      "AC-1",
+      "AC-2",
+      "AC-3",
+      "AC-4"
+    ],
+    "perTest": false,
+    "at": "2026-12-25T12:57:15.827Z"
+  },
+  "lock": {
+    "files": {
+      "tests/run-tokens.test.mjs": "b60c3ecd8a4b68c1"
+    },
+    "at": "2026-12-25T12:57:15.827Z"
+  },
+  "lastPacketHead": "0629628",
+  "ledgerIds": []
 }
