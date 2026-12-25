@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { makeRepo, plugin } from './helpers.mjs'
+import { githubOrigin, makeRepo, plugin } from './helpers.mjs'
 
 // A stand-in gh that records each call and answers the REST calls sdlc pr makes. gh pr refuses, as in a cloud session.
 const fakeGh = () => {
@@ -30,7 +30,7 @@ test('sdlc pr opens the PR, and labels it, with REST calls only', () => {
   const remote = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'remote-')), 'acme', 'shop.git')
   fs.mkdirSync(remote, { recursive: true })
   execFileSync('git', ['init', '--bare', '-q', remote])
-  r.git('remote', 'add', 'origin', remote)
+  githubOrigin(r.git, remote)
   assert.equal(r.sdlc('bug', 'mug').status, 0)
   r.put('specs/mug/bug.md', '## Repro\n\nTest: t\n\n## Fix\n\nMark every saved row sold out in one update.\n')
   r.git('add', '.')

@@ -7,7 +7,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { makeRepo, plugin, READY_PRD, READY_FEATURE } from './helpers.mjs'
+import { githubOrigin, makeRepo, plugin, READY_PRD, READY_FEATURE } from './helpers.mjs'
 
 test('a worktree under .claude/worktrees never shows in the main checkout\'s git status', () => {
   const r = makeRepo()
@@ -44,7 +44,7 @@ test('sdlc pr marks an empty section in the PR body and names it, so a reviewer 
   const remote = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'remote-')), 'acme', 'shop.git')
   fs.mkdirSync(remote, { recursive: true })
   execFileSync('git', ['init', '--bare', '-q', remote])
-  r.git('remote', 'add', 'origin', remote)
+  githubOrigin(r.git, remote)
   r.sdlc('bug', 'mug')
   r.put('specs/mug/bug.md', '## Repro\n\nTest: t\n\n## Root cause\n\n<!-- why -->\n\n## Fix\n\nMark every saved row sold out.\n')
   r.git('add', '.')

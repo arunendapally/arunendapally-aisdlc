@@ -28,8 +28,12 @@ import { runProof, lockedFiles, sha256, proofProblems, noProofCheck, advanceFeat
 
 const dir = root()
 // owner/repo from the origin remote, in any form: git@github.com:o/r.git, https://github.com/o/r, or a
-// proxy URL that ends in /o/r. Null when there is no origin.
-const githubRepo = () => git('remote get-url origin', dir).replace(/\.git\/?$/, '').match(/[/:]([\w.-]+)\/([\w.-]+)\/?$/)?.slice(1, 3).join('/') ?? null
+// proxy URL that ends in /o/r. Null when there is no origin, or it is a folder: its last two names are nobody's repo
+// (issue #168). Read as the person wrote it first, then as git rewrites it (url.<base>.insteadOf).
+const githubRepo = () => [git('config --get remote.origin.url', dir), git('remote get-url origin', dir)]
+  .filter(u => /^([\w+.-]+:\/\/|[^/\\:]{2,}:)/.test(u) && !/^file:/i.test(u))
+  .map(u => u.replace(/\.git\/?$/, '').match(/[/:]([\w.-]+)\/([\w.-]+)\/?$/)?.slice(1, 3).join('/')).find(Boolean) ?? null
+const needGithub = () => githubRepo() ?? fail(`origin (${git('remote get-url origin', dir) || 'none set'}) is not a GitHub repo, so there is nowhere to open the PR. Nothing was pushed. Point origin at the GitHub repo and run it again.`)
 const [cmd, feature, ...rest] = process.argv.slice(2)
 const flag = name => {
   const i = rest.indexOf(`--${name}`)
@@ -604,11 +608,10 @@ const commands = {
     const bodyFile = path.join(os.tmpdir(), `sdlc-pr-${feature}.md`)
     fs.writeFileSync(bodyFile, markers ? `${markers}\n\n${body}` : body)
     const run = args => spawnSync('gh', args, { cwd: dir, encoding: 'utf8' })
+    // Through the REST API (sdlc-pr-rest): cloud and project sessions refuse gh pr and gh label, which use GraphQL.
+    const slug = needGithub()
     const push = spawnSync('git', ['push', '-u', 'origin', state.branch], { cwd: dir, encoding: 'utf8' })
     if (push.status !== 0) fail(`git push failed: ${(push.stderr || push.stdout).trim()}`)
-    // Through the REST API (sdlc-pr-rest): cloud and project sessions refuse gh pr and gh label, which use GraphQL.
-    const slug = githubRepo()
-    if (!slug) fail('Cannot tell the GitHub repo from the origin remote. Set origin to the GitHub repo and run sdlc pr again.')
     const r = run(['api', `repos/${slug}/pulls`, '-f', `title=${title}`, '-f', `head=${state.branch}`,
       '-f', `base=${base}`, '-F', `body=@${bodyFile}`, '--jq', '.number, .html_url'])
     if (r.error) fail(`${state.branch} is pushed, but the GitHub CLI (gh) is not installed or not on the PATH, so its PR is not open. Install it from https://cli.github.com, run "gh auth login", then: sdlc pr ${feature}`)
@@ -727,6 +730,7 @@ const commands = {
     if (git(`diff --name-only -z ${baseCommit(dir, cfg)} HEAD`, dir).split('\0').every(f => !f || own(f))) fail(`${state.branch} changes nothing but ${cfg.specsDir}/${feature}/ against ${baseRef(dir, cfg)}, so there is nothing to ship. If the change was made in another checkout (git worktree list), commit it on this branch.`)
     // Verify passed on the code of that day: what was committed since, a review fix for one, goes through it again.
     const verified = () => { const s = readState(dir, feature); return s.closedAt && !unreviewedChanges(dir, s, cfg).length }
+    needGithub()
     console.log(step('gate', feature).split('\n').pop())
     for (let i = 0; i < 3 && !verified(); i++) console.log(step('request', feature).split('\n').pop())
     if (!verified()) fail(`${feature} did not complete Verify; run "sdlc request ${feature}" to see why.`)
