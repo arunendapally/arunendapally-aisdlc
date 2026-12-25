@@ -1,0 +1,1 @@
+- **Rust repos get their checks set up** (rust-proof, issue #167). `sdlc init-repo` finds `Cargo.toml` and sets `cargo test` as the gate, with Clippy when it passes, and a proof that runs the test files in `tests/` with and without the change. A test inside the code it tests cannot be proved, and the proof says so. Tests in `tests/rust-proof.test.mjs`.

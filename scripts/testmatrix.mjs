@@ -10,7 +10,7 @@ import { lint } from './gherkin.mjs'
 // NestJS repos (finding F5), so it stays unit unless it sits in an e2e folder.
 export const DEFAULT_LEVELS = {
   unit: ['**/*.test.*', '**/*.spec.*', '**/*_test.go', '**/test_*.py', '**/*_test.py', 'test/unit/**', 'tests/unit/**',
-    '**/*Tests.cs', '**/*Test.cs', '**/*Tests.java', '**/*Test.java', '**/*Test.kt'],
+    '**/*Tests.cs', '**/*Test.cs', '**/*Tests.java', '**/*Test.java', '**/*Test.kt', '**/tests/*.rs', '**/tests/*/main.rs'],
   subsystem: ['**/*.int.test.*', '**/*.integration.test.*', 'test/integration/**', 'tests/integration/**', 'test/subsystem/**', 'tests/subsystem/**',
     '**/*IntegrationTests.cs', '**/*IT.java'],
   api: ['**/*.postman_collection.json', 'test/api/**', 'tests/api/**', '**/*.api.test.*', '**/*ApiTests.cs', '**/*ApiTest.java'],
