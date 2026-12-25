@@ -236,3 +236,33 @@ test('a changelog entry with a dollar sign keeps its words', () => {
   r.sdlc('changelog')
   assert.match(fs.readFileSync(path.join(r.repo, 'CHANGELOG.md'), 'utf8'), /- Costs \$1, \$\$ and \$&\.\n- Old\./)
 })
+
+test('merged records the merge of work that ship closed, and code added to the branch after it is flagged', () => {
+  const r = shop()
+  const w = fixed(r)
+  assert.equal(w.sdlc('ship', 'x').status, 0)
+  const { closedAt } = w.state('x')
+  assert.ok(closedAt, 'Verify closed it while PR #7 waits')
+  // GitHub now says PR #7 merged at this time, with green checks.
+  const mergedAt = time => {
+    const pr = JSON.stringify({ number: 7, html_url: 'u', merged_at: time, merged_by: { login: 'arun' }, merge_commit_sha: 'abc', head: { ref: w.state('x').branch, sha: 'h7' }, base: { ref: 'main' } })
+    fs.writeFileSync(path.join(r.dir, '..', 'bin', 'gh'), `#!/bin/sh
+case "$*" in
+  *check-runs*) echo '{"check_runs":[{"name":"tests","status":"completed","conclusion":"success"}]}' ;;
+  *state=closed*) echo '[${pr}]' ;;
+  *) echo '${pr}' ;;
+esac
+`, { mode: 0o755 })
+  }
+  const stop = () => spawnSync('node', [path.join(plugin, 'scripts', 'hooks', 'stop.mjs')], { cwd: w.dir, encoding: 'utf8', input: JSON.stringify({ cwd: w.dir, hook_event_name: 'Stop' }) }).stdout
+  w.put('src/late.js', '1\n')
+  assert.equal(stop(), '', 'its PR still waits')
+  mergedAt('2020-01-01T00:00:00Z')
+  assert.match(w.sdlc('merged').out, /x: merge not recorded, no merged PR/, 'an earlier PR of the branch carried other work')
+  assert.equal(stop(), '')
+  mergedAt(new Date(Date.parse(closedAt) + 60_000).toISOString())
+  assert.match(w.sdlc('merged').out, /x: merge of PR #7 recorded/)
+  assert.deepEqual([w.state('x').merged.pr, w.state('x').closedAt], [7, closedAt])
+  assert.match(stop(), /no open spec.*src\/late\.js/)
+  assert.match(w.sdlc('merged', 'x').out, /x is already complete/)
+})

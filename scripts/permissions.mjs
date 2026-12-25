@@ -6,7 +6,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-const SECRET_FILES = ['**/.env', '**/.env.*', '**/*.pem', '**/*.key', '**/id_rsa*']
+// A deny rule takes no exception, so the env files are named: a wildcard would also refuse .env.example.
+const ENV_FILES = ['local', '*.local', 'dev', 'development', 'test', 'staging', 'prod', 'production'].map(e => `**/.env.${e}`)
+const SECRET_FILES = ['**/.env', ...ENV_FILES, '**/*.pem', '**/*.key', '**/id_rsa*']
 
 // The rules for a repo, from its merged config: its protected branches and its high-risk paths.
 export function permissionRules(cfg) {

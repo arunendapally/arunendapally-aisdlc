@@ -22,6 +22,14 @@ const answer = q => {
   const a = answers[q.question]?.trim()
   return a && !/^\[[\s\S]*\]$/.test(a) && !/^user did not answer/i.test(a) ? a : undefined
 }
+// The question tool advises marking an option "(Recommended)": that mark is dropped from a label that was
+// offered, never from what a person typed. Any other suffix the agent put on Approve may be a condition, so
+// it is neither a yes nor a no and records nothing.
+const offered = q => (q.options ?? []).some(o => o.label?.trim() === answer(q))
+const picked = q => (offered(q) ? answer(q).replace(/\s*[([]recommended[)\]]$/i, '') : answer(q))
+const isYes = q => /^approve$/i.test(picked(q))
+const unclear = q => offered(q) && /^approve\W/i.test(picked(q))
+const UNCLEAR = 'the option clicked is not plain "Approve", so nothing was recorded. Ask again with the labels "sdlc ask" gives.'
 // A clicked option is kept with its description, which says what the label means (#76).
 const withDescription = q => {
   const a = answer(q)
@@ -48,13 +56,14 @@ for (const q of questions) {
     said.push(`${STAGES[stage]?.name ?? `Gate ${stage}`} for ${feature}: the question no longer matches what is waiting, so nothing was recorded. Run "sdlc ask ${feature}" again.`)
     continue
   }
-  record(answer(q) === 'Approve' ? `sdlc approve ${feature} ${stage}` : `sdlc reject ${feature} ${stage} ${plain(answer(q) === 'Send back' ? 'sent back from the question, no reason given' : answer(q))}`, feature)
+  if (unclear(q)) said.push(`${STAGES[stage].name} for ${feature}: ${UNCLEAR}`)
+  else record(isYes(q) ? `sdlc approve ${feature} ${stage}` : `sdlc reject ${feature} ${stage} ${plain(picked(q) === 'Send back' ? 'sent back from the question, no reason given' : answer(q))}`, feature)
 }
 
 for (const q of questions) {
   // Bound to the open conflict by when it was raised, as a gate question is by its fingerprint (review F4).
   const conflict = q.question?.match(/\[conflict ([a-z0-9-]+) (AC-\d+) (\d+)\]$/)
-  const choice = { 'Change the test': 'change', 'Keep the test': 'keep' }[answer(q)]
+  const choice = { 'Change the test': 'change', 'Keep the test': 'keep' }[picked(q)]
   if (!conflict || !choice) continue
   const open = readState(featureDir(dir, conflict[1]), conflict[1])?.conflicts?.[conflict[2]]
   if (open?.status !== 'open' || open.at.replace(/\D/g, '') !== conflict[3]) said.push(`The conflict on ${conflict[2]} for ${conflict[1]}: the question no longer matches what is open, so nothing was recorded. Run "sdlc ask ${conflict[1]}" again.`)
@@ -66,9 +75,10 @@ for (const q of questions) {
 for (const q of questions) {
   const m = q.question?.match(/\[check (gate|proof)\]$/)
   if (!m || !answer(q)) continue
-  const command = answer(q) === 'Approve' ? detectChecks(dir)?.[`${m[1]}Command`] : answer(q)
+  const command = isYes(q) ? detectChecks(dir)?.[`${m[1]}Command`] : answer(q)
   // A command keeps its ";" (plain() would turn it into ","): only line breaks go.
-  if (command) record(`sdlc ${m[1]}-command ${command.replace(/\s*\n\s*/g, ' ')}`)
+  if (unclear(q)) said.push(`The ${m[1]} check: ${UNCLEAR}`)
+  else if (command) record(`sdlc ${m[1]}-command ${command.replace(/\s*\n\s*/g, ' ')}`)
   else said.push(`No ${m[1]} check is proposed for this repo; nothing was recorded.`)
 }
 

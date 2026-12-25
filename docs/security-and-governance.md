@@ -28,7 +28,7 @@ There are two local layers. The pre-tool hook (`scripts/hooks/pre-tool.mjs`) run
 | Production commands that are not read-only probes | Recognised by name: `aws`, `gcloud` or `az` with `prod`, `kubectl` with a prod context. Add your own in `prodPatterns` |
 | Known secret formats in a command or a written file, and shell access to `.env`, `.pem` and SSH key files | The Stop hook also refuses to finish while added lines hold one (`scripts/hooks/stop.mjs`). This is pattern matching for common key formats, not a full scanner; the CI kit runs Gitleaks |
 | Direct writes to the gate config (`.ai-sdlc/`), feature state and Claude settings, and shell writes to CI and CODEOWNERS | A script that rewrites a state file can get past this; the PR diff shows it |
-| Deleting a folder tree outside the repo, piping a download into a shell (`curl ... \| sh`) | Scratch folders in the system temp directory are allowed |
+| Deleting a folder tree outside the repo, piping a download into a shell (`curl ... \| sh`) | Scratch folders in the system temp directory are allowed, and so is a folder the same command made with `mktemp` |
 | MCP tools whose names merge, deploy, publish or change settings | Unless a person lists one in `mcpAllow` |
 | Commands only a person may give: approving or rejecting a gate, declaring a hotfix, changing lane, resuming after a pause | A person can allow a specific command with `bashAllow` in the config |
 

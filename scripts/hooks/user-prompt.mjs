@@ -63,7 +63,8 @@ if (!m) {
   }
   process.exit(0)
 }
-const [, verb, feature, stageText, note] = m
+const [, typed, feature, stageText, note] = m
+const verb = typed.toLowerCase()
 // A decision about a feature is recorded where its work lives (unattended-runs R9), typed or clicked.
 dir = featureDir(dir, feature)
 // The thread's sender, else the git user. Not the process environment: its values must never reach
@@ -247,6 +248,8 @@ if (verb === 'approve') {
   audit(dir, { event: 'approve', feature, stage, by: who, note })
   say(`${who} approved ${STAGES[stage].name} for ${feature}. ${advanceFeature(dir, state)}`)
 }
+// Only the word itself rejects: a verb with no branch above records nothing.
+if (verb !== 'reject') say(`"${verb}" decides no gate. Nothing recorded.`)
 if (!note) say(`A rejection needs a reason: sdlc reject ${feature} ${stage} <reason>. Nothing recorded.`)
 state.gates[stage] = { ...gate, status: 'rejected', by: who, rejectedAt: now, reason: note, rejections: (gate.rejections ?? 0) + 1 }
 // A person has looked and given direction, so the review rounds start again (ADR-0005).

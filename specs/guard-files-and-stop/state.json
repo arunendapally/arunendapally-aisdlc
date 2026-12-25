@@ -1,0 +1,54 @@
+{
+  "feature": "guard-files-and-stop",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-lsga7t",
+  "createdAt": "2026-12-25T02:44:16.540Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-25T02:44:16.540Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [
+    "bug"
+  ],
+  "updatedAt": "2026-12-25T02:51:26.234Z",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "3673f53",
+    "files": {
+      "tests/guard-files-and-stop.test.mjs": "3ca9a39f555fafe8",
+      "tests/ship-and-worktree.test.mjs": "13b9fd5800b62ec6"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-25T02:48:34.030Z"
+  },
+  "lock": {
+    "files": {
+      "tests/guard-files-and-stop.test.mjs": "3ca9a39f555fafe8",
+      "tests/ship-and-worktree.test.mjs": "13b9fd5800b62ec6"
+    },
+    "at": "2026-12-25T02:48:34.030Z"
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 545,
+      "at": "2026-12-25T02:51:25.037Z",
+      "tree": "4f0d9fca019eca5a",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 545,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "3673f539f35ade9932c202c09e3faccdccf209aa",
+  "lastPacketHead": "3673f53",
+  "ledgerIds": []
+}

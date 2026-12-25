@@ -6,10 +6,9 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { DEFAULT_CONFIG, root, git, loadConfig, isPaused, isProbe, matches, relPath, readStdin, audit, runtimePath } from '../lib.mjs'
+import { DEFAULT_CONFIG, root, git, loadConfig, isPaused, isProbe, matches, denied, relPath, readStdin, audit, runtimePath, SECRET } from '../lib.mjs'
 import { segments } from '../segments.mjs'
 
-const SECRET = /(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|xox[baprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9_-]{32,})/
 // What is allowed instead, per guard, so a refusal says where to go (issue #62, item 3).
 const INSTEAD = {
   'push-protected': 'Instead: push the feature branch and open a PR (gh pr create).',
@@ -169,6 +168,8 @@ const file = WRITES.includes(tool) ? path.resolve(dir, ti.file_path ?? ti.notebo
 // The plugin's runtime state lives in the shared .git of the main checkout, outside a worktree, so it is
 // judged by its own path: the kept requests there are a person's words (request-as-intent).
 if (file && /[\\/]\.git[\\/]ai-sdlc([\\/]|$)/i.test(file)) deny(`${file} is the plugin's own state (what people asked for, denials). Agents cannot write it.`, 'guardrail-file')
+// Claude's settings, in the home folder too: a loosened permission takes effect before any review.
+if (file && /[\\/]\.claude[\\/]settings[^\\/]*\.json$/i.test(file)) deny(`${file} is Claude's own settings. Agents cannot change their own limits.`, 'guardrail-file')
 if (file && outside(file)) {
   const other = repoAt(path.dirname(file))
   if (!other || !['.ai-sdlc', 'specs'].some(d => fs.existsSync(path.join(other, d)))) process.exit(0)
@@ -192,18 +193,42 @@ const branch = git('rev-parse --abbrev-ref HEAD', at)
 const onProtected = atCfg.protectedBranches.includes(branch)
 // The files a shell segment writes, moves or deletes (review F2): a redirect's target, sed -i, cp or
 // Copy-Item's destination, and every argument of mv, rm, tee, touch, truncate and their PowerShell names.
-const unquote = a => a.replace(/^["']|["']$/g, '')
+const unquote = a => (/^("(\\[^]|[^"\\])*"|'[^']*')$/.test(a) ? a.slice(1, -1) : a.replace(/["']/g, ''))
+const toolName = a => a.replace(/^\\/, '').replace(/^.*[\\/]/, '').replace(/\.(exe|cmd)$/i, '').toLowerCase()
+// The command a segment calls, as words: a bracket or a backtick outside quotes parts words, so "(rm" is rm,
+// and what only stands before a command (sudo, an assignment, a shell keyword) is dropped. The targets of its
+// redirects come apart, and a ">" inside quotes is text.
+const called = t => {
+  const targets = []
+  const rest = t.replace(/\\\r?\n/g, ' ').replace(/"(?:\\[^]|[^"\\])*"|'[^']*'|\\[^]|<>?|(?:(?<!\S)\d|&)?>>?[|&]?\s*((?:"[^"]*"|'[^']*'|[^\s;&|()"'])+)/g, (m, to) => {
+    // A $( ) in double quotes runs, unless it only feeds a heredoc of text to a message.
+    if (m[0] === '"' && /(?<!\\)(\$\(|`)/.test(m) && !m.includes('<<')) targets.push(...called(m.slice(1, -1)).targets)
+    if (to) targets.push(unquote(to))
+    return to ? ' ' : m
+  })
+  const all = (rest.match(/(?:"(?:\\[^]|[^"\\])*"|'[^']*'|\\[^]|[^\s()`"'])+/g) ?? []).map(unquote)
+  const start = all.findIndex(a => !/^(sudo|command|builtin|exec|env|time|nohup|if|then|else|while|until|do|\{|!|-\S*|\w+=.*[^$])$/.test(a))
+  return { w: start < 0 ? [] : all.slice(start), targets }
+}
 const shellWrites = t => {
-  const out = [...t.matchAll(/(?:^|[^<>])>>?\s*("[^"]+"|'[^']+'|[^\s;&|]+)/g)].map(m => unquote(m[1]))
-  const w = (t.trim().match(/"[^"]*"|'[^']*'|\S+/g) ?? []).map(unquote)
-  if (/^(mv|rm|tee|touch|truncate|Move-Item|Remove-Item|Set-Content|Add-Content|Out-File)$/i.test(w[0])) out.push(...w.slice(1))
-  // sed -i writes its files, not its script: the script is the first operand, unless -e or -f gave it.
-  if (w[0] === 'sed' && w.some(a => /^(-i|--in-place)/.test(a))) {
+  const { w, targets: out } = called(t)
+  const name = toolName(w[0] ?? '')
+  if (/^(mv|rm|tee|touch|truncate|move-item|remove-item|set-content|add-content|out-file)$/.test(name)) out.push(...w.slice(1))
+  // sed -i writes its files, not its script: the script is the first operand, unless -e or -f gave it. The
+  // script's own w command writes the file after it, and e runs it.
+  if (name === 'sed') {
     const given = w.some(a => /^(-e|-f|--expression|--file)/.test(a))
     const ops = w.slice(1).filter((a, i, all) => !a.startsWith('-') && !/^(-e|-f|--expression|--file)$/.test(all[i - 1] ?? ''))
-    out.push(...(given ? ops : ops.slice(1)))
+    const files = given ? ops : ops.slice(1)
+    if (w.some(a => /^(-i|--in-place)/.test(a))) out.push(...files)
+    for (const s of w.slice(1).filter(a => !files.includes(a))) out.push(...[...s.matchAll(/(?:^|[^A-Za-z])[we]\s*([^\s;}]+)/g)].map(m => m[1]))
   }
-  if (/^(cp|Copy-Item)$/i.test(w[0])) out.push(w.at(-1))
+  // A .json copied into a folder lands there under its own name.
+  if (/^(cp|mv|ln|install|rsync|copy-item|move-item)$/.test(name)) {
+    const ops = w.slice(1).filter(a => !a.startsWith('-'))
+    const to = ops.pop() ?? ''
+    out.push(to, ...ops.filter(a => /\.json$/i.test(a)).map(a => `${to}/${a.replace(/^.*[\\/]/, '')}`))
+  }
   return out
 }
 // A one-line program writes whatever it names, out of sight of the checks above (unattended-runs R10): any
@@ -215,9 +240,8 @@ const inlineProgram = p => INTERPRETER.test(p.text) && (/\s-[a-z]{0,3}[epc](\s|$
 // segment names counts, wherever it stands (xargs rm, sudo rm, npx rimraf); one with no path it names
 // deletes what it is fed, which the guard cannot see, so its path is '' and it is refused.
 const DELETERS = ['rm', 'rmdir', 'rd', 'del', 'erase', 'rimraf', 'remove-item', 'ri']
-const toolName = a => a.replace(/^\\/, '').replace(/^.*[\\/]/, '').replace(/\.(exe|cmd)$/i, '').toLowerCase()
-const treeDeletes = t => {
-  const w = (t.trim().match(/"[^"]*"|'[^']*'|\S+/g) ?? []).map(unquote)
+const treeDeletes = (t, unsure) => {
+  const { w } = called(t)
   // find walks a tree: its paths come before its first expression. A name filter means it deletes matches.
   if (toolName(w[0] ?? '') === 'find' && w.some(a => a === '-delete' || /^-exec(dir)?$/.test(a))) {
     const end = w.findIndex((a, i) => i > 0 && /^[-(!\\]/.test(a))
@@ -233,6 +257,9 @@ const treeDeletes = t => {
   // Without --force git removes only a clean worktree, so that one is judged in the repo a cd enters (#76).
   if (toolName(w[0] ?? '') === 'git' && w.includes('worktree') && w.includes('remove')) return [[operands[operands.indexOf('remove') + 1] ?? '', false, !w.some(a => /^(-f|--force)$/.test(a))]]
   if (toolName(w[0] ?? '') === 'git' && w.includes('clean')) return [[w.includes('-C') ? w[w.indexOf('-C') + 1] ?? '' : '.', true]]
+  // These carry a message, and quotes inside its $( ) can leave the message's own words bare here. A line the
+  // guard could not split is one segment, so what follows the message is in it and is judged.
+  if (!unsure && (toolName(w[0] ?? '') === 'gh' || (toolName(w[0] ?? '') === 'git' && w.some(a => /^(commit|tag|merge|notes)$/.test(a))))) return []
   const at = w.findIndex(a => DELETERS.includes(toolName(a)))
   if (at === -1) return []
   const args = w.slice(at + 1)
@@ -240,26 +267,63 @@ const treeDeletes = t => {
   const recursive = toolName(w[at]) === 'rimraf' || args.some(a => /^-[fiRrdvI]*[rR][fiRrdvI]*$/.test(a) || /^--rec/.test(a) || /^-r(e(c(u(r(s(e)?)?)?)?)?)?(:\S*)?$/i.test(a) || /^\/s$/i.test(a))
   if (!recursive) return []
   const paths = args.filter(a => a && !flag(a))
-  return (paths.length ? paths : ['']).map(x => [x, false])
+  const isFed = w.some(a => /^(xargs|parallel)$/.test(a))
+  // rimraf with no path and nothing fed to it is a package's name (npm uninstall rimraf).
+  if (!paths.length && toolName(w[at]) === 'rimraf' && !isFed) return []
+  // With -I a fed name lands where the command puts it: inside dist for dist/{}.
+  const placed = w.some(a => /^-I/.test(a)) && paths.every(a => /\w\/[^{}]*\{\}/.test(a))
+  return (paths.length && (!isFed || placed) ? paths : ['']).map(x => [x, false])
 }
-// Where a deleted path is, or null when the guard cannot tell (empty, a variable or a tilde form it cannot
-// see, or a Windows path on another system): such a delete is refused.
+// Stands for the new folder mktemp made: the agent's own scratch, wherever it is. Alone or with plain names
+// after it, never a glob or "..", which an empty variable would turn on the root folder.
+const FRESH = '\0'
+const isFresh = p => /^\0(\/(?!\.\.?(\/|$))[\w.-]+)*$/.test(p)
+// Where a path is, or null when the guard cannot tell (empty, a variable or a tilde form it cannot see, a
+// relative path after a move, or a Windows path on another system): such a delete is refused.
 const whereIs = (t, base) => {
   if (!t) return null
   let p = t.replace(/^(~|\$HOME|\$\{HOME\}|\$env:USERPROFILE|%USERPROFILE%)(?=[\\/]|$)/i, os.homedir())
-  if (/[$`%~]/.test(p)) return null
+  if (/[$`%~]/.test(p) || p.includes(FRESH) || (!base && !path.isAbsolute(p))) return null
   if (process.platform === 'win32') p = p.replace(/^\/([a-z])(?=\/|$)/i, '$1:')
   else if (/^[A-Za-z]:[\\/]/.test(p)) return null
   else p = p.replace(/\\/g, '/')
   return path.resolve(base, p)
 }
 
+// PowerShell's own quoting, put the way the checks read it: a here-string (@' to '@, each on a line of its own) is
+// one string, whatever quotes it holds; a backtick is text in single quotes and in a comment, and elsewhere joins
+// two lines or escapes a quote. One that is never closed is left as it is.
+const POWERSHELL = /@(['"])\r?\n([^]*?)(\r?\n\1@|$)|'[^']*'|(?<![^\s;|&(){}])#[^\n]*|"(?:`[^]|[^"`])*"|`(?:\r?\n|["'`$])/g
+const plainPowerShell = t => t.replace(POWERSHELL, (all, q, text, end) => {
+  if (q) return end ? q + text.replaceAll(q, '') + q : all
+  if (all[0] === '#') return ''
+  return all[0] === "'" ? all : all.replace(/`(\r?\n|["'`$])/g, ' ')
+})
+
 if (tool === 'Bash' || tool === 'PowerShell') {
-  const c = ti.command ?? ''
-  // Whether the guard knows the folder a segment runs in, from the command up to it: one leading cd is
-  // followed, any other move or a bracket (a subshell) is not.
-  const knownBase = upto => (upto.match(/(^|[\s;&|(])(cd|chdir|pushd|popd|Set-Location|Push-Location|Pop-Location|sl)(?=[\s;&|)]|$)/gi) ?? []).length <= (cd ? 1 : 0) &&
-    !/[()]/.test(upto.replace(/'[^']*'|"[^"]*"/g, ''))
+  const c = tool === 'PowerShell' ? plainPowerShell(ti.command ?? '') : ti.command ?? ''
+  // Judges each segment with the folder it runs in and a reader of the variables set before it. One leading cd
+  // is followed; after any other move the folder is unknown (null). A variable is read only when the whole
+  // command sets it once, to a plain literal or to mktemp. What sh -c or eval is handed is walked the same way.
+  const MOVES = /^(cd|chdir|pushd|popd|set-location|push-location|pop-location|sl)$/i
+  const setOnce = n => (c.match(new RegExp(`(?:\\b(?:read|for|select|unset|getopts|mapfile|readarray|let|printf\\s+-v)\\b[^;&|\\n]{0,200}(?<![\\w$]|\\$\\{)${n}\\b|(?<![\\w$]|\\$\\{)${n}(?:\\[[^\\]]*\\])?\\+?=)`, 'g')) ?? []).length === 1
+  const walk = (list, judge, here, vars = new Map(), depth = 0) => list.forEach((p, i) => {
+    const { w } = called(p.text)
+    const name = toolName(w[0] ?? '')
+    const read = t => t.replace(/\$(?:(\w+)|\{(\w+)(?::\?[^}]*)?\})/g, (all, a, b) => vars.get(a ?? b) ?? ((a ?? b) === 'PWD' && here ? here : all))
+    // The outer leading cd is where the caller already stands (cwdNow).
+    const lead = i === 0 && !depth && cd ? 1 : 0
+    judge(p, w.filter(a => MOVES.test(a)).length > lead ? null : here, read)
+    const set = p.text.match(/^(?:(?:export|local|readonly|declare|typeset)\s+(?:-\w+\s+)*)?(\w+)=([^]*)$/)
+    if (set && setOnce(set[1])) {
+      const value = /^"?(\$\(|`)\s*mktemp\b[^;&|()`]*[)`]"?$/.test(set[2]) ? FRESH : read(unquote(set[2]))
+      if (!/[\s$`*?[]/.test(value)) vars.set(set[1], value)
+    }
+    if (MOVES.test(name) && !lead) here = depth && i === 0 && w.length === 2 ? whereIs(read(w[1]), here) : null
+    const flag = /^(ba|da|k|z)?sh$/.test(name) ? w.findIndex(a => /^-[a-z]*c$/.test(a)) : -1
+    const run = name === 'eval' ? w.slice(1).join(' ') : flag > 0 ? w[flag + 1] : ''
+    if (run && depth < 5) walk(segments(run) ?? [{ text: run, heredocs: [], unsure: true }], judge, here, new Map(vars), depth + 1)
+  })
   // Each segment is judged on what it runs (docs/decisions/2026-10-23-bash-guard-targets.md). A heredoc
   // body is data only when a quoted delimiter feeds it to a file write or a commit message; fed to
   // anything else, or unquoted (so $( ) runs), it is code and is judged with its segment. When the
@@ -337,20 +401,26 @@ if (tool === 'Bash' || tool === 'PowerShell') {
   if (/(^|[\s'"/])\.env(?!\.example)(\.[\w-]+)?\b/.test(c) || /\bid_rsa\b|\.pem\b/.test(c)) deny('Commands may not read or write secrets files.', 'secrets-file')
   // A guardrail file is judged by what a plain writer targets, never by the words a command carries
   // (guard-permissions): naming one to stage, commit, grep or describe it is normal work, and the PR shows it.
-  // settings.json only as a name of its own: .NET's appsettings.json is not Claude's settings.
   // Paths, not words: PAUSED and BUDGET_FROZEN live under .ai-sdlc (ADR-0009).
   // person-requests.json holds what people asked for, so writing it would forge a person's intent (request-as-intent).
-  const guardrail = /(state\.json|\.ai-sdlc|person-requests\.json|(^|[^\w.-])settings(\.local)?\.json|\.github[\\/]workflows|CODEOWNERS)/i
-  const SIMPLE_WRITER = /^(sed|cp|mv|rm|tee|touch|truncate|echo|printf|cat|Copy-Item|Move-Item|Remove-Item|Set-Content|Add-Content|Out-File)(\s|$)/i
-  // A target is judged where it lands, so "cd .ai-sdlc && echo {} > config.json" is the config it writes.
-  const lands = t => [t, relPath(dir, path.resolve(cwdNow, t))]
-  for (const p of parts) {
+  // A target is judged where it lands, so "cd .ai-sdlc && echo {} > config.json" is the config it writes, and an
+  // editor's settings.json or an app's state.json is neither Claude's nor a feature's.
+  const PLACES = ['**/.claude/settings*.json', 'settings.local.json', `**/${cfg.specsDir}/*/state.json`, '**/person-requests.json', '**/CODEOWNERS',
+    ...['.ai-sdlc', '.git/ai-sdlc', '.github/workflows'].flatMap(d => [`**/${d}`, `**/${d}/**`])]
+  // Where the guard cannot tell the place (a variable, a second cd), the name alone decides, as before.
+  const NAMES = /(state\.json|\.ai-sdlc|person-requests\.json|(^|[^\w.-])settings(\.local)?\.json|\.github[\\/]workflows|CODEOWNERS)/i
+  const isGuardrail = (t, here) => {
+    const at = whereIs(t, here)
+    const where = /[$`]/.test(at) ? null : at
+    return where || t.startsWith(FRESH) ? matches(where ? relPath(dir, where) : t, PLACES) : NAMES.test(t)
+  }
+  walk(parts, (p, here, read) => {
     const target = writeTarget(p)
-    for (const [t, rootOk, cleanWorktree] of treeDeletes(p.text)) {
+    for (const [t, rootOk, cleanWorktree] of treeDeletes(p.text, p.unsure)) {
+      if (isFresh(read(t))) continue
       // Judged against the session's repo, never one a cd points at: deleting cannot be undone. Its root and
-      // its history are the person's too. Where the command may have moved (a later cd, pushd, a subshell),
-      // the guard cannot tell where the path is.
-      const where = knownBase(c.slice(0, Math.max(0, c.indexOf(p.text))) + p.text) ? whereIs(t, cwdNow) : null
+      // its history are the person's too.
+      const where = whereIs(read(t), here)
       const r = where && path.relative(cleanWorktree ? at : dir, where).replace(/\\/g, '/')
       const own = where && !r.startsWith('..') && !path.isAbsolute(r) && (r !== '' || rootOk) && !/^\.git(\/|$)/.test(r)
       // A scratch folder in the temp directory is the agent's own (guard-friction): never the temp directory
@@ -368,17 +438,15 @@ if (tool === 'Bash' || tool === 'PowerShell') {
       const scratch = inTmp && !inTmp.startsWith('..') && !path.isAbsolute(inTmp) && !repoAt(where) && !holdsCheckout()
       if (!own && !scratch) deny(`"${c.slice(0, 60)}" deletes ${t || 'what it is fed'}, ${where ? 'which is this repo itself, its history or a folder outside it' : 'a path the guard cannot resolve'} (${dir}). Agents delete trees only inside the repo they work in.`, 'delete-outside')
     }
-    if (target && (matches(target, cfg.denyPaths) || matches(target, cfg.askPaths))) deny(`${target} is a guardrail, CI or ownership file: a shell write to it is never allowed. Use the Write tool, which asks a human.`, 'guardrail-command')
+    if (target && (denied(target, cfg) || matches(target, cfg.askPaths))) deny(`${target} is a guardrail, CI or ownership file: a shell write to it is never allowed. Use the Write tool, which asks a human.`, 'guardrail-command')
     // A segment is judged on the files it writes (a redirect, sed -i, cp, mv, rm, tee), not the text it
-    // carries: a doc that mentions state.json is not state.json (guard-friction). sed's own w command writes
-    // the file after it and e runs it, so a guardrail path there counts as a target too.
-    const sedTarget = SIMPLE_WRITER.test(p.text) && new RegExp(`(^|[^A-Za-z])[we]\\s*\\S*${guardrail.source}`, 'i').test(p.text)
+    // carries: a doc that mentions state.json is not state.json (guard-friction).
     // A program's targets cannot be seen, so a program that names Claude's own settings is judged on that name:
     // an agent loosening its permissions takes effect before any review (guard-permissions, Never 1).
     // The kept requests are judged the same way: a program that writes them would forge a person's intent.
     const settingsProgram = (inlineProgram(p) || p.unsure) && /\.claude[\\/]+settings(\.local)?\.json|person-requests\.json|\.git[\\/]+ai-sdlc\b/i.test([p.text, ...p.heredocs.map(h => h.body)].join('\n'))
-    if (settingsProgram || sedTarget || [target, ...shellWrites(p.text)].some(t => t && !t.startsWith('-') && lands(t).some(l => guardrail.test(l)))) deny(`"${c.slice(0, 60)}" writes a feature state, guardrail, settings, CI or ownership file. Change feature state through sdlc.mjs; a person edits the rest.`, 'guardrail-command')
-  }
+    if (settingsProgram || [target, ...shellWrites(p.text)].some(t => t && !t.startsWith('-') && isGuardrail(read(t), here))) deny(`"${c.slice(0, 60)}" writes a feature state, guardrail, settings, CI or ownership file. Change feature state through sdlc.mjs; a person edits the rest.`, 'guardrail-command')
+  }, cd && /^~/.test(cd[1] ?? cd[2] ?? cd[3]) ? whereIs(cd[1] ?? cd[2] ?? cd[3], dir) : cwdNow)
   const single = !/[;&|`$<>]/.test(c.replace(/^node\s+"[^"]*"/, 'node x'))
   // A whole-file dump of a large file is the same mistake as a full Read.
   const dump = single && c.trim().match(/^(cat|type|Get-Content)\s+("[^"]+"|'[^']+'|\S+)\s*$/i)
@@ -405,7 +473,7 @@ if (rel.startsWith('..')) process.exit(0)
 // What a PR can undo is the PR's to judge (guard-permissions, ADR-0010): the order of artefacts, code before
 // Build, a bug's scope, a locked test, a skipped test, CI and high-risk paths. The last two are Claude Code
 // "ask" rules that sdlc init-repo writes; the proof's file hashes, the test floor and the review catch the rest.
-if (matches(rel, cfg.denyPaths) || matches(rel, [`${cfg.specsDir}/*/state.json`])) deny(`${rel} is a guardrail or secrets file. Agents cannot change their own limits.`, 'guardrail-file')
+if (denied(rel, cfg) || matches(rel, [`${cfg.specsDir}/*/state.json`])) deny(`${rel} is a guardrail or secrets file. Agents cannot change their own limits.`, 'guardrail-file')
 if (SECRET.test(content)) deny(`The new content of ${rel} looks like a secret. Use the secret store and reference it by name.`, 'secret')
 const banned = matches(rel, cfg.bannedTextPaths) && cfg.bannedText.find(t => content.includes(t))
 if (banned) deny(`The new content of ${rel} contains banned text "${banned}" (house style). Recast the sentence.`, 'house-style')
