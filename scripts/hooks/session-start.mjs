@@ -1,13 +1,23 @@
 // SessionStart: every session cold-starts from the repo, so tell it where the work stands. Kept short
 // (retire-routing): routing, status and reminders belong to Claude projects and GitHub, so the banner
 // only says what a session must know to stay safe and where the knowledge is.
-import { STAGES, sessionRepo, sessionRepos, loadConfig, isPaused, isFrozen, listFeatures, stageSpec, readStdin, laneName } from '../lib.mjs'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { STAGES, sessionRepo, sessionRepos, configFile, loadConfig, isPaused, isFrozen, listFeatures, stageSpec, readStdin, laneName } from '../lib.mjs'
 import { check } from '../knowledge.mjs'
 
 const { cwd } = readStdin()
 const dir = sessionRepo(cwd)
 const repos = [dir, ...sessionRepos(cwd)]
-const lines = ['[ai-sdlc] This repo uses the ai-sdlc checks kit. Work ends at a raised PR; who reviews and merges it is the org\'s process.']
+// "sdlc" is on no PATH, so every session hunted for it (first-run-friction). Not a bin/ folder: claude.ai
+// does not install a plugin that has one.
+const command = `Where the docs say "sdlc ...", run: node "${path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'sdlc.mjs')}" ...`
+if (!repos.some(d => fs.existsSync(configFile(d)))) {
+  console.log(`[ai-sdlc] The ai-sdlc plugin is on, but this repo is not set up yet: when the person asks for it, run "sdlc init-repo" on a new branch. ${command}`)
+  process.exit(0)
+}
+const lines = ['[ai-sdlc] This repo uses the ai-sdlc checks kit. Work ends at a raised PR; who reviews and merges it is the org\'s process.', command]
 const { configError } = loadConfig(dir)
 if (configError) lines.push(`CONFIG BROKEN: ${configError}`)
 if (repos.some(isPaused)) lines.push('AGENTS ARE PAUSED by a human. Do not write or run anything until a human resumes them.')

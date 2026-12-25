@@ -11,7 +11,7 @@ import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
-import { STAGES, git, isFile, loadConfig, passingCount, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc, stageSpec, shapeOf, LANES } from './lib.mjs'
+import { STAGES, git, isFile, loadConfig, passingCount, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc, stageSpec, shapeOf, LANES, toolEnv, copyGenerated } from './lib.mjs'
 import { proveDotnet, judgeDotnet } from './dotnet.mjs'
 import { matrix } from './testmatrix.mjs'
 import { parseLedger } from './review.mjs'
@@ -58,7 +58,7 @@ const casesOf = (run, ac) => {
 // a criterion is red when a testcase naming it failed or errored; "no testcase" means not collected.
 // Without a report, the whole run must fail and must not say that nothing was collected.
 export function judgeProof(acs, run) {
-  const notCollected = /no tests? (were )?(found|collected|ran)|no test files found|collected 0 items|0 tests? (run|executed)/i
+  const notCollected = /no tests? (were )?(found|collected|ran|to run)|no test files found|collected 0 items|0 tests? (run|executed)/i
   if (run.cases) {
     return acs.map(ac => {
       const mine = casesOf(run, ac)
@@ -69,8 +69,9 @@ export function judgeProof(acs, run) {
   if (run.unstarted) return acs.map(ac => ({ ac, red: false, why: `the proof command did not start on the base code (${run.output.trim().split('\n').pop()}), so no test ran there` }))
   if (notCollected.test(run.output)) return acs.map(ac => ({ ac, red: false, why: 'the runner collected no tests' }))
   // Red because a package is missing is not red because the code under test is missing.
-  const pkg = run.output?.match(/Cannot find (?:module|package) '((?:@[\w.-]+\/)?[\w][\w.-]*)'/)?.[1]
-  if (run.status !== 0 && pkg) return acs.map(ac => ({ ac, red: false, why: `the base run failed on a missing package (${pkg}), not on the code under test` }))
+  const pkg = run.output?.match(/Cannot find (?:module|package) '((?:@[\w.-]+\/)?[\w][\w.-]*)'|no required module provides package ([^\s;:]+)/)?.slice(1).find(Boolean)
+  // A new package of the repo's own Go module is the code under test, not a dependency.
+  if (run.status !== 0 && pkg && !`${pkg}/`.startsWith(`${run.module}/`)) return acs.map(ac => ({ ac, red: false, why: `the base run failed on a missing package (${pkg}), not on the code under test` }))
   return acs.map(ac => (run.status !== 0 ? { ac, red: true } : { ac, red: false, why: 'the run passed against the base code: the tests do not depend on this change, or the runner loads an installed copy of it' }))
 }
 
@@ -88,23 +89,26 @@ const newCriteria = (dir, state, rows, base, cfg) => {
   return rows.filter(r => !new RegExp(`\\b${r.ac}\\b`).test(before))
 }
 
+// What "go test" takes instead of files: the packages they sit in, and the tests they hold.
+const goPackages = files => [...new Set(files.map(f => `"./${path.posix.dirname(f)}"`))].join(' ')
+const goTestsIn = (cwd, f) => [...fs.readFileSync(path.join(cwd, f), 'utf8').matchAll(/^func ((?:Test|Example|Fuzz)\w*)\(/gm)].map(m => m[1])
+const goTests = (cwd, files) => `"^(${files.flatMap(f => goTestsIn(cwd, f)).join('|') || 'none'})$"`
+
 // Run the proof command in a folder; with {report} it also reads the JUnit report the runner wrote.
-const runIn = (cwd, files, cfg, report) => {
+const runIn = (cwd, files, cfg, report, root = cwd) => {
   fs.rmSync(report, { force: true })
   const command = cfg.proofCommand.replaceAll('{files}', files.map(f => `"${f}"`).join(' ')).replaceAll('{report}', `"${report}"`)
+    .replaceAll('{packages}', () => goPackages(files)).replaceAll('{tests}', () => goTests(cwd, files))
   // A node test runner inside another one reports to its parent and exits 0, so the proof runs alone.
-  const env = { ...process.env }
+  const env = toolEnv(root, process.env, cwd)
   delete env.NODE_TEST_CONTEXT
-  // A package installed from this checkout (pip install -e) is found by its path here, so the base run would test
-  // this branch: the folder the tests run in comes before what is installed (issue #138).
-  if (['pyproject.toml', 'setup.py', 'setup.cfg'].some(f => fs.existsSync(path.join(cwd, f)))) {
-    env.PYTHONPATH = [cwd, path.join(cwd, 'src'), env.PYTHONPATH].filter(Boolean).join(path.delimiter)
-  }
   const r = spawnSync(command, { cwd, env, shell: true, encoding: 'utf8', timeout: 600000, maxBuffer: 256 * 1024 * 1024 })
   const output = `${r.stdout ?? ''}${r.stderr ?? ''}`
   // The shell found no command to run (126, 127, or cmd.exe's words), unless a test that is itself a script says so.
   const unstarted = Boolean(r.status) && ([126, 127].includes(r.status) || /^'[^']+' is not recognized as an internal/m.test(output)) && !files.some(f => output.includes(`${f}: `))
-  return { status: r.status, output, unstarted, cases: fs.existsSync(report) ? readJunit(fs.readFileSync(report, 'utf8')) : null }
+  const goMod = path.join(cwd, 'go.mod')
+  const module = isFile(goMod) ? fs.readFileSync(goMod, 'utf8').match(/^module\s+(\S+)/m)?.[1] : undefined
+  return { status: r.status, output, unstarted, module, cases: fs.existsSync(report) ? readJunit(fs.readFileSync(report, 'utf8')) : null }
 }
 
 // The proof: the traced tests pass on this branch, and fail against the base commit's code in a
@@ -170,7 +174,8 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
   // Without a per-test report, one run over every file credits each criterion with any file's failure,
   // even a file the runner never collected (#76): then each file runs on its own, and a criterion is
   // credited only with its own files.
-  const perFile = !opts.files && !cfg.proofCommand.includes('{report}') && files.length > 1
+  const go = cfg.proofCommand.includes('{packages}')
+  const perFile = !opts.files && !cfg.proofCommand.includes('{report}') && (files.length > 1 || go)
   try {
     if (perFile) {
       const idle = []
@@ -193,12 +198,26 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
       fs.symlinkSync(path.join(dir, m), shared, 'junction')
       linked.push(shared)
     }
-    for (const f of [...named.filter(t => !fs.existsSync(path.join(tree, t))), ...files]) {
+    copyGenerated(dir, tree)
+    const place = f => {
       fs.mkdirSync(path.dirname(path.join(tree, f)), { recursive: true })
       fs.copyFileSync(path.join(dir, f), path.join(tree, f))
     }
-    const red = perFile ? null : runIn(tree, files, cfg, report)
-    const own = perFile && Object.fromEntries(files.map(f => [f, runIn(tree, [f], cfg, report)]))
+    // One Go file that does not compile turns its whole package red, so each traced file goes in without the
+    // others, and with the branch's helper files (no tests of their own), whose absence would turn it red too.
+    const alone = go && perFile
+    const helpers = go ? changedFiles(dir, cfg).map(c => c.file).filter(f => /_test\.go$/.test(f) && !files.includes(f) && isFile(path.join(dir, f)) && !goTestsIn(dir, f).length) : []
+    for (const f of [...named.filter(t => !fs.existsSync(path.join(tree, t))), ...helpers, ...(alone ? [] : files)]) place(f)
+    const runAlone = f => {
+      const was = isFile(path.join(tree, f)) ? fs.readFileSync(path.join(tree, f)) : null
+      place(f)
+      const result = runIn(tree, [f], cfg, report, dir)
+      if (was) fs.writeFileSync(path.join(tree, f), was)
+      else fs.rmSync(path.join(tree, f))
+      return result
+    }
+    const red = perFile ? null : runIn(tree, files, cfg, report, dir)
+    const own = perFile && Object.fromEntries(files.map(f => [f, alone ? runAlone(f) : runIn(tree, [f], cfg, report, dir)]))
     const verdicts = perFile
       ? acs.map(ac => {
         const mine = testsOf(ac).filter(f => own[f]).map(f => judgeProof([ac], own[f])[0])

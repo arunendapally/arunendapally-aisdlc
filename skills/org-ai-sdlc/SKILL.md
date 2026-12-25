@@ -9,7 +9,7 @@ The full process is `docs/org-ai-sdlc-process.md` in the plugin repo. This is th
 
 ## Pick the lane, then open the work
 
-Routing, status and reminders belong to whatever runs the session (a Claude project's coordinator and threads, or the person at the terminal). Read the code and `knowledge/` first, then pick the lane below and open the work with `sdlc.mjs worktree <light|full> <slug> [--kind bug|task]`. If two lanes fit, take the one with more checks:
+Routing, status and reminders belong to whatever runs the session (a Claude project's coordinator and threads, or the person at the terminal). Read the code and `knowledge/` first, then pick the lane below and open the work with `sdlc.mjs worktree <light|full> <slug> [--kind bug|task]`. `sdlc.mjs` and `sdlc` here both mean `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs"`: nothing named `sdlc` is on the PATH. Give it the request that asked for the work as its intent: `--request <n>`, from `sdlc.mjs requests`. If two lanes fit, take the one with more checks:
 
 | Work | Command | Lane |
 |---|---|---|

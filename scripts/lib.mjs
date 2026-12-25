@@ -146,7 +146,8 @@ const REAL = '(?!.*\\s--dry-run(=(client|server|true))?(\\s|$))'
 
 export const DEFAULT_CONFIG = {
   specsDir: 'specs',
-  bannedText: ['\u2014'],
+  // A repo's own house style: words or characters agents may not write. Ours is not a customer's.
+  bannedText: [],
   protectedBranches: ['main', 'master'],
   // The branch a new piece of work gets (branch-convention): {slug} is its name, {ticket} the tracker id
   // from --ticket or --issue, dropped with its separator when there is none. A repo sets its own.
@@ -155,7 +156,7 @@ export const DEFAULT_CONFIG = {
   askPaths: ['.github/workflows/**', '.github/CODEOWNERS', 'CODEOWNERS', '.claude/agents/**', '.claude/hooks/**', '.mcp.json'],
   highRiskPaths: ['**/auth/**', '**/payments/**', '**/migrations/**', 'infra/**', 'terraform/**'],
   deployPatterns: ['vercel\\b.*(--prod|--target[= ]production|\\bpromote\\b|\\balias\\b)', 'terraform\\s+apply', 'netlify\\s+deploy\\b.*--prod', 'fly(ctl)?\\s+deploy\\b',
-    'firebase(-tools)?(@\\S+)?\\s+deploy\\b', 'wrangler\\s+(deploy|publish)\\b', '(npm|pnpm|yarn)\\s+(run\\s+)?deploy\\b', `kubectl\\s+(apply|delete|rollout(?!\\s+(status|history)\\b))${REAL}`, `helm\\s+(install|upgrade)${REAL}`, `npm\\s+publish${REAL}`,
+    'firebase(-tools)?(@\\S+)?\\s+deploy\\b', 'wrangler\\s+(deploy|publish)\\b', '(npm|pnpm|yarn)\\s+(run\\s+)?deploy\\b', `kubectl\\s+(apply|delete|rollout(?!\\s+(status|history)\\b))${REAL}`, `helm\\s+(install|upgrade)${REAL}`, `(npm|pnpm|cargo|poetry|uv|hatch|flit)\\s+publish${REAL}`, `yarn\\s+(npm\\s+)?publish${REAL}`, 'twine\\s+upload\\b', 'gem\\s+push\\b', 'dotnet\\s+nuget\\s+push\\b',
     'gh\\s+pr\\s+merge', 'gh\\s+release\\s+create', 'gh\\s+(ruleset|secret|repo\\s+edit)\\b', ...GH_API_WRITES, 'git\\s+config\\b.*\\balias\\.',
     // A person's verbs are refused when a command runs them, never when a message, a file or git names them
     // (guard-permissions): each pattern starts where a command starts.
@@ -237,7 +238,7 @@ export const DEFAULT_CONFIG = {
   // Days after a hotfix ships by which its postmortem must exist.
   postmortemDays: 2,
   // The test proof (ADR-0002): runs the traced test files against the base branch's code, where they
-  // must fail. {files} becomes the quoted test files; {report}, if used, a JUnit XML path to write.
+  // must fail. {files} becomes the quoted test files; for Go, {packages} their folders and {tests} their test names; {report}, if used, a JUnit XML path to write.
   proofCommand: '',
   // Days after release by which the outcome metric is read, unless the PRD names a "Read on:" date. Only the
   // lanes listed here open an outcome follow-up (agile change 2 turned it on for light); 0 turns a lane off.
@@ -624,7 +625,8 @@ export function passingCount(out, pattern = DEFAULT_CONFIG.testCountPattern) {
   }))
   if (pattern !== DEFAULT_CONFIG.testCountPattern) return found.at(-1)?.n ?? 0
   const runs = found.filter(f => !f.line.startsWith('Snapshots'))
-  return runs.filter(f => f.line === runs.at(-1).line || SUMMARY.test(f.line)).reduce((sum, f) => sum + f.n, 0)
+  // go test prints no total, so each passing test and subtest counts.
+  return runs.filter(f => f.line === runs.at(-1).line || SUMMARY.test(f.line)).reduce((sum, f) => sum + f.n, (out.match(/^\s*--- PASS: /gm) ?? []).length)
 }
 
 export function changedLines(dir, cfg = loadConfig(dir)) {
@@ -651,7 +653,7 @@ export function scaffoldFiles() {
 
 // A kit file exactly as the plugin ships it is the plugin's code, not the change under review; edited, it counts.
 const kitText = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n')
-function unmodifiedKit(dir, file) {
+export function unmodifiedKit(dir, file) {
   return scaffoldFiles().has(file) && fs.existsSync(path.join(dir, file)) && kitText(path.join(dir, file)) === kitText(path.join(KIT, file))
 }
 
@@ -947,6 +949,30 @@ export function audit(dir, entry) {
   fs.appendFileSync(file, JSON.stringify({ at: new Date().toISOString(), ...entry }) + '\n')
 }
 
+// The checks run with the project's own virtual environment first on the PATH, as they do for the person who
+// made it: an agent's shell has not activated it, and a worktree has none of its own. An active one wins.
+// In a worktree (cwd), a package installed with "pip install -e" is the main checkout's, so the tests would run
+// that code: the folder under test comes first on Python's path.
+export function toolEnv(dir, from = process.env, cwd = dir) {
+  const env = { ...from }
+  const python = ['pyproject.toml', 'setup.py', 'setup.cfg'].some(f => fs.existsSync(path.join(cwd, f)))
+  if (python && path.resolve(cwd) !== mainWorktree(cwd)) env.PYTHONPATH = [path.join(cwd, 'src'), cwd, env.PYTHONPATH].filter(Boolean).join(path.delimiter)
+  if (env.VIRTUAL_ENV) return env
+  const bin = [dir, mainWorktree(dir)].filter(Boolean)
+    .flatMap(d => ['.venv', 'venv'].map(v => path.join(d, v, process.platform === 'win32' ? 'Scripts' : 'bin'))).find(b => fs.existsSync(b))
+  const key = Object.keys(env).find(k => k.toUpperCase() === 'PATH') ?? 'PATH'
+  return bin ? { ...env, [key]: `${bin}${path.delimiter}${env[key] ?? ''}` } : env
+}
+
+// Python files a build wrote and git ignores (hatch-vcs's _version.py): a new worktree lacks them, so its first
+// import fails for that reason alone. --directory keeps an ignored folder, such as .venv, as one entry.
+export function copyGenerated(from, to) {
+  for (const f of git('ls-files -o -i --exclude-standard --directory', from).split('\n').filter(f => f.endsWith('.py'))) {
+    if (!fs.existsSync(path.join(to, path.dirname(f))) || fs.existsSync(path.join(to, f))) continue
+    fs.copyFileSync(path.join(from, f), path.join(to, f))
+  }
+}
+
 export const isDotnet = dir => fs.readdirSync(dir).some(f => /\.(slnx?|csproj)$/.test(f))
 
 // The gate and proof checks a repo already has, from a fixed table, never from an agent's choice
@@ -964,7 +990,7 @@ export function detectChecks(dir) {
   const tests = pkg?.scripts?.test && !/no test specified/.test(pkg.scripts.test)
   return pkg ? { gateCommand: pkg.scripts?.gate ? 'npm run gate' : tests ? 'npm test' : '', proofCommand: deps.vitest ? 'npx vitest run {files}' : deps.jest ? 'npx jest {files}' : /node\s+--test/.test(pkg.scripts?.test ?? '') ? 'node --test {files}' : '' }
     : has('pyproject.toml') || has('requirements.txt') ? { gateCommand: 'pytest', proofCommand: 'pytest {files}', runtimeCommand: 'python --version' }
-    : has('go.mod') ? { gateCommand: 'go test ./...', proofCommand: '', runtimeCommand: 'go version' }
+    : has('go.mod') ? { gateCommand: 'go test -v ./...', proofCommand: 'go test {packages} -run {tests}', runtimeCommand: 'go version' }
     : isDotnet(dir) ? { gateCommand: 'dotnet test', proofCommand: 'dotnet test {project} --filter {classes} --logger trx --results-directory {report}', runtimeCommand: 'dotnet --version' } : null
 }
 

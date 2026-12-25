@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { root, worktrees, sessionRepo, sessionRepos, git, isFile, readStdin, configFile, loadConfig, listFeatures, runtimePath, baseCommit, baseRef, SECRET } from '../lib.mjs'
+import { root, worktrees, sessionRepo, sessionRepos, git, isFile, readStdin, configFile, loadConfig, listFeatures, runtimePath, baseCommit, baseRef, SECRET, unmodifiedKit } from '../lib.mjs'
 
 const input = readStdin()
 if (input.stop_hook_active) process.exit(0)
@@ -62,7 +62,11 @@ function noSpecCode() {
   const docs = f => f.startsWith(`${cfg.specsDir}/`) || f.startsWith('.ai-sdlc/') || /^(docs|knowledge|changelog\.d)\//.test(f) || /\.(md|txt)$/i.test(f)
   const changed = () => {
     const base = baseCommit(dir, cfg)
-    return [...new Set([...(base ? names(`diff --name-only ${base}`) : []), ...newFiles(dir)].filter(f => !docs(f)))]
+    const all = [...(base ? names(`diff --name-only ${base}`) : []), ...newFiles(dir)]
+    // The branch that sets the plugin up holds what init-repo wrote, as it wrote it: that is not work without a spec.
+    const setUp = all.includes('.ai-sdlc/config.json') && !(base && git(`ls-tree --name-only ${base} .ai-sdlc/config.json`, dir))
+    const kit = f => setUp && (unmodifiedKit(dir, f) || ['.claude/settings.json', '.github/CODEOWNERS', '.globalconfig'].includes(f))
+    return [...new Set(all.filter(f => !docs(f) && !kit(f)))]
   }
   if (!changed().length) return null
   // This clone's copy of the main branch may be older than the branch: merged work then reads as this branch's
