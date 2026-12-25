@@ -14,6 +14,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { STAGES, git, isFile, loadConfig, passingCount, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc, stageSpec, shapeOf, LANES, toolEnv, copyGenerated } from './lib.mjs'
 import { proveDotnet, judgeDotnet } from './dotnet.mjs'
+import { RUST_TEST, cargoTargets, crateMissing, cratesOf, helperCrates, shareDevDependencies, unbuiltWhy } from './rust.mjs'
 import { matrix } from './testmatrix.mjs'
 import { parseLedger } from './review.mjs'
 
@@ -77,13 +78,13 @@ export function judgeProof(acs, run) {
     })
   }
   if (run.unstarted) return acs.map(ac => ({ ac, red: false, why: `the proof command did not start on the base code (${run.output.trim().split('\n').pop()}), so no test ran there` }))
-  if (run.status === null) return acs.map(ac => ({ ac, red: false, why: 'the base run was stopped before it ended, so it shows nothing' }))
+  if (run.stopped) return acs.map(ac => ({ ac, red: false, why: 'the base run was stopped before it ended, so it shows nothing' }))
   if (run.unbuilt) return acs.map(ac => ({ ac, red: false, why: `the base code did not get as far as this test, so its failure shows nothing (${run.unbuilt})` }))
   if (notCollected.test(run.output)) return acs.map(ac => ({ ac, red: false, why: 'the runner collected no tests' }))
   // Red because a package is missing is not red because the code under test is missing.
   const pkg = run.output?.match(/Cannot find (?:module|package) '((?:@[\w.-]+\/)?[\w][\w.-]*)'|no required module provides package ([^\s;:]+)|(?:unlinked crate(?: or module)?|undeclared crate or module|can't find crate for|unresolved import) `(\w+)`/)?.slice(1).find(Boolean)
   // A new package of the repo's own Go module, or the test's own crate, is the code under test, not a dependency.
-  if (run.status !== 0 && pkg && !run.crates?.includes(pkg) && !`${pkg}/`.startsWith(`${run.module}/`)) return acs.map(ac => ({ ac, red: false, why: `the base run failed on a missing package (${pkg}), not on the code under test` }))
+  if (run.status !== 0 && pkg && !run.crates?.includes(pkg) && !`${pkg}/`.startsWith(`${run.module}/`)) return acs.map(ac => ({ ac, red: false, why: `the base run failed on a missing package (${pkg}), not on the code under test${run.crates ? `. If ${pkg} is a crate of this repo, put the test in its own tests/ folder` : ''}` }))
   return acs.map(ac => (run.status !== 0 ? { ac, red: true } : { ac, red: false, why: 'the run passed against the base code: the tests do not depend on this change, or the runner loads an installed copy of it' }))
 }
 
@@ -106,33 +107,6 @@ const goPackages = files => [...new Set(files.map(f => `"./${path.posix.dirname(
 const goTestsIn = (cwd, f) => [...fs.readFileSync(path.join(cwd, f), 'utf8').matchAll(/^func ((?:Test|Example|Fuzz)\w*)\(/gm)].map(m => m[1])
 const goTests = (cwd, files) => `"^(${files.flatMap(f => goTestsIn(cwd, f)).join('|') || 'none'})$"`
 
-// What "cargo test" takes: each file in tests/ is a target of its own. A test inside the code it tests is none, so
-// it cannot be run against the base's code (issue #167).
-const RUST_TEST = /(?:^|\/)tests\/(?:([^/]+)\.rs|([^/]+)\/main\.rs)$/
-const manifest = (dir, f) => { try { return fs.readFileSync(path.join(dir, f.replace(RUST_TEST, ''), 'Cargo.toml'), 'utf8') } catch { return null } }
-const cargoTargets = (root, files) => [...new Set(files.flatMap(f => [
-  `-p "${manifest(root, f)?.match(/^\[package\][^]*?^name\s*=\s*"([^"]+)"/m)?.[1] ?? 'none'}"`, `--test "${f.match(RUST_TEST)?.slice(1).find(Boolean) ?? 'none'}"`]))].join(' ')
-// Why a failed cargo run says nothing of the test: cargo stopped before it, or the test wants a file that is not
-// there. A crate the base lacks is the code under test.
-const unbuiltWhy = (cwd, files, output) => {
-  const file = output.match(/^error.*(?:couldn't read|file not found for module).*/m)?.[0]
-  if (!file && (/^error: test failed|could not compile `[^`]+` \(test "/m.test(output) || files.every(f => manifest(cwd, f) === null))) return undefined
-  return file ?? output.match(/^error.*/m)?.[0] ?? 'cargo gave no reason'
-}
-// The base's manifests with the branch's test-only tables, so a test may bring its own dev-dependency.
-const TEST_TABLE = /^\[(dev-dependencies|workspace\.dependencies)\b/
-const shareDevDependencies = (dir, tree) => {
-  const tables = text => text.split(/^(?=\[)/m)
-  for (const f of manifestsOf(dir).filter(m => isFile(path.join(tree, m)))) {
-    const [mine, base] = [dir, tree].map(d => tables(fs.readFileSync(path.join(d, f), 'utf8')))
-    const shared = mine.filter(t => TEST_TABLE.test(t))
-    if (shared.join('') !== base.filter(t => TEST_TABLE.test(t)).join('')) fs.writeFileSync(path.join(tree, f), [...base.filter(t => !TEST_TABLE.test(t)), ...shared].map(t => `${t.trimEnd()}\n`).join('\n'))
-  }
-}
-const manifestsOf = dir => git('ls-files -c -o --exclude-standard "*Cargo.toml"', dir).split('\n').filter(f => isFile(path.join(dir, f)))
-// The names the tests' own crates go by: code under test, not a dependency.
-const cratesOf = (dir, files) => files.flatMap(f => [...(manifest(dir, f) ?? '').matchAll(/^name\s*=\s*"([^"]+)"/gm)].map(m => m[1].replaceAll('-', '_')))
-
 // Run the proof command in a folder; with {report} it also reads the JUnit report the runner wrote.
 const runIn = (cwd, files, cfg, report, root = cwd) => {
   fs.rmSync(report, { force: true })
@@ -151,8 +125,10 @@ const runIn = (cwd, files, cfg, report, root = cwd) => {
   const goMod = path.join(cwd, 'go.mod')
   const module = isFile(goMod) ? fs.readFileSync(goMod, 'utf8').match(/^module\s+(\S+)/m)?.[1] : undefined
   const crates = cargo ? cratesOf(root, files) : undefined
+  // Killed by the time limit or for its output, not by a crash of its own.
+  const stopped = Boolean(r.error)
   const unbuilt = cargo && r.status ? unbuiltWhy(cwd, files, output) : undefined
-  return { status: r.status, output, unstarted, module, crates, unbuilt, cases: fs.existsSync(report) ? readJunit(fs.readFileSync(report, 'utf8')) : null }
+  return { status: r.status, output, stopped, unstarted, module, crates, unbuilt, cases: fs.existsSync(report) ? readJunit(fs.readFileSync(report, 'utf8')) : null }
 }
 
 // The proof: the traced tests pass on this branch, and fail against the base commit's code in a
@@ -250,13 +226,15 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
     }
     copyGenerated(dir, tree)
     const place = f => {
+      if (cargo && crateMissing(tree, f)) return
       fs.mkdirSync(path.dirname(path.join(tree, f)), { recursive: true })
       fs.copyFileSync(path.join(dir, f), path.join(tree, f))
     }
     // One Go file that does not compile turns its whole package red, so each traced file goes in without the
     // others, and with the branch's helper files (no tests of their own), whose absence would turn it red too.
     const alone = go && perFile
-    const isHelper = f => (go ? /_test\.go$/.test(f) && !goTestsIn(dir, f).length : cargo && /(^|\/)tests\//.test(f))
+    const testCrates = cargo ? helperCrates(dir, files) : []
+    const isHelper = f => (go ? /_test\.go$/.test(f) && !goTestsIn(dir, f).length : cargo && (/(^|\/)tests\//.test(f) || testCrates.some(c => f.startsWith(`${c}/`))))
     const helpers = changedFiles(dir, cfg).map(c => c.file).filter(f => !files.includes(f) && isFile(path.join(dir, f)) && isHelper(f))
     for (const f of [...named.filter(t => !fs.existsSync(path.join(tree, t))), ...helpers, ...(alone ? [] : files)]) place(f)
     if (cargo) shareDevDependencies(dir, tree)

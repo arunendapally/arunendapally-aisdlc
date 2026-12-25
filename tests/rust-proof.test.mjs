@@ -29,6 +29,8 @@ const SUB = 'pub fn sub(a: i32, b: i32) -> i32 { a - b }\n'
 const HELPER = { 'helper/Cargo.toml': `${CRATE.replace('sum', 'helper')}[workspace]\n`, 'helper/src/lib.rs': 'pub fn ok() {}\n' }
 const HELPED = `${CRATE}[dev-dependencies]\nhelper = { path = "helper" }\n`
 const helped = test => test.replace('assert_eq!', 'helper::ok(); assert_eq!')
+const crateAt = (name, n) => ({ [`${name}/Cargo.toml`]: CRATE.replace('sum', name), [`${name}/src/lib.rs`]: `pub fn n() -> i32 { ${n} }\n` })
+const swapped = d => `${CRATE}[dependencies]\n${d}.workspace = true\n[workspace]\nexclude = ["d1-new"]\n[workspace.dependencies]\n${d} = { path = "${d}" }\n`
 const prove = (files, opts = {}, base = {}) => {
   const r = makeRepo()
   r.put('Cargo.toml', CRATE)
@@ -57,7 +59,11 @@ for (const [what, files, refused, opts, base] of [
   ['an honest test of a crate that had no library yet passes', { 'Cargo.toml': '[workspace]\nmembers = ["new-one"]\n[package]\nname = "sum"\nversion = "0.1.0"\nedition = "2021"\n', 'new-one/Cargo.toml': '[package]\nname = "new-one"\nversion = "0.1.0"\nedition = "2021"\n', 'new-one/src/lib.rs': 'pub fn one() -> i32 { 1 }\n', 'new-one/tests/one.rs': '// demo AC-1\n#[test]\nfn is_one() { assert_eq!(new_one::one(), 1); }\n' }],
   ['an honest test that brings its own dev-dependency passes', { 'Cargo.toml': HELPED, 'tests/a.rs': helped(HONEST) }, null, {}, HELPER],
   ['a test of old code that brings its own dev-dependency is refused', { 'Cargo.toml': HELPED, 'tests/a.rs': helped(OLD) }, /passed against the base code/, {}, HELPER],
-  ['a test of old code is refused when it needs a new helper crate', { 'Cargo.toml': HELPED, 'tests/a.rs': helped(OLD), ...HELPER }, /did not get as far as this test/],
+  ['a test of old code is refused when it needs a new helper crate', { 'Cargo.toml': HELPED, 'tests/a.rs': helped(OLD), ...HELPER }, /passed against the base code/],
+  ['a test of old code is refused when its helper crate gained a function', { 'helper/src/lib.rs': 'pub fn ok() {}\npub fn two() {}\n', 'tests/a.rs': helped(OLD).replace('ok()', 'two()') }, /passed against the base code/, {}, { ...HELPER, 'Cargo.toml': HELPED }],
+  ['an honest test passes beside a new crate that the workspace finds by pattern', { 'tests/a.rs': HONEST, 'crates/n/Cargo.toml': CRATE.replace('sum', 'n'), 'crates/n/src/lib.rs': LIB, 'crates/n/tests/one.rs': HONEST.replace('AC-1', 'AC-2').replace('sum::sub(3, 1)', 'n::add(1, 1)') }, null, {}, { 'Cargo.toml': `${CRATE}[workspace]\nmembers = ["crates/*"]\n`, 'crates/x/Cargo.toml': CRATE.replace('sum', 'x'), 'crates/x/src/lib.rs': '' }],
+  ['an honest test passes when a workspace dependency is swapped for another', { 'Cargo.toml': swapped('d2'), 'tests/a.rs': HONEST }, null, {}, { 'Cargo.toml': swapped('d1'), ...crateAt('d1', '1'), ...crateAt('d2', '2') }],
+  ['an honest test passes when the change is the version of a workspace dependency', { 'Cargo.toml': swapped('d1').replace('"d1"', '"d1-new"'), 'tests/a.rs': HONEST.replace('sum::sub(3, 1)', 'sum::d1::n()') }, null, {}, { 'Cargo.toml': swapped('d1'), ...crateAt('d1', '1'), 'd1-new/Cargo.toml': crateAt('d1', '')['d1/Cargo.toml'], 'd1-new/src/lib.rs': 'pub fn n() -> i32 { 2 }\n', 'src/lib.rs': `${LIB}pub use d1;\n` }],
   ['a test of old code is refused when it needs a crate the base does not depend on', { 'Cargo.toml': HELPED.replace('dev-', ''), 'tests/a.rs': helped(OLD) }, /missing package \(helper\)/, {}, HELPER],
   ['a test of old code is refused when it needs a new file beside it', { 'tests/a.rs': `mod common;\n${OLD.replace('2)', 'include_str!("two.txt").trim().parse::<i32>().unwrap() + common::zero())')}`, 'tests/common.rs': 'pub fn zero() -> i32 { 0 }\n', 'tests/two.txt': '2\n' }, /passed against the base code/],
   ['a test of old code is refused when it needs a new file elsewhere', { 'tests/a.rs': OLD.replace('2)', 'include_str!("../data/two.txt").trim().parse::<i32>().unwrap())'), 'data/two.txt': '2\n' }, /did not get as far as this test/],
@@ -85,5 +91,5 @@ test('a proof leaves a build folder the repos share as the branch built it', { s
 })
 
 test('a base run stopped by the time limit is no red run, in any language', () => {
-  assert.match(judgeProof(['AC-1'], { status: null, output: '', cases: null })[0].why, /stopped before it ended/)
+  assert.match(judgeProof(['AC-1'], { status: null, stopped: true, output: '', cases: null })[0].why, /stopped before it ended/)
 })
