@@ -1,0 +1,1 @@
+- **The guard reads a command line the way a shell does** (command-line-reading). A comment with an apostrophe in it, a heredoc closed by a word with a dash and `<<\EOF` no longer make it give up on the line and judge all its text at once. Tests in `tests/command-line-reading.test.mjs`.
