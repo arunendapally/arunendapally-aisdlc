@@ -14,5 +14,7 @@
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-25T18:23:24.472Z"
+  "updatedAt": "2026-12-25T18:23:25.894Z",
+  "lastPacketHead": "84f81d7",
+  "ledgerIds": []
 }
