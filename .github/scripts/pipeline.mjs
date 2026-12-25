@@ -25,7 +25,7 @@ export function decide({ pr, repo, runs, files, behindBy }) {
 }
 
 // The issues a PR's text says it closes, by GitHub's own keywords. Comments and quoted code do not count.
-export const closes = body => [...new Set([...(body ?? '').replace(/<!--[^]*?-->|```[^]*?```|`[^`]*`/g, '').matchAll(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):? +#(\d+)\b/gi)].map(m => m[1]))]
+export const closes = body => [...new Set([...(body ?? '').matchAll(/<!--[^]*?-->|```[^]*?```|`[^`]*`|\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):? +#(\d+)\b/gi)].flatMap(m => m[1] ?? []))]
 
 // Why a version may not be published, or null. evals is the agent eval run recorded for it.
 export function releaseProblem({ tag, notes, evals, baseline }) {
