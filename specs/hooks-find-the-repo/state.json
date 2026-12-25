@@ -1,0 +1,18 @@
+{
+  "feature": "hooks-find-the-repo",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-1w8nz6",
+  "createdAt": "2026-12-25T13:11:56.609Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-25T13:11:56.609Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [
+    "bug"
+  ],
+  "updatedAt": "2026-12-25T13:11:56.610Z"
+}
