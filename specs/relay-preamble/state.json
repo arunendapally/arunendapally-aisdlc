@@ -1,20 +1,42 @@
 {
   "feature": "relay-preamble",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "bugfix/relay-preamble",
   "createdAt": "2026-12-25T07:37:56.751Z",
   "stages": {
     "4": {
-      "enteredAt": "2026-12-25T07:37:56.751Z"
+      "enteredAt": "2026-12-25T07:37:56.751Z",
+      "leftAt": "2026-12-25T07:42:31.220Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-25T07:42:31.220Z",
+      "leftAt": "2026-12-25T07:42:40.446Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T07:42:31.013Z",
+      "approvedAt": "2026-12-25T07:42:31.013Z",
+      "auto": true,
+      "fingerprint": "9399aa28bfe1f435"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T07:42:40.016Z",
+      "approvedAt": "2026-12-25T07:42:40.016Z",
+      "auto": true,
+      "fingerprint": "9399aa28bfe1f435"
+    }
+  },
   "retries": {},
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-25T07:42:14.541Z",
+  "updatedAt": "2026-12-25T07:42:40.446Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -46,5 +68,23 @@
       "tests/relay-preamble.test.mjs": "3eb4eb56569369b6"
     },
     "at": "2026-12-25T07:42:14.519Z"
-  }
+  },
+  "sizeChecked": 4,
+  "riskTier": "medium",
+  "lastPacketHead": "0f1b202",
+  "ledgerIds": [],
+  "reviewedSha": "0f1b202b2670af3a1ef8a9924f624b5cf7c2e388",
+  "reviewedFiles": [
+    "scripts/lib.mjs",
+    "specs/relay-preamble/bug.md",
+    "specs/relay-preamble/state.json",
+    "tests/relay-preamble.test.mjs",
+    "specs/relay-preamble/review-packet.md",
+    "specs/relay-preamble/review.md"
+  ],
+  "reviewedHashes": {
+    "scripts/lib.mjs": "6f8156346fc0ff34",
+    "tests/relay-preamble.test.mjs": "3eb4eb56569369b6"
+  },
+  "closedAt": "2026-12-25T07:42:40.446Z"
 }
