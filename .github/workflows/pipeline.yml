@@ -1,0 +1,32 @@
+# Build, test, merge, publish, next (ADR-0012). evals.yml and ai-sdlc-gate.yml build and test a PR; this merges
+# it once they are green, moves to the next PR, and publishes a new version. It runs main's copy of the script,
+# never a PR's code. Make a PR a draft to keep it open.
+name: pipeline
+on:
+  workflow_run:
+    workflows: [evals, ai-sdlc]
+    types: [completed]
+  schedule:
+    # Catches what those two do not report, such as a draft made ready.
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+concurrency:
+  group: pipeline
+jobs:
+  merge-and-publish:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: node .github/scripts/pipeline.mjs merge
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: node .github/scripts/pipeline.mjs publish
