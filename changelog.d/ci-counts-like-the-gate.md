@@ -1,1 +1,0 @@
-- **CI counts PR size like the gate** (ci-counts-like-the-gate). The `pr-size` check adds up added lines only, so a PR that retires code no longer passes the gate and fails CI (#140). Test in `tests/proof-accuracy.test.mjs`.

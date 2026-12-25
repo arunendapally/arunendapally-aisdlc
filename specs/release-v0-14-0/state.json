@@ -1,0 +1,107 @@
+{
+  "feature": "release-v0-14-0",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-b5cz2g",
+  "createdAt": "2026-12-25T06:44:45.629Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-25T06:44:45.629Z",
+      "leftAt": "2026-12-25T06:54:19.068Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-25T06:54:19.068Z",
+      "leftAt": "2026-12-25T06:54:21.728Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T06:54:18.857Z",
+      "approvedAt": "2026-12-25T06:54:18.857Z",
+      "auto": true,
+      "fingerprint": "3d668bd3dd6c339a"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T06:54:21.308Z",
+      "approvedAt": "2026-12-25T06:54:21.308Z",
+      "auto": true,
+      "fingerprint": "3d668bd3dd6c339a"
+    }
+  },
+  "retries": {},
+  "kinds": [
+    "task"
+  ],
+  "updatedAt": "2026-12-25T06:54:21.728Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 574,
+      "at": "2026-12-25T06:54:17.577Z",
+      "tree": "dbd5f6c9b665cbab",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 574,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "a212146a23b70314f13cbaf5ddc1b34370fcd468",
+  "lastPacketHead": "140934e",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3"
+  ],
+  "sizeChecked": 59,
+  "riskTier": "medium",
+  "reviewedSha": "140934ed642bdc18cc94b9864759555c3564bfb4",
+  "reviewedFiles": [
+    ".claude-plugin/plugin.json",
+    "CHANGELOG.md",
+    "changelog.d/brownfield-assess.md",
+    "changelog.d/ci-counts-like-the-gate.md",
+    "changelog.d/command-line-reading.md",
+    "changelog.d/enterprise-docs.md",
+    "changelog.d/feedback-loop.md",
+    "changelog.d/flaky-brief-eval.md",
+    "changelog.d/gates-that-lie.md",
+    "changelog.d/guard-command-judging.md",
+    "changelog.d/guard-files-and-stop.md",
+    "changelog.d/guard-permissions.md",
+    "changelog.d/lint-rules.md",
+    "changelog.d/merged-closes-spec.md",
+    "changelog.d/pipeline-deletes-branch.md",
+    "changelog.d/request-as-intent.md",
+    "changelog.d/thread-typed-verbs.md",
+    "changelog.d/thread-verbs-code.md",
+    "docs/releases/v0.14.0.md",
+    "evals/agent-runs/v0.14.0.json",
+    "evals/agents/pre-reviewer-format.json",
+    "evals/agents/review-missing-authorisation.json",
+    "evals/agents/review-off-by-one.json",
+    "evals/agents/review-over-engineering.json",
+    "evals/agents/review-sql-injection.json",
+    "evals/agents/review-test-asserts-nothing.json",
+    "specs/release-v0-14-0/review-packet.md",
+    "specs/release-v0-14-0/review.md",
+    "specs/release-v0-14-0/state.json",
+    "specs/release-v0-14-0/task.md"
+  ],
+  "reviewedHashes": {
+    ".claude-plugin/plugin.json": "83a84833c7b5795c",
+    "CHANGELOG.md": "7c07819b3d7dd076",
+    "docs/releases/v0.14.0.md": "d05dc6a4ac215525",
+    "evals/agent-runs/v0.14.0.json": "199eed1880951ccb",
+    "evals/agents/pre-reviewer-format.json": "5e84da839963e9a2",
+    "evals/agents/review-missing-authorisation.json": "432d3d786c20917d",
+    "evals/agents/review-off-by-one.json": "b5d5885eb3daa8ad",
+    "evals/agents/review-over-engineering.json": "5fdead91ef026158",
+    "evals/agents/review-sql-injection.json": "02c7bbed66aaedab",
+    "evals/agents/review-test-asserts-nothing.json": "f22b7d5c34004c48"
+  },
+  "closedAt": "2026-12-25T06:54:21.728Z"
+}

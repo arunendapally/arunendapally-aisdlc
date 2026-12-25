@@ -1,0 +1,52 @@
+[
+  {
+    "name": "pre-reviewer-format",
+    "passed": true,
+    "failures": []
+  },
+  {
+    "name": "product-owner-assumes-instead-of-asking",
+    "passed": true,
+    "failures": []
+  },
+  {
+    "name": "product-owner-records-accepted-recommendations",
+    "passed": true,
+    "failures": []
+  },
+  {
+    "name": "product-owner-states-needs-not-solutions",
+    "passed": true,
+    "failures": []
+  },
+  {
+    "name": "product-owner-writes-the-brief",
+    "passed": true,
+    "failures": []
+  },
+  {
+    "name": "review-missing-authorisation",
+    "passed": true,
+    "failures": []
+  },
+  {
+    "name": "review-off-by-one",
+    "passed": true,
+    "failures": []
+  },
+  {
+    "name": "review-over-engineering",
+    "passed": true,
+    "failures": []
+  },
+  {
+    "name": "review-sql-injection",
+    "passed": true,
+    "failures": []
+  },
+  {
+    "name": "review-test-asserts-nothing",
+    "passed": true,
+    "failures": []
+  }
+]

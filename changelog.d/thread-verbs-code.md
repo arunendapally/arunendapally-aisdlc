@@ -1,1 +1,0 @@
-- **Ship refuses a PR with no code** (thread-verbs-code). `sdlc ship` commits only the spec folder, so a change left uncommitted went up as a PR with a spec and nothing else, and its checks passed on nothing. It now refuses while anything outside the spec folder is uncommitted and lists those files. Test in `tests/issue-62-rest.test.mjs`.
