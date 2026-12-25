@@ -1,0 +1,121 @@
+{
+  "feature": "guard-files-and-stop",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-lsga7t",
+  "createdAt": "2026-12-25T02:44:16.540Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-25T02:44:16.540Z",
+      "leftAt": "2026-12-25T02:54:53.816Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-25T02:54:53.816Z",
+      "leftAt": "2026-12-25T02:54:56.664Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T02:54:53.637Z",
+      "approvedAt": "2026-12-25T02:54:53.637Z",
+      "auto": true,
+      "fingerprint": "7aeb8b4b0b18496c"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T02:54:56.312Z",
+      "approvedAt": "2026-12-25T02:54:56.312Z",
+      "auto": true,
+      "fingerprint": "7aeb8b4b0b18496c"
+    }
+  },
+  "retries": {},
+  "kinds": [
+    "bug"
+  ],
+  "updatedAt": "2026-12-25T02:54:56.664Z",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "3673f53",
+    "files": {
+      "tests/guard-files-and-stop.test.mjs": "3ca9a39f555fafe8",
+      "tests/ship-and-worktree.test.mjs": "13b9fd5800b62ec6"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-25T02:48:34.030Z"
+  },
+  "lock": {
+    "files": {
+      "tests/guard-files-and-stop.test.mjs": "3ca9a39f555fafe8",
+      "tests/ship-and-worktree.test.mjs": "13b9fd5800b62ec6"
+    },
+    "at": "2026-12-25T02:48:34.030Z"
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 545,
+      "at": "2026-12-25T02:54:52.375Z",
+      "tree": "4f0d9fca019eca5a",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 545,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "3673f539f35ade9932c202c09e3faccdccf209aa",
+  "lastPacketHead": "fb10418",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8"
+  ],
+  "sizeChecked": 170,
+  "riskTier": "high",
+  "reviewedSha": "fb10418569a625cae26512e2ac4c14d6fb8cbab4",
+  "reviewedFiles": [
+    "changelog.d/guard-files-and-stop.md",
+    "docs/security-and-governance.md",
+    "knowledge/guardrail-hooks.md",
+    "scripts/hooks/answers.mjs",
+    "scripts/hooks/pre-tool.mjs",
+    "scripts/hooks/stop.mjs",
+    "scripts/hooks/user-prompt.mjs",
+    "scripts/lib.mjs",
+    "scripts/permissions.mjs",
+    "scripts/sdlc.mjs",
+    "specs/guard-files-and-stop/bug.md",
+    "specs/guard-files-and-stop/review-packet.md",
+    "specs/guard-files-and-stop/review.md",
+    "specs/guard-files-and-stop/state.json",
+    "tests/guard-files-and-stop.test.mjs",
+    "tests/ship-and-worktree.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/guard-files-and-stop.md": "2d05e9e319cd5b6c",
+    "docs/security-and-governance.md": "7d529a2c0419fe2c",
+    "knowledge/guardrail-hooks.md": "c8a38d6d38a9b98f",
+    "scripts/hooks/answers.mjs": "3c5b26a54cc802e6",
+    "scripts/hooks/pre-tool.mjs": "b6ea7acf6ae33ee3",
+    "scripts/hooks/stop.mjs": "20edbabd88e11c6c",
+    "scripts/hooks/user-prompt.mjs": "9fc3655a1772804a",
+    "scripts/lib.mjs": "370840d4d44aaba8",
+    "scripts/permissions.mjs": "63878e4017a67def",
+    "scripts/sdlc.mjs": "49631b3315d9efdd",
+    "tests/guard-files-and-stop.test.mjs": "3ca9a39f555fafe8",
+    "tests/ship-and-worktree.test.mjs": "13b9fd5800b62ec6"
+  },
+  "closedAt": "2026-12-25T02:54:56.664Z"
+}
