@@ -2,12 +2,13 @@
 // It fires on what a human typed, so an agent cannot approve its own work.
 import fs from 'node:fs'
 import path from 'node:path'
-import { STAGES, root, git, loadConfig, readState, writeState, missingHeadings, isFrozen, createFeature, copyTemplate,
-  readTrust, writeTrust, promotable, readStdin, audit, lessonPaid, overduePostmortems, parseIntent, INTENT_PARTS, runtimePath, featureDir, setCheck, shapeOf, laneName, fromPerson, personMessage, recordRequests } from '../lib.mjs'
+import { STAGES, git, loadConfig, readState, writeState, missingHeadings, isFrozen, createFeature, copyTemplate,
+  readTrust, writeTrust, promotable, readStdin, audit, lessonPaid, overduePostmortems, parseIntent, INTENT_PARTS, runtimePath, clearFlag, flagFiles, sessionRepos, sessionRepo, featureDir, setCheck, shapeOf, laneName, fromPerson, personMessage, recordRequests } from '../lib.mjs'
 import { advanceFeature, gateFingerprint } from '../loop.mjs'
 
 const input = readStdin()
-let dir = root(input.cwd)
+const repos = sessionRepos(input.cwd)
+let dir = sessionRepo(input.cwd)
 const raw = (input.prompt ?? '').replace(/\r\n/g, '\n')
 // Checked on 27 Oct: a subagent's report reaches this hook as a prompt in the parent's session, wrapped
 // in <agent-message>. It is another agent's text, never a person's: it records nothing and releases
@@ -29,24 +30,31 @@ const say = msg => {
 
 // A human typed something, so a session held after repeated denials may act again (ADR-0004). A relay, a
 // system wake or a GitHub event is not a person, so it releases nothing (relay-hold).
-const denialsFile = runtimePath(dir, 'denials.json')
-if (fs.existsSync(denialsFile) && fromPerson(text)) {
+// One repo that cannot be written never stops the others, or a pause after it.
+const each = fn => { for (const repo of repos) try { fn(repo) } catch { /* the next one */ } }
+const notSet = (name, on) => repos.filter(repo => flagFiles(repo, name).some(f => fs.existsSync(f)) !== on)
+each(repo => {
+  const denialsFile = runtimePath(repo, 'denials.json')
+  if (!fs.existsSync(denialsFile) || !fromPerson(text)) return
   try {
     const all = JSON.parse(fs.readFileSync(denialsFile, 'utf8'))
     delete all[input.session_id ?? 'default']
     fs.writeFileSync(denialsFile, JSON.stringify(all, null, 2) + '\n')
   } catch {
-    fs.rmSync(denialsFile, { force: true })
+    fs.rmSync(denialsFile, { recursive: true, force: true })
   }
-}
+})
 
 // What a person asked for, in their words, so work can start with it as the intent and nobody types a
 // line for it (request-as-intent). Only a person's own message, or one the server copied into a relay.
-recordRequests(dir, prompt, said ? [{ ...said }] : !prompt.startsWith('<') ? [{ text, author: git('config user.name', dir) }] : [])
+each(repo => recordRequests(repo, prompt, said ? [{ ...said }] : !prompt.startsWith('<') ? [{ text, author: git('config user.name', repo) }] : []))
 
 // The gate or proof command, typed in the chat or clicked (#76): a person's to set, as in their terminal.
 const check = text.match(/^sdlc\s+(gate|proof)-command\s+(\S[\s\S]*)$/i)
+// Above several repos, what is set for one repo cannot be guessed.
+const which = () => { if (repos.length > 1) say(`This session stands above ${repos.length} repos (${repos.map(r => path.basename(r)).join(', ')}), so which one is meant is not known. Ask the person, and work from that repo's folder. Nothing recorded.`) }
 if (check) {
+  which()
   const key = `${check[1].toLowerCase()}Command`
   audit(dir, { event: 'check-command', key, command: check[2].trim(), by: git('config user.name', dir) || 'unknown human' })
   say(setCheck(dir, key, check[2].trim()))
@@ -66,7 +74,8 @@ if (!m) {
 const [, typed, feature, stageText, note] = m
 const verb = typed.toLowerCase()
 // A decision about a feature is recorded where its work lives (unattended-runs R9), typed or clicked.
-dir = featureDir(dir, feature)
+dir = featureDir(sessionRepo(input.cwd, feature), feature)
+if (['hotfix', 'intent', 'trust', 'distrust'].includes(verb) && !readState(dir, feature ?? '')) which()
 // The thread's sender, else the git user. Not the process environment: its values must never reach
 // the hook's output (CodeQL js/clear-text-logging).
 const who = said?.author || git('config user.name', dir) || 'unknown human'
@@ -130,14 +139,19 @@ if (verb === 'intent') {
 // Only a person grants a repo autonomy, with the reason it is safe, and only a person takes it back.
 // With it, every gate passes on its checks; the guards stay.
 if (verb === 'autonomy') {
-  const file = path.join(dir, '.ai-sdlc', 'AUTONOMY')
+  const [file] = flagFiles(dir, 'AUTONOMY')
   const reason = `${stageText ?? ''}${note}`.trim()
   if (feature === 'off') {
-    fs.rmSync(file, { force: true })
-    audit(dir, { event: 'autonomy-off', by: who })
+    each(repo => {
+      clearFlag(repo, 'AUTONOMY')
+      audit(repo, { event: 'autonomy-off', by: who })
+    })
+    const left = notSet('AUTONOMY', false)
+    if (left.length) say(`Autonomy is STILL ON in ${left.join(', ')}: its .ai-sdlc/AUTONOMY could not be removed. Tell the person.`)
     say(`${who} took autonomy back: every gate waits for its human owner again.`)
   }
   if (feature !== 'on' || !reason) say('Autonomy needs a reason: sdlc autonomy on <why this repo can run without a person at its gates>, or sdlc autonomy off. Nothing recorded.')
+  which()
   fs.mkdirSync(path.dirname(file), { recursive: true })
   fs.writeFileSync(file, JSON.stringify({ by: who, at: new Date().toISOString(), reason }, null, 2) + '\n')
   audit(dir, { event: 'autonomy-on', by: who, reason })
@@ -153,11 +167,18 @@ const flags = {
 }
 if (flags[verb]) {
   const [name, on, msg] = flags[verb]
-  const flagFile = path.join(dir, '.ai-sdlc', name)
-  fs.mkdirSync(path.dirname(flagFile), { recursive: true })
-  if (on) fs.writeFileSync(flagFile, `${who} ${new Date().toISOString()} ${feature ?? ''} ${note}\n`)
-  else fs.rmSync(flagFile, { force: true })
-  audit(dir, { event: verb, by: who })
+  // The kill switch covers every repo the session works in, and every worktree of each.
+  each(repo => {
+    const [flagFile] = flagFiles(repo, name)
+    fs.mkdirSync(path.dirname(flagFile), { recursive: true })
+    if (on) fs.writeFileSync(flagFile, `${who} ${new Date().toISOString()} ${feature ?? ''} ${note}\n`)
+    else clearFlag(repo, name)
+    audit(repo, { event: verb, by: who })
+  })
+  // One an older version set in the folder above the repos.
+  if (!on) fs.rmSync(path.join(input.cwd ?? dir, '.ai-sdlc', name), { force: true })
+  const left = notSet(name, on)
+  if (left.length) say(`"sdlc ${verb}" did NOT take hold in ${left.join(', ')}: .ai-sdlc/${name} there could not be changed. Tell the person.`)
   say(`${who} ${msg}`)
 }
 
