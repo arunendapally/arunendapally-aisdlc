@@ -48,6 +48,12 @@ export function readJunit(xml) {
   return cases
 }
 
+// The test cases of a run whose name holds this criterion.
+const casesOf = (run, ac) => {
+  const named = new RegExp(`\\b${ac.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i')
+  return run.cases.filter(c => named.test(c.name))
+}
+
 // Decide, per criterion, whether its tests were red against the base code. With a JUnit report,
 // a criterion is red when a testcase naming it failed or errored; "no testcase" means not collected.
 // Without a report, the whole run must fail and must not say that nothing was collected.
@@ -55,7 +61,7 @@ export function judgeProof(acs, run) {
   const notCollected = /no tests? (were )?(found|collected|ran)|no test files found|collected 0 items|0 tests? (run|executed)/i
   if (run.cases) {
     return acs.map(ac => {
-      const mine = run.cases.filter(c => new RegExp(`\\b${ac}\\b`, 'i').test(c.name))
+      const mine = casesOf(run, ac)
       if (!mine.length) return { ac, red: false, why: 'no test naming it was collected' }
       return mine.some(c => c.red) ? { ac, red: true } : { ac, red: false, why: 'its tests passed against the base code, so they do not depend on this change' }
     })
@@ -71,7 +77,7 @@ export function judgeProof(acs, run) {
 // The criteria whose every test was skipped on this branch: a skip is neither green here nor red there. Without a
 // per-test report only a run with nothing but skips can be told.
 const skippedHere = (acs, run) => {
-  if (run.cases) return acs.filter(ac => { const mine = run.cases.filter(c => new RegExp(`\\b${ac}\\b`, 'i').test(c.name)); return mine.length > 0 && mine.every(c => c.skipped) })
+  if (run.cases) return acs.filter(ac => { const mine = casesOf(run, ac); return mine.length > 0 && mine.every(c => c.skipped) })
   return passingCount(run.output) === 0 && /\bskipped:? +[1-9]|\b[1-9]\d* skipped\b/i.test(run.output) ? acs : []
 }
 const skipProblem = ac => `${ac}: its tests were skipped on this branch, so they prove nothing: give them what they need to run (a key, a service), or leave that level to its own run with proofSkipLevels`
