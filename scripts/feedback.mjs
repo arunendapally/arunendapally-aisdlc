@@ -29,10 +29,11 @@ export function similar(a, b) {
   const shared = [...x].filter(w => y.has(w)).length
   return shared >= 2 && shared / new Set([...x, ...y]).size >= 0.5
 }
-// The rules a red gate's output names: .NET analyzers, ESLint and Ruff. Compiler and package errors (CS, NU) are
+const PUBLIC_RULE = /^(CA|IDE|MA|MSTEST|NUnit|RCS|SA|VSTHRD|xUnit)\d{4}$|^@typescript-eslint\//
+// The rules that failed in a red gate's output: .NET analyzers, ESLint and Ruff. Compiler and package errors (CS, NU) are
 // left out: a test written before its code fails with those by design.
 export function brokenRules(out) {
-  const found = [...out.matchAll(/: (?:error|warning) (?!(?:CS|MSB|NU|NETSDK)\d)([A-Z]{2,8}\d{3,5}):|^\s+\d+:\d+\s+error\s.*\s{2}([@\w/-]+)$|^(?:\S+:\d+:\d+: )?([A-Z]{1,4}\d{3,4}) (?:\[\*\] )?\S/gm)]
+  const found = [...out.matchAll(/: error (?!(?:CS|FS|BC|MSB|NU|NETSDK)\d)([A-Za-z]{2,8}\d{3,5}):|^\s+\d+:\d+\s+error\s.*\s{2}([@\w/-]+)$|^(?:\S+:\d+:\d+: )?([A-Z]{1,4}\d{3,4}) (?:\[\*\] )?\S/gm)]
   return [...new Set(found.map(m => m[1] ?? m[2] ?? m[3]))]
 }
 const slug = (text, n = 48) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, n)
@@ -71,8 +72,8 @@ export function collectFriction(dir, { since, features = [], notes = [], detail 
       `A person typed "${verb}" ${times(list.length)}. Could evidence decide it instead? A gate uses evidence, and asks a person only when none exists.`] })
   }
   // Lint rules that stopped the build in two gate runs or more: once is the rule doing its job, again is a lesson.
-  // A rule with a plugin's name in it can name a company, so it stays in the repo.
-  const hits = [...group(events.filter(e => e.event === 'lint').flatMap(e => e.rules), r => r)].filter(([r, l]) => l.length > 1 && (detail || !r.includes('/'))).sort((a, b) => b[1].length - a[1].length)
+  // A team's own rule can name the company, so only the public analyzers' names leave the repo.
+  const hits = [...group(events.filter(e => e.event === 'lint').flatMap(e => e.rules), r => r)].filter(([r, l]) => l.length > 1 && (detail || PUBLIC_RULE.test(r))).sort((a, b) => b[1].length - a[1].length)
   if (hits.length) {
     findings.push({ key: 'lint', title: 'Lint rules keep stopping the build', lines: [
       ...hits.slice(0, 10).map(([r, l]) => `${r} stopped the build in ${l.length} gate runs.`),

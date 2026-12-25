@@ -1,7 +1,7 @@
 {
   "feature": "lint-in-gates",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-c4oed7",
   "createdAt": "2026-12-25T08:55:36.363Z",
   "stages": {
@@ -10,7 +10,11 @@
       "leftAt": "2026-12-25T08:58:01.291Z"
     },
     "4": {
-      "enteredAt": "2026-12-25T08:58:01.291Z"
+      "enteredAt": "2026-12-25T08:58:01.291Z",
+      "leftAt": "2026-12-25T09:02:32.362Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-25T09:02:32.362Z"
     }
   },
   "gates": {
@@ -21,12 +25,60 @@
       "approvedAt": "2026-12-25T08:58:01.282Z",
       "auto": true,
       "fingerprint": "6bf37eb8e6330b12"
+    },
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T09:02:32.107Z",
+      "approvedAt": "2026-12-25T09:02:32.107Z",
+      "auto": true,
+      "fingerprint": "82f9c0d858e51db2"
     }
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-25T08:58:01.291Z",
+  "updatedAt": "2026-12-25T09:02:39.826Z",
   "revisions": {
     "1": 1
-  }
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 596,
+      "at": "2026-12-25T09:02:25.472Z",
+      "tree": "99e798152aa6f077",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 596,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "9f176a033da78cc3ea72034c160d8076d6b51489",
+  "sizeChecked": 74,
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "9f176a0",
+    "files": {
+      "tests/lint-in-gates.test.mjs": "75820bab4ac94aa2"
+    },
+    "acs": [
+      "AC-1",
+      "AC-2",
+      "AC-3",
+      "AC-4",
+      "AC-5",
+      "AC-6"
+    ],
+    "perTest": false,
+    "at": "2026-12-25T09:02:38.555Z"
+  },
+  "lock": {
+    "files": {
+      "tests/lint-in-gates.test.mjs": "75820bab4ac94aa2"
+    },
+    "at": "2026-12-25T09:02:38.555Z"
+  },
+  "lastPacketHead": "6255088",
+  "ledgerIds": []
 }

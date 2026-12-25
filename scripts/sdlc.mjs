@@ -12,7 +12,7 @@ import { readRequests, STAGES, root, git, gitOk, branchName, loadConfig, readSta
 import { check, conformance, OKF_VERSION, relevant, writeIndex } from './knowledge.mjs'
 import { collect, analyze, report, approvalSignals, approvalLines } from './retro.mjs'
 import { brokenRules, runFeedback } from './feedback.mjs'
-import { STRICT_GATE, strictBuild } from './dotnet.mjs'
+import { buildChecks, gateOf, whyNot } from './checks.mjs'
 import { writePermissions } from './permissions.mjs'
 import { lint, requirementsFrom } from './gherkin.mjs'
 import { packet, packetText, parseLedger, ledgerProblems } from './review.mjs'
@@ -1658,11 +1658,11 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
       const cfg = JSON.parse(fs.readFileSync(file, 'utf8'))
       const set = Object.entries(found).filter(([, v]) => v)
       if (copied.some(f => f.endsWith('/config.json'))) {
-        if (isDotnet(dir)) {
-          const strict = strictBuild(dir)
-          if (strict.ok) set[0][1] = STRICT_GATE
-          else console.log(`The gate runs the tests only: ${strict.findings ? `this code already has ${strict.findings} compiler or analyzer finding${strict.findings === 1 ? '' : 's'}` : 'the strict build could not run here'}. Once it is clean, a person makes the gate fail on new ones: sdlc gate-command "${STRICT_GATE}"`)
-        }
+        const checks = buildChecks(dir, found.gateCommand)
+        const failing = checks.map(c => [c, whyNot(dir, c)]).filter(([, why]) => why)
+        set[0][1] = gateOf(checks.filter(c => !failing.some(([f]) => f === c)), found.gateCommand)
+        for (const [c, why] of failing) console.log(`Left out of the gate, because it does not pass here today: ${c}\n  ${why}`)
+        if (failing.length) console.log(`Once that is fixed, a person adds it: sdlc gate-command "${gateOf(checks, found.gateCommand)}"`)
         fs.writeFileSync(file, JSON.stringify({ ...cfg, ...Object.fromEntries(set) }, null, 2) + '\n')
         console.log(`Checks set from what the repo holds: ${set.map(([k, v]) => `${k} "${v}"`).join(', ')}. A person can change them in ${relPath(dir, file)}.`)
       } else {

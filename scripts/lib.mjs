@@ -925,13 +925,9 @@ export function detectChecks(dir) {
   const deps = { ...pkg?.dependencies, ...pkg?.devDependencies }
   // npm init's placeholder test script always fails: it is no test check.
   const tests = pkg?.scripts?.test && !/no test specified/.test(pkg.scripts.test)
-  // The repo's own lint and type checks run before its tests (lint-in-gates), unless "npm test" runs them already.
-  // One that rewrites files is not a check.
-  const own = ['lint', 'typecheck', 'type-check'].filter(n => pkg?.scripts?.[n] && !/--(fix|write)\b/.test(pkg.scripts[n]) && !new RegExp(`\\b${n}\\b`).test(`${pkg.scripts.pretest} ${pkg.scripts.test}`))
-  const ruff = has('ruff.toml') || has('.ruff.toml') || (has('pyproject.toml') && /^\[tool\.ruff\b/m.test(fs.readFileSync(path.join(dir, 'pyproject.toml'), 'utf8')))
-  return pkg ? { gateCommand: pkg.scripts?.gate ? 'npm run gate' : tests ? [...own.map(n => `npm run ${n}`), 'npm test'].join(' && ') : '', proofCommand: deps.vitest ? 'npx vitest run {files}' : deps.jest ? 'npx jest {files}' : /node\s+--test/.test(pkg.scripts?.test ?? '') ? 'node --test {files}' : '' }
-    : has('pyproject.toml') || has('requirements.txt') ? { gateCommand: `${ruff ? 'ruff check . && ' : ''}pytest`, proofCommand: 'pytest {files}', runtimeCommand: 'python --version' }
-    : has('go.mod') ? { gateCommand: 'go vet ./... && go test ./...', proofCommand: '', runtimeCommand: 'go version' }
+  return pkg ? { gateCommand: pkg.scripts?.gate ? 'npm run gate' : tests ? 'npm test' : '', proofCommand: deps.vitest ? 'npx vitest run {files}' : deps.jest ? 'npx jest {files}' : /node\s+--test/.test(pkg.scripts?.test ?? '') ? 'node --test {files}' : '' }
+    : has('pyproject.toml') || has('requirements.txt') ? { gateCommand: 'pytest', proofCommand: 'pytest {files}', runtimeCommand: 'python --version' }
+    : has('go.mod') ? { gateCommand: 'go test ./...', proofCommand: '', runtimeCommand: 'go version' }
     : isDotnet(dir) ? { gateCommand: 'dotnet test', proofCommand: 'dotnet test {project} --filter {classes} --logger trx --results-directory {report}', runtimeCommand: 'dotnet --version' } : null
 }
 

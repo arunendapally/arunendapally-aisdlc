@@ -151,17 +151,3 @@ export function proveDotnet(dir, base, files, command) {
     }
   }
 }
-
-// The gate that fails on every compiler and analyzer warning (lint-in-gates). A build that skips a project already
-// built prints none of its warnings, so each run builds everything. A newly published package advisory (NU190x)
-// still shows but does not fail: it is not in the change under test.
-export const STRICT_GATE = 'dotnet build --no-incremental -warnaserror -warnnotaserror:NU1901,NU1902,NU1903,NU1904 && dotnet test --no-build'
-
-// Whether this repo's code already passes that build. A repo with findings of its own keeps a gate it can pass.
-export function strictBuild(dir) {
-  if (!fs.readdirSync(dir, { recursive: true }).some(f => f.endsWith('.cs'))) return { ok: true }
-  const env = { ...process.env, DOTNET_CLI_UI_LANGUAGE: 'en', VSLANG: '1033', DOTNET_NOLOGO: '1' }
-  const r = spawnSync(STRICT_GATE.split(' && ')[0], { cwd: dir, env, shell: true, encoding: 'utf8', timeout: 300000, maxBuffer: 256 * 1024 * 1024 })
-  const found = new Set((r.stdout ?? '').match(/^.*\(\d+,\d+\): error [A-Z]+\d+/gm)?.map(l => l.trim()))
-  return { ok: r.status === 0, findings: found.size }
-}
