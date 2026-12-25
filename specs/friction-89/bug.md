@@ -34,7 +34,7 @@ scripts/loop.mjs: the test lock leaves line endings out, and still matches a loc
 ## Test results
 
 Repro: tests/friction-89.test.mjs and tests/ship-and-worktree.test.mjs red on the base, green here
-GATELINE
+Suite: 636 passed, 0 failed, 0 skipped, and the golden evals (sdlc gate friction-89)
 Removed, skipped or quarantined: none
 
 ## Pre-review
