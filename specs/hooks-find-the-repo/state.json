@@ -1,25 +1,47 @@
 {
   "feature": "hooks-find-the-repo",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-1w8nz6",
   "createdAt": "2026-12-25T13:11:56.609Z",
   "stages": {
     "4": {
-      "enteredAt": "2026-12-25T13:11:56.609Z"
+      "enteredAt": "2026-12-25T13:11:56.609Z",
+      "leftAt": "2026-12-25T17:45:20.255Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-25T17:45:20.255Z",
+      "leftAt": "2026-12-25T17:45:23.781Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T17:45:20.050Z",
+      "approvedAt": "2026-12-25T17:45:20.050Z",
+      "auto": true,
+      "fingerprint": "3cea0121675db166"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T17:45:23.365Z",
+      "approvedAt": "2026-12-25T17:45:23.365Z",
+      "auto": true,
+      "fingerprint": "3cea0121675db166"
+    }
+  },
   "retries": {},
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-25T17:41:17.660Z",
+  "updatedAt": "2026-12-25T17:45:23.781Z",
   "gateRuns": {
     "4": {
       "ok": true,
       "count": 613,
-      "at": "2026-12-25T17:41:00.086Z",
+      "at": "2026-12-25T17:45:18.603Z",
       "tree": "b7d8295df21fbfdc",
       "runs": 1,
       "runtime": "v22.24.0"
@@ -28,7 +50,7 @@
   "baseline": 613,
   "baselineRuntime": "v22.24.0",
   "proofBase": "9eb6f9048e62aef3550d8c9679b6776a1ecf4e36",
-  "lastPacketHead": "cc30fe4",
+  "lastPacketHead": "a6d15f2",
   "ledgerIds": [
     "F1",
     "F2",
@@ -57,5 +79,35 @@
       "tests/hooks-find-the-repo.test.mjs": "2bf8abdf3262571a"
     },
     "at": "2026-12-25T17:41:17.638Z"
-  }
+  },
+  "sizeChecked": 166,
+  "riskTier": "high",
+  "reviewedSha": "a6d15f238ad773e77dd1168d2bf52c51b4004066",
+  "reviewedFiles": [
+    "changelog.d/hooks-find-the-repo.md",
+    "docs/org-ai-sdlc-process.md",
+    "scripts/hooks/answers.mjs",
+    "scripts/hooks/pre-tool.mjs",
+    "scripts/hooks/session-start.mjs",
+    "scripts/hooks/stop.mjs",
+    "scripts/hooks/user-prompt.mjs",
+    "scripts/lib.mjs",
+    "specs/hooks-find-the-repo/bug.md",
+    "specs/hooks-find-the-repo/review-packet.md",
+    "specs/hooks-find-the-repo/review.md",
+    "specs/hooks-find-the-repo/state.json",
+    "tests/hooks-find-the-repo.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/hooks-find-the-repo.md": "e9d6d5909d3d191b",
+    "docs/org-ai-sdlc-process.md": "999e2334eb2c593e",
+    "scripts/hooks/answers.mjs": "002543ac818afbdc",
+    "scripts/hooks/pre-tool.mjs": "e619c5d948b2a137",
+    "scripts/hooks/session-start.mjs": "c878e13d19b97d97",
+    "scripts/hooks/stop.mjs": "32804f7dd17092f6",
+    "scripts/hooks/user-prompt.mjs": "f2d290b3f208cd24",
+    "scripts/lib.mjs": "ed0ae6683dba0d64",
+    "tests/hooks-find-the-repo.test.mjs": "2bf8abdf3262571a"
+  },
+  "closedAt": "2026-12-25T17:45:23.781Z"
 }
