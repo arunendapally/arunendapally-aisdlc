@@ -1,0 +1,45 @@
+{
+  "feature": "run-tokens",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-958zvi",
+  "createdAt": "2026-12-25T12:46:24.702Z",
+  "stages": {
+    "1": {
+      "enteredAt": "2026-12-25T12:46:24.702Z",
+      "leftAt": "2026-12-25T12:47:05.022Z"
+    },
+    "4": {
+      "enteredAt": "2026-12-25T12:47:05.022Z"
+    }
+  },
+  "gates": {
+    "1": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T12:47:05.012Z",
+      "approvedAt": "2026-12-25T12:47:05.012Z",
+      "auto": true,
+      "fingerprint": "1e01052f2ad890c2"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-25T12:51:13.042Z",
+  "revisions": {
+    "1": 1
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 597,
+      "at": "2026-12-25T12:51:12.782Z",
+      "tree": "7caadfa93bfb88d7",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 597,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "8e521c8e522e1323e0dafce8fb84bebddd574d53"
+}

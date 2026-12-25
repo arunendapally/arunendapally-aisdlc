@@ -19,6 +19,7 @@ import { packet, packetText, parseLedger, ledgerProblems } from './review.mjs'
 import { boardProblems } from './design-review.mjs'
 import { matrix, matrixText } from './testmatrix.mjs'
 import { trace, traceText, traceBack } from './trace.mjs'
+import { workTokens, tokensText } from './tokens.mjs'
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 import { factsGateProblems, assumptionProblems } from './facts.mjs'
 import { erProblems, openapiProblems, breakingChanges, undefinedFields } from './contracts.mjs'
@@ -728,6 +729,9 @@ const commands = {
       if (c.status !== 0) fail(`git commit failed: ${(c.stderr || c.stdout).trim()}`)
     }
     console.log(step('pr', feature))
+    // What it cost, said once at the end; a run whose sessions are elsewhere says nothing here (run-tokens).
+    const used = workTokens(readState(dir, feature))
+    if (used) console.log(`Tokens this work used: ${tokensText(used)}`)
     feedbackAfter('ship', [readState(dir, feature)])
   },
 
@@ -1561,7 +1565,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     console.log(text)
   },
 
-  // The four flow numbers: lead time, cycle time per stage, gate wait, rework.
+  // The flow numbers: lead time, cycle time per stage, gate wait, rework, and the tokens used.
   metrics() {
     for (const s of feature ? [need()] : listFeatures(dir)) {
       const cycle = Object.entries(s.stages).map(([n, t]) => `${STAGES[n].name} ${hours(t.enteredAt, t.leftAt)}h`).join(', ')
@@ -1573,7 +1577,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
       // Review convergence (ADR-0005): rounds the review refused, and work retired without shipping.
       const rounds = s.reviewRounds !== undefined ? `\n  review rounds ${s.reviewRounds}${s.riskTier ? ` (risk ${s.riskTier})` : ''}` : ''
       const closed = s.closedReason ? `\n  closed without shipping: ${s.closedReason}` : ''
-      console.log(`${s.feature}\n  lead time ${hours(s.createdAt)}h\n  cycle ${cycle}\n  gate wait ${waits}\n  rework ${rework}${rounds}${outcome}${closed}`)
+      console.log(`${s.feature}\n  lead time ${hours(s.createdAt)}h\n  cycle ${cycle}\n  gate wait ${waits}\n  rework ${rework}\n  tokens ${tokensText(workTokens(s))}${rounds}${outcome}${closed}`)
     }
     const signals = feature ? {} : approvalSignals([collect(dir)])
     if (Object.keys(signals).length) console.log(`Gate approvals, per gate (never per person; no thresholds yet):\n${approvalLines(signals).map(l => `  ${l}`).join('\n')}`)

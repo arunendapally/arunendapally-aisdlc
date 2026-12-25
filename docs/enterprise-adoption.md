@@ -40,7 +40,7 @@ Pick one team and one repo with a working test suite. Two weeks is usually enoug
 5. **Give agents a GitHub identity with no admin or bypass rights**: a GitHub App or fine-grained token scoped to the repo, or the developer's own `gh` sign-in if that account has neither. A PR raised under the developer's sign-in needs someone else to approve it.
 6. **Run real work, smallest first:** one bug, then one chore (task), then one small story in the light lane. Leave the full lane for work that changes data or needs a design review.
 
-**What to measure.** `sdlc metrics` reports hours per stage and per wait, and rework. Compare cycle time and review time with the team's recent PRs, and count PRs sent back at review. `sdlc status` shows what waits on whom.
+**What to measure.** `sdlc metrics` reports hours per stage and per wait, rework, and the tokens each piece of work used (from the Claude Code sessions on the machine you run it on). Compare cycle time and review time with the team's recent PRs, and count PRs sent back at review. `sdlc status` shows what waits on whom.
 
 ## Existing codebases: assess first
 
