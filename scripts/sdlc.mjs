@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { readRequests, STAGES, root, git, gitOk, branchName, loadConfig, readState, writeState, listFeatures, missingHeadings, isFrozen, destructiveMigrations,
   stageSpec, section, stripComments, matches, changedFiles, changedLines, createFeature, copyTemplate, templateFor, TEMPLATES, overdueGates, overduePostmortems,
-  KINDS, trustedGates, promotable, readTrust, writeTrust, lessonPaid, lessonProblem, lessonsOwed, audit, withIntent, INTENT_PARTS, autonomy, designDoc, BRANCH_AUTO, branchAutoBlock, overviewFile, decisionProblems, openDoneItems, slicesOf, roadmapProblems, LANES, shapeOf, laneName, baseCommit, baseRef, configFile, codeTree, passingCount, mainWorktree, worktrees, featureDir, relPath, detectChecks, isDotnet, setCheck, toolEnv, copyGenerated } from './lib.mjs'
+  KINDS, trustedGates, promotable, readTrust, writeTrust, lessonPaid, lessonProblem, lessonsOwed, audit, withIntent, INTENT_PARTS, autonomy, designDoc, BRANCH_AUTO, branchAutoBlock, overviewFile, decisionProblems, openDoneItems, slicesOf, roadmapProblems, LANES, shapeOf, laneName, baseCommit, baseRef, configFile, codeTree, passingCount, mainWorktree, worktrees, featureDir, relPath, detectChecks, isDotnet, setCheck, toolEnv, copyGenerated, PR_REVIEW } from './lib.mjs'
 import { check, conformance, OKF_VERSION, relevant, writeIndex } from './knowledge.mjs'
 import { collect, analyze, report, approvalSignals, approvalLines } from './retro.mjs'
 import { brokenRules, runFeedback } from './feedback.mjs'
@@ -973,6 +973,8 @@ const commands = {
         missing.push(...matrix(dir, feature).problems.map(p => `test matrix: ${p}`))
         const prFile = path.join(folder, spec.artefact)
         const prText = fs.existsSync(prFile) ? fs.readFileSync(prFile, 'utf8') : ''
+        const unsaid = Object.entries(state.conflicts ?? {}).filter(([ac, c]) => c.by === PR_REVIEW.by && !new RegExp(`Conflict ${ac}:[ \\t]*\\S`, 'i').test(prText))
+        missing.push(...unsaid.map(([ac]) => `a proved test for ${ac} was changed and the PR review decides it: add "Conflict ${ac}: <what changed and why>" to ${spec.artefact}`))
         // ADR-0008: only the deployed build can show a @release criterion, so the PR names it for a person.
         const after = (section(prText, '## Check after deploy') ?? '')
         missing.push(...matrix(dir, feature).rows.filter(r => r.due === 'release' && !r.traced && !new RegExp(`\\b${r.ac}\\b`).test(after))
@@ -1352,9 +1354,14 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     const reason = rest.slice(1).join(' ').trim()
     const row = matrix(dir, feature).rows.find(r => r.ac === ac)
     if (!row || !reason) fail(`Usage: sdlc conflict ${feature} <AC-n> <reason>, for a criterion in acceptance.feature.`)
-    state.conflicts = { ...state.conflicts, [ac]: { status: 'open', reason, files: row.tests.map(t => t.replace(/ \([^)]*\)$/, '')), at: new Date().toISOString() } }
+    const at = new Date().toISOString()
+    // With no person gates the PR review decides this too (ADR-0010, issue #162): the test may change, the proof
+    // must run red and green again, and Verify holds the PR text to naming the conflict.
+    const { byDefault, by } = autonomy(dir) ?? {}
+    state.conflicts = { ...state.conflicts, [ac]: { status: byDefault ? 'settled' : 'open', reason, files: row.tests.map(t => t.replace(/ \([^)]*\)$/, '')), at, ...(byDefault ? { decision: 'change', by, settledAt: at } : {}) } }
     writeState(dir, state)
-    audit(dir, { event: 'conflict', feature, ac, reason })
+    audit(dir, { event: 'conflict', feature, ac, reason, ...(byDefault ? { decision: 'change', by } : {}) })
+    if (byDefault) return console.log(`Conflict on ${ac} recorded; the PR review decides it. Change the test to match the spec, run "sdlc proof ${feature}" again, and add "Conflict ${ac}: <what the test checked, what it checks now, and why the spec says so>" to pr.md.`)
     console.log(`Conflict on ${ac} recorded; it waits for a person. Run "sdlc ask ${feature}" and put its question. Do not change the test.`)
   },
 
