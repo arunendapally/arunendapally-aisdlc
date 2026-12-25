@@ -1,1 +1,0 @@
-- **The reviewer evals judge what the reviewer wrote** (release-v0-14-0). The session that prints the pre-reviewer's answer sometimes put its labels in bold, so an eval failed on a line the agent had written correctly. The six reviewer evals now ask for the agent's text word for word; what they check is unchanged.
