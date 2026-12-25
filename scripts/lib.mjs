@@ -581,7 +581,9 @@ export function codeTree(dir, cfg = loadConfig(dir)) {
 
 // The passing tests of a gate run. A monorepo prints one summary per package, in any order, so every line that
 // reads like the last one is added up (B-8), its numbers, a "web:test:" prefix and what was skipped or failed aside.
+// Two kinds of runner in one gate (vitest, then pytest) are added up too (issue #139), by the shape of their summary.
 // A count of files, suites or snapshots, or a test's own name, is left out. A repo's own testCountPattern keeps its last match.
+const SUMMARY = /^(tests?passed|passed|pass|passing|PassedFailedPassed|testresultokpassed)$/i // vitest and jest, pytest, node, mocha, dotnet, cargo
 export function passingCount(out, pattern = DEFAULT_CONFIG.testCountPattern) {
   const found = [...out.matchAll(new RegExp(pattern, 'gi'))].map(m => ({
     n: Number(m[1] ?? m[2]),
@@ -589,7 +591,7 @@ export function passingCount(out, pattern = DEFAULT_CONFIG.testCountPattern) {
   }))
   if (pattern !== DEFAULT_CONFIG.testCountPattern) return found.at(-1)?.n ?? 0
   const runs = found.filter(f => !f.line.startsWith('Snapshots'))
-  return runs.filter(f => f.line === runs.at(-1).line).reduce((sum, f) => sum + f.n, 0)
+  return runs.filter(f => f.line === runs.at(-1).line || SUMMARY.test(f.line)).reduce((sum, f) => sum + f.n, 0)
 }
 
 export function changedLines(dir, cfg = loadConfig(dir)) {
