@@ -3,7 +3,7 @@ _Requested by **Arun** · [project thread](https://claude.ai/code/project/chan_0
 
 ## Repro
 
-Test: tests/first-run-friction.test.mjs, 9 tests, all red on the base (8e521c8)
+Test: tests/first-run-friction.test.mjs, 17 tests, all red on the base (8e521c8)
 Steps: install the plugin from main as the README says, run `sdlc init-repo` and ask for one small change in plain words, in copies of three published packages: humanize 4.12.3 (Python), go-humanize 1.0.1 (Go), heck 0.5.0 (Rust). Each ran in its own headless Claude Code session.
 
 ## Expected and actual
@@ -34,13 +34,13 @@ A first run in a Go or Python repo gets to the PR step without a typed command, 
 - scripts/lib.mjs, scripts/permissions.mjs: package publishing is refused in the other common stacks too.
 - templates/repo: no banned text and no house style line.
 - README.md: opens with what a reviewer gets, with an excerpt from a real PR, and says where to type `sdlc`.
-Left alone: the Python worktree and editable install problem (#138, PR 165).
+- scripts/lib.mjs, scripts/loop.mjs, scripts/sdlc.mjs: in a Python worktree the gate and the proof run that worktree's code, not the editable install of the main checkout (the gate half of #138; PR 165 did the proof half, now shared in `toolEnv`), and files the build wrote, such as `_version.py`, are copied in.
 
 ## Test results
 
 SUITE_LINE
-Repro: 9 tests red on the base (8e521c8), green on this commit
-Same customers again, from scratch, on this branch before the review fixes: Go went from stuck at Verify to pushed and ready for its PR, with nothing typed but the request (34 tests counted, 0 before). Python did too, with no virtual environment active. Rust was told which two commands to set.
+Repro: 17 tests red on the base (8e521c8), green on this commit
+Same customers again, from scratch, on this branch: Go went from stuck at Verify to pushed and ready for its PR, with nothing typed but the request (34 tests counted, 0 before). Python did too, with no virtual environment active; it took 286 seconds, then 139 once the gate ran the worktree's own code. Rust was told which two commands to set.
 Removed, skipped or quarantined: none. tests/hooks.test.mjs now sets the house style it tests; tests/lint-in-gates.test.mjs follows the new Go and Ruff commands.
 
 ## Pre-review
@@ -51,7 +51,6 @@ PRE_REVIEW
 
 - No PR was opened for the trial repos: their origin was a local folder on purpose, so opening the PR itself was not tried.
 - Windows: the `.venv\Scripts` path and the quoting of the Go proof in cmd.exe were not run.
-- A Go test file that does not compile on the base fails its whole package, so in a package with several new test files one can be credited with another's failure.
+- Limits of the Go proof, for a person to catch: `t.Skip`, a `TestMain` that always exits 0, one file that names two criteria, and a test that needs a helper defined in another test file.
 - Rust, Java and Ruby were not taken past setup: a person has to send their commands.
-- In a Python worktree with an editable install, the gate still loads the main checkout's code. The agent worked around it; the fix belongs with #138.
 - The README's "tells the reviewer where to look" is what the PRs contain; whether it saves reviewers time has not been measured.

@@ -132,7 +132,7 @@ test('a Go gate counts the tests that passed', () => {
 const GO = 'package sum\n\nimport "testing"\n\n'
 const HONEST = 'func TestSub(t *testing.T) {\n\tif Sub(3, 1) != 2 {\n\t\tt.Fatal("no")\n\t}\n}\n'
 const EMPTY = 'func TestNil(t *testing.T) {\n\tif Add(1, 1) != 2 {\n\t\tt.Fatal("no")\n\t}\n}\n'
-const proveGo = (files, module = 'x') => {
+const proveGo = (files, module = 'x', opts = {}) => {
   const r = makeRepo()
   r.put('go.mod', `module ${module}\n\ngo 1.21\n`)
   r.put('sum/sum.go', 'package sum\n\nfunc Add(a, b int) int { return a + b }\n')
@@ -143,7 +143,7 @@ const proveGo = (files, module = 'x') => {
   r.put('specs/demo/acceptance.feature', `Feature: demo\n${scenario(1)}${JSON.stringify(files).includes('AC-2') ? scenario(2) : ''}`)
   r.put('sum/sub.go', 'package sum\n\nfunc Sub(a, b int) int { return a - b }\n')
   for (const [f, text] of Object.entries(files)) r.put(f, text)
-  return runProof(r.repo, { feature: 'demo', lane: 'light' }, {}, { ...loadConfig(r.repo), ...detectChecks(r.repo) })
+  return runProof(r.repo, { feature: 'demo', lane: 'light' }, opts, { ...loadConfig(r.repo), ...detectChecks(r.repo) })
 }
 
 for (const [what, files, refused, module] of [
@@ -151,6 +151,7 @@ for (const [what, files, refused, module] of [
   ['a test of old code is refused', { 'sum/a_test.go': `${GO}// demo AC-1\n${EMPTY}` }, /passed against the base code/],
   ['a test of old code is refused beside an honest one in its package', { 'sum/a_test.go': `${GO}// demo AC-1\n${HONEST}`, 'sum/b_test.go': `${GO}// demo AC-2\n${EMPTY}` }, /^AC-2: the run passed/],
   ['a test of old code is refused when it needs a new helper file', { 'sum/a_test.go': `${GO}// demo AC-1\nfunc TestNil(t *testing.T) { check(t, Add(1, 1)) }\n`, 'sum/helper_test.go': `${GO}func check(t *testing.T, n int) {\n\tif n != 2 {\n\t\tt.Fatal("no")\n\t}\n}\n` }, /passed against the base code/],
+  ['a test of old code is refused beside a new test file that traces nothing', { 'sum/a_test.go': `${GO}// demo AC-1\n${EMPTY}`, 'sum/z_test.go': `${GO}${HONEST}` }, /passed against the base code/],
   ['a file whose tests never run is refused', { 'sum/a_test.go': `${GO}type S struct{}\n\n// demo AC-1\nfunc (s S) TestSub(t *testing.T) { _ = Sub(3, 1) }\n` }, /did not pass on this branch when run on its own/],
   ['an honest test of a new package in the same module passes', { 'foo/foo.go': 'package foo\n\nfunc F() int { return 1 }\n', 'tests/foo_test.go': 'package tests\n\nimport (\n\t"testing"\n\n\t"github.com/me/x/foo"\n)\n\n// demo AC-1\nfunc TestF(t *testing.T) {\n\tif foo.F() != 1 {\n\t\tt.Fatal("no")\n\t}\n}\n' }, null, 'github.com/me/x'],
 ]) {
@@ -160,3 +161,10 @@ for (const [what, files, refused, module] of [
     if (refused) assert.match(problems.join(), refused)
   })
 }
+
+test('a Go bug fix\'s repro of old code is refused when it needs a new helper file', { skip: !hasGo }, () => {
+  const files = { 'sum/a_test.go': `${GO}func TestNil(t *testing.T) { check(t, Add(1, 1)) }\n`, 'sum/helper_test.go': `${GO}func check(t *testing.T, n int) {\n\tif n != 2 {\n\t\tt.Fatal("no")\n\t}\n}\n` }
+  const { ok, problems } = proveGo(files, 'x', { files: ['sum/a_test.go'] })
+  assert.equal(ok, false)
+  assert.match(problems.join(), /passed against the base code/)
+})

@@ -91,7 +91,8 @@ const newCriteria = (dir, state, rows, base, cfg) => {
 
 // What "go test" takes instead of files: the packages they sit in, and the tests they hold.
 const goPackages = files => [...new Set(files.map(f => `"./${path.posix.dirname(f)}"`))].join(' ')
-const goTests = (cwd, files) => `"^(${files.flatMap(f => [...fs.readFileSync(path.join(cwd, f), 'utf8').matchAll(/^func ((?:Test|Example|Fuzz)\w*)\(/gm)].map(m => m[1])).join('|') || 'none'})$"`
+const goTestsIn = (cwd, f) => [...fs.readFileSync(path.join(cwd, f), 'utf8').matchAll(/^func ((?:Test|Example|Fuzz)\w*)\(/gm)].map(m => m[1])
+const goTests = (cwd, files) => `"^(${files.flatMap(f => goTestsIn(cwd, f)).join('|') || 'none'})$"`
 
 // Run the proof command in a folder; with {report} it also reads the JUnit report the runner wrote.
 const runIn = (cwd, files, cfg, report, root = cwd) => {
@@ -203,10 +204,10 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
       fs.copyFileSync(path.join(dir, f), path.join(tree, f))
     }
     // One Go file that does not compile turns its whole package red, so each traced file goes in without the
-    // others, and with the branch's helper test files, whose absence would turn it red too.
+    // others, and with the branch's helper files (no tests of their own), whose absence would turn it red too.
     const alone = go && perFile
-    const helpers = alone ? changedFiles(dir, cfg).map(c => c.file).filter(f => /_test\.go$/.test(f) && !files.includes(f) && isFile(path.join(dir, f))) : []
-    for (const f of [...named.filter(t => !fs.existsSync(path.join(tree, t))), ...(alone ? helpers : files)]) place(f)
+    const helpers = go ? changedFiles(dir, cfg).map(c => c.file).filter(f => /_test\.go$/.test(f) && !files.includes(f) && isFile(path.join(dir, f)) && !goTestsIn(dir, f).length) : []
+    for (const f of [...named.filter(t => !fs.existsSync(path.join(tree, t))), ...helpers, ...(alone ? [] : files)]) place(f)
     const runAlone = f => {
       const was = isFile(path.join(tree, f)) ? fs.readFileSync(path.join(tree, f)) : null
       place(f)
