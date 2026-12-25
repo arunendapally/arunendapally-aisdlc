@@ -48,6 +48,7 @@ test('a version needs release notes and agent evals that did not get worse', () 
 
 test('the issues a PR text says it closes, as GitHub reads it', () => {
   assert.deepEqual(closes('Closes #8, fixes #9 and resolved: #10. See #11, encloses #12, closes #8.'), ['8', '9', '10'])
+  assert.deepEqual(closes('<!-- closes #1 --> `closes #2`\n```\ncloses #3\n```\ncloses #4abc'), [])
   assert.deepEqual(closes(null), [])
 })
 
@@ -70,7 +71,7 @@ test('merge: one pass merges the green PRs at their judged commit, closes the is
       const route = req.url.replace(`/repos/${REPO}/`, '').replace(/\?.*/, '')
       if (req.method !== 'GET') calls.push([req.method, route, body && JSON.parse(body)])
       const n = route.match(/\d+/)?.[0]
-      const pr = i => ({ number: i, draft: false, body: i === 2 ? 'Closes #8, closes #9.' : null, base: { ref: 'main' }, head: { sha: `sha${i}`, ref: `fix/b${i}`, repo: { full_name: REPO } } })
+      const pr = i => ({ number: i, draft: false, body: i === 2 ? 'Closes #8, closes #9, closes #3.' : null, base: { ref: 'main' }, head: { sha: `sha${i}`, ref: `fix/b${i}`, repo: { full_name: REPO } } })
       const answer = route === 'pulls' ? [{ ...pr(7), base: { ref: 'fix/b6' } }, ...[6, 5, 4, 3, 2, 1].map(pr)]
         : route.startsWith('commits/') ? { check_runs: n === '3' ? green().map(r => ({ ...r, conclusion: 'failure' })) : green() }
         : route.startsWith('compare/') ? { behind_by: ['1', '4'].includes(n) ? 1 : 0 }
@@ -78,8 +79,9 @@ test('merge: one pass merges the green PRs at their judged commit, closes the is
         : route.endsWith('/comments') ? (req.method === 'POST' ? comments[n].push({ ...JSON.parse(body), created_at: new Date().toISOString() }) && {} : comments[n])
         : route.startsWith('git/ref/') ? { object: { sha: n === '5' ? 'newer' : pr(Number(n)).head.sha } }
         : route.endsWith('/merge') ? { merged: true } : pr(Number(n))
-      if (req.method === 'DELETE' && !refuse) res.writeHead(204).end()
-      else if (req.method === 'DELETE') res.writeHead(403).end('{"message":"no"}')
+      const change = ['DELETE', 'PATCH'].includes(req.method)
+      if (change && refuse) res.writeHead(403).end('{"message":"no"}')
+      else if (req.method === 'DELETE') res.writeHead(204).end()
       else res.end(JSON.stringify(answer))
     })
   })
@@ -99,7 +101,7 @@ test('merge: one pass merges the green PRs at their judged commit, closes the is
     refuse = true
     const second = await run()
     assert.equal(second.status, 0, second.out)
-    assert.match(second.out, /#2: branch kept[^]*#5: merge/, 'a failed delete does not stop the line')
+    assert.match(second.out, /#2: issue 8 not closed[^]*#2: branch kept[^]*#5: merge/, 'a failed close or delete does not stop the line')
     assert.deepEqual([comments[1].length, comments[4].length], [1, 0], 'said once per commit, and only to the first in line')
     comments[1][0].created_at = '2026-01-01T00:00:00Z'
     await run()

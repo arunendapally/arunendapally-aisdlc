@@ -14,5 +14,20 @@
   "kinds": [
     "task"
   ],
-  "updatedAt": "2026-12-25T06:57:34.342Z"
+  "updatedAt": "2026-12-25T07:01:32.624Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 575,
+      "at": "2026-12-25T07:01:31.309Z",
+      "tree": "204b598a87a2d385",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 575,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "7fdbf28a7cfa37918c95cfc8227df78c6c32fd9c",
+  "lastPacketHead": "0d914dd",
+  "ledgerIds": []
 }

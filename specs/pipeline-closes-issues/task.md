@@ -29,6 +29,14 @@ Removed, skipped or quarantined: none
 
 ## Pre-review
 
+Risk: high, because it changes the pipeline under .github and closes issues without a person
+Open findings: 2 (F1, F2)
+Look here first: .github/scripts/pipeline.mjs:28 (a negated line such as "does not fix #8" still closes 8; is matching on keywords alone acceptable?), .github/scripts/pipeline.mjs:78 (a failed close is logged and never retried, so the issue stays open until a person closes it; is a log line enough?)
+Lenses run: correctness, simplicity, tests, security, operability, all in one pass by one reviewer
+Revert: git revert of the merge commit; no data to back out, and a wrongly closed issue can be reopened
+Checked mechanically: the 7 tests in tests/release-pipeline.test.mjs pass here, and the two that cover closing fail with main's script; a refused close (403) does not stop the run; forks and drafts never reach the close; a refused merge closes nothing; the workflow already has issues: write; no new dependencies; nothing over-built
+Could not check: a real close on GitHub, and how GitHub itself reads keywords in code, comments and negated sentences
+
 ## Not verified
 
 Closing has run only against a stand-in for GitHub; the first pipeline merge that names an issue is the real test.

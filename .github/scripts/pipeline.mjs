@@ -24,8 +24,8 @@ export function decide({ pr, repo, runs, files, behindBy }) {
   return { merge: true, why: 'all checks green' }
 }
 
-// The issues a PR's text says it closes, by GitHub's own keywords.
-export const closes = body => [...new Set([...(body ?? '').matchAll(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):? +#(\d+)/gi)].map(m => m[1]))]
+// The issues a PR's text says it closes, by GitHub's own keywords. Comments and quoted code do not count.
+export const closes = body => [...new Set([...(body ?? '').replace(/<!--[^]*?-->|```[^]*?```|`[^`]*`/g, '').matchAll(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):? +#(\d+)\b/gi)].map(m => m[1]))]
 
 // Why a version may not be published, or null. evals is the agent eval run recorded for it.
 export function releaseProblem({ tag, notes, evals, baseline }) {
@@ -75,7 +75,7 @@ async function merge() {
       const r = await api(`pulls/${number}/merge`, { method: 'PUT', body: { sha, merge_method: 'squash' }, allow: [405, 409] })
       if (r.status !== 200) { console.log(`#${number}: GitHub refused: ${r.json.message}`); continue }
       // GitHub does neither of these after a merge made with this token. A failure never holds up the next merge.
-      for (const n of closes(pr.body)) await api(`issues/${n}`, { method: 'PATCH', body: { state: 'closed' } }).catch(e => console.log(`#${number}: issue ${n} not closed: ${e.message}`))
+      for (const n of closes(pr.body).filter(n => !prs.some(p => p.number === Number(n)))) await api(`issues/${n}`, { method: 'PATCH', body: { state: 'closed' } }).catch(e => console.log(`#${number}: issue ${n} not closed: ${e.message}`))
       // A branch another open PR builds on stays.
       if (!prs.some(p => p.base.ref === ref)) await deleteBranch(ref, sha).catch(e => console.log(`#${number}: branch kept: ${e.message}`))
     } else if (tell && (next || why !== 'behind main')) {
