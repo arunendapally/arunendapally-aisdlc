@@ -262,6 +262,29 @@ export function root(cwd = process.cwd()) {
   }
 }
 
+// The repos a session works in (issue #155). A cloud thread starts in the folder that holds its clones, which is
+// no repo itself: then it is the ai-sdlc repos one level down. None found, the folder itself.
+export function sessionRepos(cwd = process.cwd()) {
+  if (gitOk('rev-parse --show-toplevel', cwd)) return [root(cwd)]
+  try {
+    const below = fs.readdirSync(cwd, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => path.join(cwd, e.name))
+      // Git is asked only about a linked worktree, whose config may be the main one's: this runs on every tool call.
+      .filter(d => fs.existsSync(path.join(d, '.ai-sdlc', 'config.json')) ? fs.existsSync(path.join(d, '.git')) : isFile(path.join(d, '.git')) && fs.existsSync(configFile(d)))
+    // A repo and its linked worktrees side by side are one repo.
+    const repos = [...new Map(below.map(d => [runtimePath(d, ''), mainWorktree(d) ?? d])).values()]
+    return repos.length ? repos : [cwd]
+  } catch {
+    return [cwd]
+  }
+}
+
+// The one of them that holds a feature, else the only one, else the folder the session stands in.
+export function sessionRepo(cwd, feature) {
+  const all = sessionRepos(cwd)
+  const holds = d => /^[a-z0-9][a-z0-9-]*$/.test(feature ?? '') && Boolean(readState(featureDir(d, feature), feature))
+  return all.length === 1 ? all[0] : all.find(holds) ?? cwd
+}
+
 // Git runs with no shell: args split on spaces, a "double-quoted" part kept whole, so nothing in an
 // argument (a path, a ref, a ledger location) is ever read as a shell metacharacter. Names come back as they
 // are on disk, not quoted, or a name such as résumé.md is a file nobody finds (B-9).
@@ -290,7 +313,9 @@ const mainCache = new Map()
 export function mainWorktree(dir) {
   if (!mainCache.has(dir)) {
     const common = git('rev-parse --path-format=absolute --git-common-dir', dir)
-    mainCache.set(dir, common ? path.dirname(common) : null)
+    // The parent of the shared git folder, when that is a checkout: a submodule's and a bare repo's is not one.
+    const main = common && path.dirname(common)
+    mainCache.set(dir, main && fs.existsSync(path.join(main, '.git')) ? main : null)
   }
   return mainCache.get(dir)
 }
@@ -330,8 +355,16 @@ export function loadConfig(dir) {
   return cfg
 }
 
+// What a person set for the whole repo (PAUSED, BUDGET_FROZEN, AUTONOMY) is never committed, so it holds in every
+// worktree from the main one (issue #89). A flag set in a worktree itself, by an older version, still counts there.
+export const flagFiles = (dir, name) => [...new Set([mainWorktree(dir) ?? dir, dir])].map(d => path.join(d, '.ai-sdlc', name))
+const flagFile = (dir, name) => flagFiles(dir, name).find(f => fs.existsSync(f))
+export function clearFlag(dir, name) {
+  for (const d of [dir, mainWorktree(dir) ?? dir, ...worktrees(dir).map(t => t.where)]) fs.rmSync(path.join(d, '.ai-sdlc', name), { force: true })
+}
+
 export function isPaused(dir) {
-  return fs.existsSync(path.join(dir, '.ai-sdlc', 'PAUSED'))
+  return Boolean(flagFile(dir, 'PAUSED'))
 }
 
 export function statePath(dir, feature, cfg = loadConfig(dir)) {
@@ -739,7 +772,7 @@ export function createFeature(dir, { feature, lane = 'full', stage, branch, extr
 export const PR_REVIEW = { by: 'the PR review', at: '', reason: 'no person gates in this repo (ADR-0010): the PR review is where a person decides', byDefault: true }
 export function autonomy(dir) {
   try {
-    return JSON.parse(fs.readFileSync(path.join(dir, '.ai-sdlc', 'AUTONOMY'), 'utf8'))
+    return JSON.parse(fs.readFileSync(flagFile(dir, 'AUTONOMY'), 'utf8'))
   } catch {
     const cfg = loadConfig(dir)
     // The repo kit's config lists every stage with no one in it: only a named person keeps a gate.
@@ -770,7 +803,7 @@ export function branchAutoBlock(dir, state, cfg, risky = null) {
 }
 
 export function isFrozen(dir) {
-  return fs.existsSync(path.join(dir, '.ai-sdlc', 'BUDGET_FROZEN'))
+  return Boolean(flagFile(dir, 'BUDGET_FROZEN'))
 }
 
 // The trust ledger: per "lane:stage", the run of clean human approvals and whether a human
