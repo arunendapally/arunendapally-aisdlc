@@ -9,5 +9,5 @@ const brief = never => `**Problem:** Shoppers cannot find an item again, so some
 
 test('the brief eval needs a never-claims section, not the word never in passing', () => {
   assert.equal(score(task, brief('')).passed, false)
-  for (const said of ['**Never:** promise that saving holds stock.', '## Never\n\nSay an item is reserved.', '- Never claim a price is locked.', 'The product must never say an item is reserved.']) assert.equal(score(task, brief(said)).passed, true, said)
+  for (const said of ['**Never:** promise that saving holds stock.', '## Never\n\nSay an item is reserved.', '- Never claim a price is locked.', '## 6. Never\n\nSay an item is reserved.', 'The product must never say an item is reserved.']) assert.equal(score(task, brief(said)).passed, true, said)
 })
