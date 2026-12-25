@@ -34,7 +34,9 @@ test('proof: the traced tests pass here and fail on the base code, and their fil
   // Weakening the test after the red run is caught.
   r.put('tests/demo.test.cjs', "require('node:test').test('demo AC-1 greets', () => {})\n")
   assert.match(proofProblems(r.repo, r.state('demo'), '').problems.join(), /changed after the proof/)
-  assert.equal(fs.readdirSync(path.join(r.repo, '..')).some(f => f.startsWith('sdlc-proof-') && fs.existsSync(path.join(r.repo, '..', f, '.git'))), false, 'the worktree is removed')
+  // Only this repo's own: another test file may be proving in the same temp folder right now.
+  const isOurs = f => { try { return fs.readFileSync(path.join(r.repo, '..', f, '.git'), 'utf8').includes(path.basename(r.repo)) } catch { return false } }
+  assert.equal(fs.readdirSync(path.join(r.repo, '..')).some(f => f.startsWith('sdlc-proof-') && isOurs(f)), false, 'the worktree is removed')
 })
 
 // The calculator run (F-10): a front end in a subfolder ran its base proof without its packages, so the

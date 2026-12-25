@@ -84,7 +84,9 @@ export function segments(cmd) {
         i = stop + 1
       } else if ((ch === '<' || ch === '>') && next === '(') add(sub(cur.subs))
       else if (ch === '#' && word === null) {
+        end(0)
         while (i < cmd.length && cmd[i] !== '\n') i++
+        from = i
       } else if (heredoc) {
         flush()
         cur.heredocs.push({ delim: heredoc[3], quoted: !!heredoc[2], strip: !!heredoc[1], body: null })
@@ -137,7 +139,7 @@ export function segments(cmd) {
 // git commit -m "npm publish" runs git. A strict entry is text that may be a command: only its start counts.
 // A top entry runs in the line's own shell, so its cd and checkout hold for what follows.
 const CARRIES = /^(git|gh|sdlc|echo|printf|write-output|write-host)$/ // what they are given is only ever text
-const TEXT = /^(git|gh|sdlc|echo|printf|write-output|write-host|cat|tee|grep|egrep|fgrep|rg|sed|jq|yq|head|tail|less|more|ls|stat|wc|test|\[\[?|cd|type|get-content|select-string)$/
+const TEXT = /^(git|gh|sdlc|echo|printf|write-output|write-host|cat|tee|grep|egrep|fgrep|rg|sed|jq|yq|head|tail|less|more|ls|stat|wc|test|\[\[?|cd|pushd|popd|type|get-content|select-string)$/
 const SHELL = /^((ba|z|da|k)?sh|pwsh|powershell|eval|iex|invoke-expression|source|\.)$/
 const PROGRAM = /^(node|deno|bun|python[\d.]*|py|ruby|perl|awk)$/
 const FETCH = /^(curl|wget|irm|iwr|invoke-restmethod|invoke-webrequest)$/
@@ -150,11 +152,12 @@ const SDLC = /(^|[\\/])sdlc\.mjs$/
 const isKnown = t => [TEXT, SHELL, PROGRAM, FETCH, GLOBALS, /^(claude|cp|mv|scp|rsync|tar)$/].some(r => r.test(t))
 const toolOf = (w = '') => w.replace(/^[\\{@&+!]+/, '').replace(/^.*[\\/](?=.)/, '').replace(/\.(exe|cmd)$/i, '').toLowerCase()
 const spaced = (w = '') => /\s/.test(w)
-// Where a segment's own command starts, and its tool: the first the guard knows (docker compose run app npm ...).
+// Where a segment's own command starts, and its tool: the first the guard knows (docker compose run app npm ...),
+// past a service that is called test.
 const lead = (words, strict) => {
   const own = words.findIndex(w => !PREFIX.test(w))
   const start = own < 0 ? words.length : own
-  const known = strict || isKnown(toolOf(words[start])) ? -1 : words.findIndex((w, i) => i > start && w !== '.' && isKnown(toolOf(w)))
+  const known = strict || isKnown(toolOf(words[start])) ? -1 : words.findIndex((w, i) => i > start && !/^(\.|test)$/.test(w) && isKnown(toolOf(w)))
   return [start, known < 0 ? start : known]
 }
 // A line too odd to parse is cut at every quote and separator, so nothing in it hides. There only a new line,
@@ -162,16 +165,27 @@ const lead = (words, strict) => {
 const piece = (text, sep) => ({ ...segments('x')[0], text, words: text.trim().split(/\s+/), pipe: !/[\n;&]/.test(sep), grouped: true })
 const parse = t => segments(t) ?? t.split(/([\n;&|()`"'{}]+)/).flatMap((x, n, all) => (n % 2 ? [] : piece(x, all[n - 1] ?? ';')))
 
-export function commands(line) {
+export function commands(line, isScript = () => false) {
   const runs = []
   const vars = new Map()
   const value = w => w.replace(/\$(?:(\w+)|\{(\w+)\})/g, (all, a, b) => vars.get(a ?? b) ?? all)
-  const walk = (parts, strict, depth, seg) => {
+  const walk = (parts, strict, depth, seg, fed) => {
     if (depth > 8) throw new Error('the command is nested too deep to judge')
-    for (const p of parts) {
+    const heads = parts.map(p => toolOf(p.words[lead(p.words)[1]]))
+    const anyShell = heads.some(t => SHELL.test(t))
+    const toScript = (p, t) => [...p.outs, ...(t === 'tee' ? p.words.slice(1) : [])].some(f => !/^(-|\d|\/dev\/)/.test(f) && isScript(f))
+    // Which segments feed one that runs its input.
+    const feeds = []
+    for (let n = parts.length - 1; n > 0; n--) {
+      const [p, t] = [parts[n], heads[n]]
+      const runsInput = SHELL.test(t) || /^(xargs|parallel|claude|at|batch)$/.test(toolOf(p.words[0])) || toScript(p, t) || (PROGRAM.test(t) && p.words.slice(lead(p.words)[1] + 1).every(w => w.startsWith('-')))
+      feeds[n - 1] = p.pipe && (runsInput || feeds[n])
+    }
+    let fetched = false
+    for (const [n, p] of parts.entries()) {
       const words = p.words.map(value)
       const [start, at] = lead(words, strict)
-      const inner = (t, isStrict) => walk(parse(t), isStrict, depth + 1, seg ?? p.text)
+      const inner = (t, isStrict) => walk(parse(t), isStrict, depth + 1, seg ?? p.text, false)
       // $CMD, with CMD set earlier to a whole command, and env -S with one.
       if (spaced(words[start]) && (words[start] !== p.words[start] || words[start - 1] === '-S')) {
         inner(words.slice(start).join(' '), strict)
@@ -179,34 +193,49 @@ export function commands(line) {
       }
       const env = words.slice(0, start).filter(w => /^\w+=/.test(w))
       if (start === words.length) for (const e of env) if (!/[$`]/.test(e) && e.length < 300) vars.set(e.split('=')[0], e.slice(e.indexOf('=') + 1))
+      const cloud = [...[...vars].map(v => v.join('=')), ...env].filter(e => /^(AWS|AZURE|CLOUDSDK|GOOGLE|KUBE)/.test(e))
       const tool = toolOf(words[at])
       let first = at + 1
       if (GLOBALS.test(tool)) while (words[first]?.startsWith('-')) first += VALUE.test(words[first]) ? 2 : 1
       const flags = words.slice(at + 1, first)
       const args = words.slice(first)
-      const all = [...args, ...flags]
+      const all = tool === 'node' && flags.includes('--check') ? [...flags, ...args] : [...args, ...flags]
+      const bodies = p.heredocs.map(h => h.body)
       const isText = TEXT.test(tool) || SDLC.test(args[0] ?? '')
+      const sinks = fed || feeds[n] || toScript(p, tool) || (p.outs.length > 0 && anyShell)
       const show = w => {
-        if (!spaced(w) || tool === 'claude' || (isText && /\$[\w({]/.test(w) && !CARRIES.test(tool))) return w
+        if (!spaced(w) || tool === 'claude' || (isText && (sinks || (/\$[\w({]/.test(w) && !CARRIES.test(tool))))) return w
         return isText && args[0] !== 'api' && !SDLC.test(w) ? '\u00b7' : w.slice(0, 300).replace(/\s+/g, '\u00b7')
       }
-      const run = { strict, top: !depth && !p.grouped, seg: seg ?? p.text, ins: [], outs: [], flags: [], known: isKnown(tool) }
+      const run = { strict, top: !depth && !p.grouped, seg: seg ?? p.text, fed: sinks, ins: [], outs: [], flags: [], paths: [], known: isKnown(tool) }
       if (at > start) runs.push({ ...run, known: false, tool: toolOf(words[start]), args: words.slice(start + 1, at), text: words.slice(start).map(show).join(' ') })
-      runs.push({ ...run, tool, args, flags, ins: p.ins.map(value), outs: p.outs.map(value), text: [tool, ...all.map(show)].join(' ') })
-      for (const s of p.subs) walk(s, strict, depth + 1, seg ?? p.text)
+      const strings = t => t.split(/['"`\n]+/)
+      const paths = PROGRAM.test(tool) ? [...all, ...bodies].flatMap(strings).filter(x => !spaced(x)) : []
+      const text = [tool, ...all.map(show), ...cloud, ...(feeds[n] ? bodies : [])].join(' ')
+      const own = { ...run, tool, args, flags, paths, text, ins: p.ins.map(value), outs: p.outs.map(value) }
+      runs.push(own)
+      for (const s of p.subs) walk(s, strict, depth + 1, seg ?? p.text, SHELL.test(tool) || tool === 'claude' || p.words[0]?.startsWith('$()'))
+      // A download reaches a shell through a pipe, or as the first thing the shell is given: sh -c "$(curl ...)".
+      const given = args.find(a => !a.startsWith('-')) ?? ''
+      fetched = (fetched && p.pipe) || FETCH.test(tool)
+      own.download = SHELL.test(tool) && (fetched || FETCH.test(toolOf(given)) || (given.startsWith('$()') && runs.slice(runs.indexOf(own)).some(r => FETCH.test(r.tool))))
+      // An alias is the command it stands for.
+      const rest = args.slice(1).filter(a => !spaced(a)).join(' ')
+      if (tool === 'alias') for (const a of args) inner(a.replace(/^[^=]*=/, ''), false)
+      if (tool === 'git') for (const f of flags.filter(f => /^alias\./i.test(f))) inner(`${f.replace(/^[^=]*=/, 'git ').replace(/^git !/, '')} ${rest}`, false)
       // Its arguments and heredocs, as far as they run: whole, as an inline program's strings, or not at all.
-      const code = t => t.split(/['"`\n]+/).filter(spaced).forEach(x => inner(x, true))
+      const code = t => strings(t).filter(spaced).forEach(x => inner(x, true))
       const from = all.findIndex(a => RUNS.test(a.split('=', 1)[0]))
-      if (SHELL.test(tool)) inner(args.join(' '), false)
+      if (SHELL.test(tool) || (sinks && /^(echo|printf|cat)$/.test(tool))) inner(args.join(' '), false)
       else if (from >= 0) inner(all.slice(from).join(' ').replace(/\s--exec=/g, ' ').replace(/^[\w-][^\s=]*[\s=]*/, ''), false)
       if (!isText && !SHELL.test(tool)) all.filter(spaced).forEach(a => (PROGRAM.test(tool) ? code(a) : inner(a, true)))
       for (const h of p.heredocs) {
-        if (SHELL.test(tool)) inner(h.body, false)
+        if (SHELL.test(tool) || (isText && sinks)) inner(h.body, false)
         else if (PROGRAM.test(tool)) code(h.body)
         else if (!isText || (!h.quoted && !CARRIES.test(tool))) inner(h.body, true)
       }
     }
   }
-  walk(parse(line), false, 0, null)
+  walk(parse(line), false, 0, null, false)
   return runs
 }
