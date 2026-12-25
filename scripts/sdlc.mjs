@@ -24,12 +24,16 @@ import { factsGateProblems, assumptionProblems } from './facts.mjs'
 import { erProblems, openapiProblems, breakingChanges, undefinedFields } from './contracts.mjs'
 import { solutionWarnings } from './solutions.mjs'
 import { parseSpecKit, prdFromSpecKit, featureFromSpecKit } from './speckit.mjs'
-import { runProof, lockedFiles, sha256, proofProblems, noProofCheck, shortPath, advanceFeature, completeFeature, overdueOutcomes, riskTier, gateFingerprint, unreviewedChanges, contentHashes, readTriggers, addTrigger, clearTriggers, repeatedFindings, requestChecks } from './loop.mjs'
+import { runProof, lockedFiles, isProved, proofProblems, noProofCheck, shortPath, advanceFeature, completeFeature, overdueOutcomes, riskTier, gateFingerprint, unreviewedChanges, contentHashes, readTriggers, addTrigger, clearTriggers, repeatedFindings, requestChecks } from './loop.mjs'
 
 const dir = root()
 // owner/repo from the origin remote, in any form: git@github.com:o/r.git, https://github.com/o/r, or a
-// proxy URL that ends in /o/r. Null when there is no origin.
-const githubRepo = () => git('remote get-url origin', dir).replace(/\.git\/?$/, '').match(/[/:]([\w.-]+)\/([\w.-]+)\/?$/)?.slice(1, 3).join('/') ?? null
+// proxy URL that ends in /o/r. Null when there is no origin, or it is a folder: its last two names are nobody's repo
+// (issue #168). Read as the person wrote it first, then as git rewrites it (url.<base>.insteadOf).
+const githubRepo = () => [git('config --get remote.origin.url', dir), git('remote get-url origin', dir)]
+  .filter(u => /^([\w+.-]+:\/\/|[^/\\:]{2,}:)/.test(u) && !/^file:/i.test(u))
+  .map(u => u.replace(/\.git\/?$/, '').match(/[/:]([\w.-]+)\/([\w.-]+)\/?$/)?.slice(1, 3).join('/')).find(Boolean) ?? null
+const needGithub = () => githubRepo() ?? fail(`origin (${git('remote get-url origin', dir) || 'none set'}) is not a GitHub repo, so there is nowhere to open the PR. Nothing was pushed. Point origin at the GitHub repo and run it again.`)
 const [cmd, feature, ...rest] = process.argv.slice(2)
 const flag = name => {
   const i = rest.indexOf(`--${name}`)
@@ -605,11 +609,10 @@ const commands = {
     const bodyFile = path.join(os.tmpdir(), `sdlc-pr-${feature}.md`)
     fs.writeFileSync(bodyFile, markers ? `${markers}\n\n${body}` : body)
     const run = args => spawnSync('gh', args, { cwd: dir, encoding: 'utf8' })
+    // Through the REST API (sdlc-pr-rest): cloud and project sessions refuse gh pr and gh label, which use GraphQL.
+    const slug = needGithub()
     const push = spawnSync('git', ['push', '-u', 'origin', state.branch], { cwd: dir, encoding: 'utf8' })
     if (push.status !== 0) fail(`git push failed: ${(push.stderr || push.stdout).trim()}`)
-    // Through the REST API (sdlc-pr-rest): cloud and project sessions refuse gh pr and gh label, which use GraphQL.
-    const slug = githubRepo()
-    if (!slug) fail('Cannot tell the GitHub repo from the origin remote. Set origin to the GitHub repo and run sdlc pr again.')
     const r = run(['api', `repos/${slug}/pulls`, '-f', `title=${title}`, '-f', `head=${state.branch}`,
       '-f', `base=${base}`, '-F', `body=@${bodyFile}`, '--jq', '.number, .html_url'])
     if (r.error) fail(`${state.branch} is pushed, but the GitHub CLI (gh) is not installed or not on the PATH, so its PR is not open. Install it from https://cli.github.com, run "gh auth login", then: sdlc pr ${feature}`)
@@ -728,6 +731,7 @@ const commands = {
     if (git(`diff --name-only -z ${baseCommit(dir, cfg)} HEAD`, dir).split('\0').every(f => !f || own(f))) fail(`${state.branch} changes nothing but ${cfg.specsDir}/${feature}/ against ${baseRef(dir, cfg)}, so there is nothing to ship. If the change was made in another checkout (git worktree list), commit it on this branch.`)
     // Verify passed on the code of that day: what was committed since, a review fix for one, goes through it again.
     const verified = () => { const s = readState(dir, feature); return s.closedAt && !unreviewedChanges(dir, s, cfg).length }
+    needGithub()
     console.log(step('gate', feature).split('\n').pop())
     for (let i = 0; i < 3 && !verified(); i++) console.log(step('request', feature).split('\n').pop())
     if (!verified()) fail(`${feature} did not complete Verify; run "sdlc request ${feature}" to see why.`)
@@ -1325,7 +1329,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     // Any test fails on a commit picked for lacking the code, so only where the work started counts (B-4).
     if (flag('base') && start && git(`rev-parse --verify --quiet ${base}^{commit}`, dir) !== start) fail(`--base ${base} is not the commit this branch started from (${start.slice(0, 7)}), so a proof against it shows nothing. Run: sdlc proof ${feature}`)
     // A proved test changes only through a conflict a person settled (test-lock). The old proof stays.
-    const changed = lockedFiles(state).filter(f => !fs.existsSync(path.join(dir, f)) || sha256(fs.readFileSync(path.join(dir, f), 'utf8')) !== state.lock.files[f])
+    const changed = lockedFiles(state).filter(f => !isProved(dir, f, state.lock.files[f]))
     if (changed.length) fail(`${changed.join(', ')} changed after the proof, and no conflict a person settled covers it. Restore it (git checkout -- ${changed.join(' ')}), or if it contradicts the spec, run "sdlc conflict ${feature} <AC-n> <reason>" and wait for the person.`)
     const result = runProof(dir, state, { files, base }, cfg)
     state.proof = result
@@ -1362,12 +1366,24 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     console.log(state.spike ? `${feature} is a spike: it cannot pass Verify until a non-spike slice replaces it (sdlc spike ${feature} --off).` : `${feature} is no longer a spike.`)
   },
 
-  // Close the outcome follow-up, or raise a breach. Only a human declares a hotfix.
+  // Close the outcome follow-up, move its date when there is nothing to read yet, or raise a breach. Only a
+  // human declares a hotfix.
   outcome() {
     const state = need()
     const result = rest[0]
     if (!state.outcome) fail(`${feature} has no outcome follow-up: one opens when a full or light feature completes Verify.`)
-    if (!['met', 'missed', 'breach'].includes(result)) fail('Usage: sdlc outcome <feature> met|missed|breach [note]')
+    if (!['met', 'missed', 'breach', 'extend'].includes(result)) fail('Usage: sdlc outcome <feature> met|missed|breach [note], or sdlc outcome <feature> extend <YYYY-MM-DD> <why it cannot be read yet>')
+    if (result === 'extend') {
+      const [day, ...why] = rest.slice(1)
+      const due = Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(day ?? '') ? `${day}T00:00:00Z` : '')
+      if (!(due > Date.now()) || new Date(due).toISOString().slice(0, 10) !== day || !why.length) fail(`Usage: sdlc outcome ${feature} extend <YYYY-MM-DD, after today> <why it cannot be read yet>`)
+      if (state.outcome.status !== 'open') fail(`The outcome for ${feature} is already ${state.outcome.status}.`)
+      const from = state.outcome.due
+      state.outcome = { ...state.outcome, due: new Date(due).toISOString(), extended: [...(state.outcome.extended ?? []), { from, at: new Date().toISOString(), why: why.join(' ') }] }
+      writeState(dir, state)
+      audit(dir, { event: 'outcome-extended', feature, from, to: state.outcome.due, why: why.join(' ') })
+      return console.log(`${state.outcome.owner} reads the outcome for ${feature} by ${day} now, not ${from.slice(0, 10)}: ${why.join(' ')}`)
+    }
     const note = rest.slice(1).join(' ')
     // The person's own bar, shown when the outcome is read, never required as a note (human-asks ruling 6).
     if (state.intent?.dropIf) console.log(`Your drop-if: ${state.intent.dropIf}`)
