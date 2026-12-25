@@ -156,7 +156,7 @@ export const DEFAULT_CONFIG = {
   askPaths: ['.github/workflows/**', '.github/CODEOWNERS', 'CODEOWNERS', '.claude/agents/**', '.claude/hooks/**', '.mcp.json'],
   highRiskPaths: ['**/auth/**', '**/payments/**', '**/migrations/**', 'infra/**', 'terraform/**'],
   deployPatterns: ['vercel\\b.*(--prod|--target[= ]production|\\bpromote\\b|\\balias\\b)', 'terraform\\s+apply', 'netlify\\s+deploy\\b.*--prod', 'fly(ctl)?\\s+deploy\\b',
-    'firebase(-tools)?(@\\S+)?\\s+deploy\\b', 'wrangler\\s+(deploy|publish)\\b', '(npm|pnpm|yarn)\\s+(run\\s+)?deploy\\b', `kubectl\\s+(apply|delete|rollout(?!\\s+(status|history)\\b))${REAL}`, `helm\\s+(install|upgrade)${REAL}`, `npm\\s+publish${REAL}`,
+    'firebase(-tools)?(@\\S+)?\\s+deploy\\b', 'wrangler\\s+(deploy|publish)\\b', '(npm|pnpm|yarn)\\s+(run\\s+)?deploy\\b', `kubectl\\s+(apply|delete|rollout(?!\\s+(status|history)\\b))${REAL}`, `helm\\s+(install|upgrade)${REAL}`, `(npm|pnpm|cargo|poetry|uv|hatch|flit)\\s+publish${REAL}`, `yarn\\s+(npm\\s+)?publish${REAL}`, 'twine\\s+upload\\b', 'gem\\s+push\\b', 'dotnet\\s+nuget\\s+push\\b',
     'gh\\s+pr\\s+merge', 'gh\\s+release\\s+create', 'gh\\s+(ruleset|secret|repo\\s+edit)\\b', ...GH_API_WRITES, 'git\\s+config\\b.*\\balias\\.',
     // A person's verbs are refused when a command runs them, never when a message, a file or git names them
     // (guard-permissions): each pattern starts where a command starts.

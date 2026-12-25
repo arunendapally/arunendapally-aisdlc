@@ -79,6 +79,17 @@ test('work opened without its request can still take it as the intent', () => {
   assert.notEqual(r.sdlc('init', 'commau', '--request', '1').status, 0, 'an intent is never replaced')
 })
 
+test('publishing a package is a person\'s step in every stack, not only npm', () => {
+  const r = fresh({ 'Cargo.toml': '' })
+  r.sdlc('init-repo')
+  const { deny } = JSON.parse(fs.readFileSync(path.join(r.repo, '.claude/settings.json'), 'utf8')).permissions
+  for (const c of ['cargo publish', 'uv publish', 'poetry publish', 'twine upload dist/*', 'gem push x.gem', 'dotnet nuget push x.nupkg', 'pnpm publish', 'yarn npm publish']) {
+    assert.equal(r.tool('Bash', { command: c }).decision, 'deny', c)
+    assert.ok(deny.some(d => `Bash(${c}`.startsWith(d.replace(/:\*\)$/, ''))), `no permission rule for ${c}`)
+  }
+  for (const c of ['cargo publish --dry-run', 'cargo test', 'uv run pytest', 'dotnet publish -c Release']) assert.notEqual(r.tool('Bash', { command: c }).decision, 'deny', c)
+})
+
 test('a Go gate counts the tests that passed', () => {
   assert.equal(passingCount('=== RUN   TestA\n--- PASS: TestA (0.00s)\n    --- PASS: TestA/one (0.00s)\n--- SKIP: TestB (0.00s)\nPASS\nok  \tx\t0.01s\n'), 2)
   const r = fresh({ 'go.mod': 'module x\n' })
