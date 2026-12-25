@@ -11,7 +11,8 @@
 
 ## Root cause
 
-<!-- Why, at its file:line. Opened with --caused-by: name the trap added to standards/traps.md, or the merge waits. -->
+<!-- Why, at its file:line. Opened with --caused-by: add its trap to standards/traps.md, with
+     "- **Source:** <slug>" and a "Guard now" that is a test, hook, lint rule, CI check or eval, or the merge waits. -->
 
 ## Fix
 

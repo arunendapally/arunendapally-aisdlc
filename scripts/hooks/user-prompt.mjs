@@ -133,7 +133,7 @@ if (verb === 'intent') {
   state.intent = { ...intent, by: who, at: new Date().toISOString() }
   writeState(dir, state)
   audit(dir, { event: 'intent', feature, by: who, ...intent })
-  say(`${who} set the intent for ${feature}: change: ${intent.change}; smallest: ${intent.smallest}; drop if: ${intent.dropIf}.${created ? ' It starts at Define in the light lane.' : ''} Build the PRD to it; do not reword it.${created ? `\n${shortPath(state)}` : ''}`)
+  say(`${who} set the intent for ${feature}: change: ${intent.change}; smallest: ${intent.smallest}; drop if: ${intent.dropIf}.${created ? ' It starts at Define in the light lane.' : ''} Build the PRD to it; do not reword it.${created ? `\n${shortPath(dir, state)}` : ''}`)
 }
 
 // Only a person grants a repo autonomy, with the reason it is safe, and only a person takes it back.
