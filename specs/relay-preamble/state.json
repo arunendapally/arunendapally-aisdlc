@@ -11,7 +11,7 @@
     },
     "5": {
       "enteredAt": "2026-12-25T07:42:31.220Z",
-      "leftAt": "2026-12-25T07:42:40.446Z"
+      "leftAt": "2026-12-25T07:48:06.525Z"
     }
   },
   "gates": {
@@ -26,17 +26,17 @@
     "5": {
       "status": "approved",
       "by": "checks: autonomy granted by the PR review",
-      "requestedAt": "2026-12-25T07:42:40.016Z",
-      "approvedAt": "2026-12-25T07:42:40.016Z",
+      "requestedAt": "2026-12-25T07:48:06.060Z",
+      "approvedAt": "2026-12-25T07:48:06.060Z",
       "auto": true,
-      "fingerprint": "9399aa28bfe1f435"
+      "fingerprint": "e3c99b07fa61cb3f"
     }
   },
   "retries": {},
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-25T07:47:59.337Z",
+  "updatedAt": "2026-12-25T07:48:09.900Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -79,20 +79,20 @@
   },
   "sizeChecked": 4,
   "riskTier": "medium",
-  "lastPacketHead": "0f1b202",
+  "lastPacketHead": "f9125da",
   "ledgerIds": [],
-  "reviewedSha": "0f1b202b2670af3a1ef8a9924f624b5cf7c2e388",
+  "reviewedSha": "f9125dabd55d521674ebc7ca2f5d22b80e3da1c2",
   "reviewedFiles": [
     "scripts/lib.mjs",
     "specs/relay-preamble/bug.md",
-    "specs/relay-preamble/state.json",
-    "tests/relay-preamble.test.mjs",
     "specs/relay-preamble/review-packet.md",
-    "specs/relay-preamble/review.md"
+    "specs/relay-preamble/review.md",
+    "specs/relay-preamble/state.json",
+    "tests/relay-preamble.test.mjs"
   ],
   "reviewedHashes": {
-    "scripts/lib.mjs": "6f8156346fc0ff34",
-    "tests/relay-preamble.test.mjs": "3eb4eb56569369b6"
+    "scripts/lib.mjs": "7b6929be17384817",
+    "tests/relay-preamble.test.mjs": "8bf1ccca449e3063"
   },
-  "closedAt": "2026-12-25T07:42:40.446Z"
+  "closedAt": "2026-12-25T07:48:06.525Z"
 }
