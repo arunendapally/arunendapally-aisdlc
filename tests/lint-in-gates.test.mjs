@@ -86,10 +86,10 @@ test("AC-5 a repo's own lint and type checks run in the gate before its tests", 
   const node = scripts => checks('npm test', { 'package.json': JSON.stringify({ scripts }) })
   assert.deepEqual(node({ lint: 'eslint .', pretest: 'npm run lint', test: 'vitest run' }), [], 'not twice')
   assert.deepEqual(node({ lint: 'eslint . --fix', test: 'vitest run' }), [], 'a check never rewrites files')
-  assert.deepEqual(checks('pytest', { 'pyproject.toml': '[tool.ruff]\nline-length = 100\n' }), ['ruff check .'])
-  assert.deepEqual(checks('pytest', { 'ruff.toml': '' }), ['ruff check .'])
+  assert.deepEqual(checks('pytest', { 'pyproject.toml': '[tool.ruff]\nline-length = 100\n' }), ['ruff check --no-fix .'])
+  assert.deepEqual(checks('pytest', { 'ruff.toml': '' }), ['ruff check --no-fix .'])
   assert.deepEqual(checks('pytest', { 'pyproject.toml': '[project]\nname = "ruffle"\n' }), [])
-  assert.deepEqual(checks('go test ./...', {}), ['go vet ./...'])
+  assert.deepEqual(checks('go test -v ./...', {}), ['go vet ./...'])
 })
 
 test('AC-5 a gate with lint in it leaves its test script out of the PR size, and not the files lint names', () => {

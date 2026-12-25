@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { readRequests, STAGES, root, git, gitOk, branchName, loadConfig, readState, writeState, listFeatures, missingHeadings, isFrozen, destructiveMigrations,
   stageSpec, section, stripComments, matches, changedFiles, changedLines, createFeature, copyTemplate, templateFor, TEMPLATES, overdueGates, overduePostmortems,
-  KINDS, trustedGates, promotable, readTrust, writeTrust, lessonPaid, lessonProblem, lessonsOwed, audit, withIntent, INTENT_PARTS, autonomy, designDoc, BRANCH_AUTO, branchAutoBlock, overviewFile, decisionProblems, openDoneItems, slicesOf, roadmapProblems, LANES, shapeOf, laneName, baseCommit, baseRef, configFile, codeTree, passingCount, mainWorktree, worktrees, featureDir, relPath, detectChecks, isDotnet, setCheck } from './lib.mjs'
+  KINDS, trustedGates, promotable, readTrust, writeTrust, lessonPaid, lessonProblem, lessonsOwed, audit, withIntent, INTENT_PARTS, autonomy, designDoc, BRANCH_AUTO, branchAutoBlock, overviewFile, decisionProblems, openDoneItems, slicesOf, roadmapProblems, LANES, shapeOf, laneName, baseCommit, baseRef, configFile, codeTree, passingCount, mainWorktree, worktrees, featureDir, relPath, detectChecks, isDotnet, setCheck, toolEnv, copyGenerated } from './lib.mjs'
 import { check, conformance, OKF_VERSION, relevant, writeIndex } from './knowledge.mjs'
 import { collect, analyze, report, approvalSignals, approvalLines } from './retro.mjs'
 import { brokenRules, runFeedback } from './feedback.mjs'
@@ -437,7 +437,15 @@ const commands = {
   // (it only adds the Design gate); only a human moves a feature from full to light ("sdlc lane").
   init() {
     if (!feature || !/^[a-z0-9][a-z0-9-]*$/.test(feature)) fail('Usage: sdlc init <feature-slug> [--full] [--kind a,b] [--branch <name>] [--capability <capability>] [--request <n>]')
-    if (readState(dir, feature)) fail(`Feature "${feature}" already exists.`)
+    // Work opened without its request takes it here; an intent it has is never replaced (first-run-friction).
+    const opened = readState(dir, feature)
+    if (opened?.stage === 1 && !opened.intent && flag('request')) {
+      opened.intent = requestIntent(flag('request'))
+      writeState(dir, opened)
+      audit(dir, { event: 'intent-from-request', feature, by: opened.intent.by, change: opened.intent.change })
+      return console.log(`${feature}'s intent is now ${opened.intent.by}'s request, in their words: "${opened.intent.change}".`)
+    }
+    if (opened) fail(`Feature "${feature}" already exists.`)
     refuseFrozen()
     // An optional WIP limit a person sets: new features wait while that many gates wait on a person.
     const wip = loadConfig(dir).wipLimit
@@ -466,7 +474,7 @@ const commands = {
     if (asked) audit(dir, { event: 'intent-from-request', feature, by: asked.by, change: asked.change })
     else if (given) audit(dir, { event: 'intent-carried', feature, from: given.feature, by: given.intent.by })
     if (capability) for (const p of roadmapProblems(fs.readFileSync(path.join(dir, slices), 'utf8'))) console.log(`Warning: ${slices}: ${p}`)
-    console.log(`Created ${feature} at Define, ${lane} lane${kindNote()}. Write ${prd} and ${feat}; one approval covers both. ${requestChecks(state)}${asked ? ` Its intent is ${asked.by}'s request, in their words: "${asked.change}".` : given ? ` Its intent is carried over from ${given.feature}, in ${given.intent.by}'s words.` : ''}${start.go()}`)
+    console.log(`Created ${feature} at Define, ${lane} lane${kindNote()}. Write ${prd} and ${feat}; one approval covers both. ${requestChecks(state)}${asked ? ` Its intent is ${asked.by}'s request, in their words: "${asked.change}".` : given ? ` Its intent is carried over from ${given.feature}, in ${given.intent.by}'s words.` : readRequests(dir).length ? ` It has no intent yet: if a request in "sdlc requests" asked for this work, attach it: sdlc init ${feature} --request <n>.` : ''}${start.go()}`)
     if (lane === 'light') console.log(shortPath(feature))
     closeMergedQuietly(feature)
   },
@@ -652,6 +660,7 @@ const commands = {
     const base = baseRef(dir, cfg) ?? 'HEAD'
     const add = spawnSync('git', ['worktree', 'add', '-b', branch, where, base], { cwd: dir, encoding: 'utf8' })
     if (add.status !== 0) fail(`git worktree add failed: ${(add.stderr || add.stdout).trim()}`)
+    copyGenerated(mainWorktree(dir) ?? dir, where)
     // Worktrees live inside the repo, so keep them out of its git status (first-week-friction): untracked,
     // "git add -A" in the main checkout commits each one as an embedded repo. The local exclude, not .gitignore.
     const common = git('rev-parse --path-format=absolute --git-common-dir', dir)
@@ -1156,12 +1165,12 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     const runs = []
     for (let i = 0; i < repeats; i++) {
       // A node test runner inside another one reports to its parent and runs nothing, as in the proof.
-      const env = { ...process.env }
+      const env = toolEnv(dir)
       delete env.NODE_TEST_CONTEXT
       const r = spawnSync(gateCommand, { cwd: dir, env, shell: true, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
       if (r.error) fail(`The gate run could not be read (${r.error.code === 'ENOBUFS' ? 'it printed more than 256 MB: make the test runner print less' : r.error.message}), so it is neither green nor red and is not recorded.`)
       const out = `${r.stdout ?? ''}${r.stderr ?? ''}`
-      const leak = dataCheckCommand ? spawnSync(dataCheckCommand, { cwd: dir, shell: true, encoding: 'utf8' }) : null
+      const leak = dataCheckCommand ? spawnSync(dataCheckCommand, { cwd: dir, env: toolEnv(dir), shell: true, encoding: 'utf8' }) : null
       runs.push({ ok: r.status === 0, count: passingCount(out, testCountPattern), out, leaked: leak ? leak.status !== 0 : false, leakOut: leak ? `${leak.stdout}${leak.stderr}` : '' })
       if (r.status !== 0 && repeats === 1) break
     }
@@ -1181,7 +1190,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     // The runtime that ran the tests (finding B1): a newer Node cancelled subtests an older one ran.
     // runtimeCommand runs like the gate, in the repo's shell, so a version manager's choice is the one seen.
     const { runtimeCommand } = loadConfig(dir)
-    const rt = runtimeCommand ? spawnSync(runtimeCommand, { cwd: dir, shell: true, encoding: 'utf8' }) : null
+    const rt = runtimeCommand ? spawnSync(runtimeCommand, { cwd: dir, env: toolEnv(dir), shell: true, encoding: 'utf8' }) : null
     const runtime = rt?.status === 0 ? `${rt.stdout}${rt.stderr}`.trim().split('\n')[0] : undefined
     // The same code giving another result is the tests or the machine's load, not the change (#76).
     const prev = state.gateRuns?.[state.stage]
@@ -1666,6 +1675,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     // created, from a fixed table and never from an agent's choice; otherwise proposed for a person to set.
     const found = detectChecks(dir)
     if (!found && fs.existsSync(path.join(dir, 'package.json'))) console.log('package.json could not be read, so no checks were detected: a person sets them (sdlc ask puts the question).')
+    if (!found?.gateCommand) console.log('No test command was found in this repo, and Build and Verify refuse work without one. A person sends these in the chat, each as its own message: sdlc gate-command <the command that runs your lint and tests>, then sdlc proof-command <the command that runs {files}, the test files it is given>. A repo that cannot run single test files says why in "proofWaived" in the repo config.')
     if (found?.gateCommand) {
       const file = configFile(dir)
       const cfg = JSON.parse(fs.readFileSync(file, 'utf8'))
