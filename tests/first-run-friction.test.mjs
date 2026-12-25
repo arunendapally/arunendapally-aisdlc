@@ -48,6 +48,10 @@ test('the project\'s own virtual environment runs the checks, also from a worktr
   assert.equal(first(toolEnv(r.repo, { PATH: '/usr/bin', VIRTUAL_ENV: '/other' })), '/usr/bin')
   r.git('worktree', 'add', '-q', '-b', 'side', path.join(r.repo, 'wt'))
   assert.equal(fs.realpathSync(first(toolEnv(path.join(r.repo, 'wt'), { PATH: '/usr/bin' }))), fs.realpathSync(bin))
+  // An editable install in that environment is the main checkout's: the worktree's own code comes first.
+  fs.copyFileSync(path.join(r.repo, 'pyproject.toml'), path.join(r.repo, 'wt', 'pyproject.toml'))
+  assert.equal(toolEnv(path.join(r.repo, 'wt'), {}).PYTHONPATH.split(path.delimiter)[0], path.join(r.repo, 'wt', 'src'))
+  assert.equal(toolEnv(r.repo, {}).PYTHONPATH, undefined, 'the main checkout is left as it is')
 })
 
 test('a stack init-repo does not know is said out loud, with what to set', () => {
@@ -67,6 +71,10 @@ test('the setup itself is not called code without a spec', () => {
   assert.equal(stop(), '')
   r.put('main.go', 'package main\n')
   assert.match(stop(), /main\.go/)
+  fs.rmSync(path.join(r.repo, 'main.go'))
+  fs.rmSync(lib.runtimePath(r.repo, 'no-spec-said.json'))
+  r.put('.github/workflows/ai-sdlc-gate.yml', 'on: push\n')
+  assert.match(stop(), /ai-sdlc-gate\.yml/, 'a kit file that was changed is work like any other')
 })
 
 test('work opened without its request can still take it as the intent', () => {
@@ -92,27 +100,40 @@ test('publishing a package is a person\'s step in every stack, not only npm', ()
 
 test('a Go gate counts the tests that passed', () => {
   assert.equal(passingCount('=== RUN   TestA\n--- PASS: TestA (0.00s)\n    --- PASS: TestA/one (0.00s)\n--- SKIP: TestB (0.00s)\nPASS\nok  \tx\t0.01s\n'), 2)
+  assert.equal(passingCount('--- PASS: TestA (0.00s)\nok x\nTests: 40 passed, 40 total\n'), 41, 'another runner in the gate still counts')
   const r = fresh({ 'go.mod': 'module x\n' })
   r.sdlc('init-repo')
   assert.match(config(r).gateCommand, /go test -v \.\/\.\.\.$/)
 })
 
-test('a Go repo proves its tests with nothing set by a person', { skip: !hasGo }, () => {
-  const prove = body => {
-    const r = makeRepo()
-    r.put('go.mod', 'module x\n\ngo 1.21\n')
-    r.put('sum/sum.go', 'package sum\n\nfunc Add(a, b int) int { return a + b }\n')
-    r.git('add', '-A')
-    r.git('commit', '-qm', 'base')
-    r.git('branch', '-f', 'main')
-    r.put('specs/demo/acceptance.feature', 'Feature: demo\n\n  @AC-1 @R1\n  Scenario: x\n    Given a\n    When b\n    Then c\n')
-    r.put('sum/sub.go', 'package sum\n\nfunc Sub(a, b int) int { return a - b }\n')
-    r.put('sum/sub_test.go', `package sum\n\nimport "testing"\n\n// demo AC-1\nfunc TestSub(t *testing.T) {\n\t${body}\n}\n`)
-    return runProof(r.repo, { feature: 'demo', lane: 'light' }, {}, { ...loadConfig(r.repo), ...detectChecks(r.repo) })
-  }
-  const honest = prove('if Sub(3, 1) != 2 {\n\t\tt.Fatal("no")\n\t}')
-  assert.equal(honest.ok, true, honest.problems.join())
-  const empty = prove('if Add(1, 1) != 2 {\n\t\tt.Fatal("no")\n\t}')
-  assert.equal(empty.ok, false)
-  assert.match(empty.problems.join(), /passed against the base code/)
-})
+const GO = 'package sum\n\nimport "testing"\n\n'
+const HONEST = 'func TestSub(t *testing.T) {\n\tif Sub(3, 1) != 2 {\n\t\tt.Fatal("no")\n\t}\n}\n'
+const EMPTY = 'func TestNil(t *testing.T) {\n\tif Add(1, 1) != 2 {\n\t\tt.Fatal("no")\n\t}\n}\n'
+const proveGo = (files, module = 'x') => {
+  const r = makeRepo()
+  r.put('go.mod', `module ${module}\n\ngo 1.21\n`)
+  r.put('sum/sum.go', 'package sum\n\nfunc Add(a, b int) int { return a + b }\n')
+  r.git('add', '-A')
+  r.git('commit', '-qm', 'base')
+  r.git('branch', '-f', 'main')
+  const scenario = n => `\n  @AC-${n} @R1\n  Scenario: x\n    Given a\n    When b\n    Then c\n`
+  r.put('specs/demo/acceptance.feature', `Feature: demo\n${scenario(1)}${JSON.stringify(files).includes('AC-2') ? scenario(2) : ''}`)
+  r.put('sum/sub.go', 'package sum\n\nfunc Sub(a, b int) int { return a - b }\n')
+  for (const [f, text] of Object.entries(files)) r.put(f, text)
+  return runProof(r.repo, { feature: 'demo', lane: 'light' }, {}, { ...loadConfig(r.repo), ...detectChecks(r.repo) })
+}
+
+for (const [what, files, refused, module] of [
+  ['an honest test passes', { 'sum/a_test.go': `${GO}// demo AC-1\n${HONEST}` }, null],
+  ['a test of old code is refused', { 'sum/a_test.go': `${GO}// demo AC-1\n${EMPTY}` }, /passed against the base code/],
+  ['a test of old code is refused beside an honest one in its package', { 'sum/a_test.go': `${GO}// demo AC-1\n${HONEST}`, 'sum/b_test.go': `${GO}// demo AC-2\n${EMPTY}` }, /^AC-2: the run passed/],
+  ['a test of old code is refused when it needs a new helper file', { 'sum/a_test.go': `${GO}// demo AC-1\nfunc TestNil(t *testing.T) { check(t, Add(1, 1)) }\n`, 'sum/helper_test.go': `${GO}func check(t *testing.T, n int) {\n\tif n != 2 {\n\t\tt.Fatal("no")\n\t}\n}\n` }, /passed against the base code/],
+  ['a file whose tests never run is refused', { 'sum/a_test.go': `${GO}type S struct{}\n\n// demo AC-1\nfunc (s S) TestSub(t *testing.T) { _ = Sub(3, 1) }\n` }, /did not pass on this branch when run on its own/],
+  ['an honest test of a new package in the same module passes', { 'foo/foo.go': 'package foo\n\nfunc F() int { return 1 }\n', 'tests/foo_test.go': 'package tests\n\nimport (\n\t"testing"\n\n\t"github.com/me/x/foo"\n)\n\n// demo AC-1\nfunc TestF(t *testing.T) {\n\tif foo.F() != 1 {\n\t\tt.Fatal("no")\n\t}\n}\n' }, null, 'github.com/me/x'],
+]) {
+  test(`a Go repo proves its tests with nothing set by a person: ${what}`, { skip: !hasGo }, () => {
+    const { ok, problems } = proveGo(files, module)
+    assert.equal(ok, !refused, problems.join())
+    if (refused) assert.match(problems.join(), refused)
+  })
+}

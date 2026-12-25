@@ -14,9 +14,18 @@
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-25T12:51:18.954Z",
-  "lastPacketHead": "b4169be",
-  "ledgerIds": [],
+  "updatedAt": "2026-12-25T12:54:58.192Z",
+  "lastPacketHead": "b95686c",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8"
+  ],
   "gateRuns": {
     "4": {
       "ok": true,

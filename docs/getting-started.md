@@ -113,7 +113,7 @@ If the feature already has a GitHub Spec Kit `spec.md`, start the Define gate fr
 |---|---|
 | `CONSTITUTION.md` | The principles every stage checks against. Edit it to fit your product. |
 | `.claude/rules/ai-sdlc.md` | The rules every agent follows in this repo |
-| `.ai-sdlc/config.json` | Your settings. Agents cannot edit this folder. To ban words or characters from what agents write, list them in `"bannedText"` |
+| `.ai-sdlc/config.json` | Your settings. Agents cannot edit this folder. To ban words or characters from the Markdown agents write, list them in `"bannedText"`; `"bannedTextPaths"` adds other files |
 | `knowledge/` | The agents' memory, one Markdown page per subject |
 | `standards/` | Engineering and testing standards, the review checklist, the traps log |
 | `.claude/settings.json` | Claude Code permission rules, added to what the file holds: deny secrets files, force pushes, pushes to protected branches, deploys, publishes and merges; ask before CI, ownership and high-risk edits. Run `sdlc init-repo` again in an older repo to get them |

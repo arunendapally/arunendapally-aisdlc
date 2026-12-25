@@ -1,6 +1,6 @@
 # ai-sdlc
 
-**Pull requests from Claude Code agents that tell the reviewer where to look.** Every PR that ai-sdlc raises gives its risk, names the few `file:line` places that need a person's judgement, shows that the new tests fail without the change, and lists what nobody checked. From [a real one](https://github.com/arunendapally/arunendapally-aisdlc/pull/161), shortened:
+**Pull requests from Claude Code agents that tell the reviewer where to look.** Every PR that ai-sdlc raises gives its risk, names the few `file:line` places that need a person's judgement, says whether the new tests were shown to fail without the change, and lists what nobody checked. From [a real one](https://github.com/arunendapally/arunendapally-aisdlc/pull/161), shortened:
 
 > **Risk:** medium, because it changes the gate that newly set up repos get, and touches no high-risk path
 >

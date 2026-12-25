@@ -589,11 +589,9 @@ export function passingCount(out, pattern = DEFAULT_CONFIG.testCountPattern) {
     line: out.slice(out.lastIndexOf('\n', m.index) + 1, m.index + m[0].length).replace(/^\S+[: ]test\S*:\s|\d+ (skipped|todo|pending|failed)/gi, '').replace(/[^a-z]/gi, ''),
   }))
   if (pattern !== DEFAULT_CONFIG.testCountPattern) return found.at(-1)?.n ?? 0
-  // go test prints no total, so each passing test and subtest counts.
-  const go = out.match(/^\s*--- PASS: /gm)
-  if (go) return go.length
   const runs = found.filter(f => !f.line.startsWith('Snapshots'))
-  return runs.filter(f => f.line === runs.at(-1).line).reduce((sum, f) => sum + f.n, 0)
+  // go test prints no total, so each passing test and subtest counts.
+  return runs.filter(f => f.line === runs.at(-1).line).reduce((sum, f) => sum + f.n, (out.match(/^\s*--- PASS: /gm) ?? []).length)
 }
 
 export function changedLines(dir, cfg = loadConfig(dir)) {
@@ -620,7 +618,7 @@ export function scaffoldFiles() {
 
 // A kit file exactly as the plugin ships it is the plugin's code, not the change under review; edited, it counts.
 const kitText = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n')
-function unmodifiedKit(dir, file) {
+export function unmodifiedKit(dir, file) {
   return scaffoldFiles().has(file) && fs.existsSync(path.join(dir, file)) && kitText(path.join(dir, file)) === kitText(path.join(KIT, file))
 }
 
@@ -918,12 +916,17 @@ export function audit(dir, entry) {
 
 // The checks run with the project's own virtual environment first on the PATH, as they do for the person who
 // made it: an agent's shell has not activated it, and a worktree has none of its own. An active one wins.
-export function toolEnv(dir, env = process.env) {
-  if (env.VIRTUAL_ENV) return { ...env }
+// In a worktree (cwd), a package installed with "pip install -e" is the main checkout's, so the tests would run
+// that code: the folder under test comes first on Python's path.
+export function toolEnv(dir, from = process.env, cwd = dir) {
+  const env = { ...from }
+  const python = ['pyproject.toml', 'setup.py', 'setup.cfg'].some(f => fs.existsSync(path.join(cwd, f)))
+  if (python && path.resolve(cwd) !== mainWorktree(cwd)) env.PYTHONPATH = [path.join(cwd, 'src'), cwd, env.PYTHONPATH].filter(Boolean).join(path.delimiter)
+  if (env.VIRTUAL_ENV) return env
   const bin = [dir, mainWorktree(dir)].filter(Boolean)
     .flatMap(d => ['.venv', 'venv'].map(v => path.join(d, v, process.platform === 'win32' ? 'Scripts' : 'bin'))).find(b => fs.existsSync(b))
   const key = Object.keys(env).find(k => k.toUpperCase() === 'PATH') ?? 'PATH'
-  return bin ? { ...env, [key]: `${bin}${path.delimiter}${env[key] ?? ''}` } : { ...env }
+  return bin ? { ...env, [key]: `${bin}${path.delimiter}${env[key] ?? ''}` } : env
 }
 
 export const isDotnet = dir => fs.readdirSync(dir).some(f => /\.(slnx?|csproj)$/.test(f))
