@@ -1002,7 +1002,7 @@ export function detectChecks(dir) {
   return pkg ? { gateCommand: pkg.scripts?.gate ? 'npm run gate' : tests ? 'npm test' : '', proofCommand: deps.vitest ? 'npx vitest run {files}' : deps.jest ? 'npx jest {files}' : /node\s+--test/.test(pkg.scripts?.test ?? '') ? 'node --test {files}' : '' }
     : has('pyproject.toml') || has('requirements.txt') ? { gateCommand: 'pytest', proofCommand: 'pytest {files}', runtimeCommand: 'python --version' }
     : has('go.mod') ? { gateCommand: 'go test -v ./...', proofCommand: 'go test {packages} -run {tests}', runtimeCommand: 'go version' }
-    : has('Cargo.toml') ? { gateCommand: 'cargo test --workspace', proofCommand: 'cargo test --workspace {targets}', runtimeCommand: 'cargo --version' }
+    : has('Cargo.toml') ? { gateCommand: 'cargo test --workspace', proofCommand: 'cargo test {targets}', runtimeCommand: 'cargo --version' }
     : isDotnet(dir) ? { gateCommand: 'dotnet test', proofCommand: 'dotnet test {project} --filter {classes} --logger trx --results-directory {report}', runtimeCommand: 'dotnet --version' } : null
 }
 
