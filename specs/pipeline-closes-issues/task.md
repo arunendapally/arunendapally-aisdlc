@@ -9,7 +9,7 @@ Closes #128, closes #129, closes #135, closes #136, closes #141. Those were fixe
 
 ## Change
 
-.github/scripts/pipeline.mjs: after a merge, close each issue the PR text names with one of GitHub's closing keywords; a failure is logged and the next PR still goes
+.github/scripts/pipeline.mjs: after a merge, close each issue the PR text names with one of GitHub's closing keywords, leaving out comments, quoted code and open PRs; a failure is logged and the next PR still goes
 .github/workflows/pipeline.yml: one comment corrected
 tests/release-pipeline.test.mjs: the keywords, and a merged PR that names two issues
 
@@ -24,13 +24,13 @@ None for people who use the plugin: only this repo's own pipeline changes.
 ## Test results
 
 Repro: the merge test in tests/release-pipeline.test.mjs failed before the change and passes after it
-Suite: PENDING
+Suite: 575 passed, 0 failed, 0 skipped; 29 of 29 golden evals (sdlc gate pipeline-closes-issues)
 Removed, skipped or quarantined: none
 
 ## Pre-review
 
 Risk: high, because it changes the pipeline under .github and closes issues without a person
-Open findings: 2 (F1, F2)
+Open findings: 0 (F1 and F2 fixed)
 Look here first: .github/scripts/pipeline.mjs:28 (a negated line such as "does not fix #8" still closes 8; is matching on keywords alone acceptable?), .github/scripts/pipeline.mjs:78 (a failed close is logged and never retried, so the issue stays open until a person closes it; is a log line enough?)
 Lenses run: correctness, simplicity, tests, security, operability, all in one pass by one reviewer
 Revert: git revert of the merge commit; no data to back out, and a wrongly closed issue can be reopened
@@ -40,7 +40,6 @@ Could not check: a real close on GitHub, and how GitHub itself reads keywords in
 ## Not verified
 
 Closing has run only against a stand-in for GitHub; the first pipeline merge that names an issue is the real test.
-A keyword followed by the number of an open PR would close that PR, which GitHub's own keywords do not do.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
