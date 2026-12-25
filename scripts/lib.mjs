@@ -878,8 +878,10 @@ export function readRequests(dir) {
 }
 export function recordRequests(dir, prompt, own = []) {
   if (!fs.existsSync(configFile(dir))) return
-  const relay = /^\s*(<system-[a-z]+\b[^>]*>[\s\S]*?<\/system-[a-z]+>\s*)*<coordinator-relay>/.test(prompt)
-    ? prompt.replace(/<note>[\s\S]*?(<\/note>|$)/g, '') : ''
+  // A project thread puts a one-line preamble before the relay, which names <cited author="user"> in passing
+  // (relay-preamble), so cited entries are read only from the relay itself.
+  const head = /^\s*(<system-[a-z]+\b[^>]*>[\s\S]*?<\/system-[a-z]+>\s*)*(A message from this project\S* coordinator session\b[^\n]*\n\s*)?<coordinator-relay>/.exec(prompt)
+  const relay = head ? prompt.slice(head[0].length).replace(/<note>[\s\S]*?(<\/note>|$)/g, '') : ''
   const cited = [...relay.matchAll(/<cited\b([^>]*\bauthor="user"[^>]*)>([\s\S]*?)<\/cited>/g)]
     .map(([, attrs, body]) => ({ text: unescapeXml(body).trim(), author: unescapeXml(attrs.match(/\bname="([^"]*)"/)?.[1] ?? ''), at: attrs.match(/\bat="([^"]*)"/)?.[1] }))
   const fresh = [...own, ...cited].filter(r => r.text && !/^sdlc\s/i.test(r.text) && !SECRET.test(r.text)
