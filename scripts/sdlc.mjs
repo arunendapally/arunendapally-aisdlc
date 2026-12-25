@@ -8,10 +8,11 @@ import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { readRequests, STAGES, root, git, gitOk, branchName, loadConfig, readState, writeState, listFeatures, missingHeadings, isFrozen, destructiveMigrations,
   stageSpec, section, stripComments, matches, changedFiles, changedLines, createFeature, copyTemplate, TEMPLATES, overdueGates, overduePostmortems,
-  KINDS, trustedGates, promotable, readTrust, writeTrust, lessonPaid, lessonProblem, lessonsOwed, audit, withIntent, INTENT_PARTS, autonomy, designDoc, BRANCH_AUTO, branchAutoBlock, overviewFile, decisionProblems, openDoneItems, slicesOf, roadmapProblems, LANES, shapeOf, laneName, baseCommit, baseRef, configFile, codeTree, passingCount, mainWorktree, worktrees, featureDir, relPath, detectChecks, setCheck } from './lib.mjs'
+  KINDS, trustedGates, promotable, readTrust, writeTrust, lessonPaid, lessonProblem, lessonsOwed, audit, withIntent, INTENT_PARTS, autonomy, designDoc, BRANCH_AUTO, branchAutoBlock, overviewFile, decisionProblems, openDoneItems, slicesOf, roadmapProblems, LANES, shapeOf, laneName, baseCommit, baseRef, configFile, codeTree, passingCount, mainWorktree, worktrees, featureDir, relPath, detectChecks, isDotnet, setCheck } from './lib.mjs'
 import { check, conformance, OKF_VERSION, relevant, writeIndex } from './knowledge.mjs'
 import { collect, analyze, report, approvalSignals, approvalLines } from './retro.mjs'
-import { runFeedback } from './feedback.mjs'
+import { brokenRules, runFeedback } from './feedback.mjs'
+import { STRICT_GATE, strictBuild } from './dotnet.mjs'
 import { writePermissions } from './permissions.mjs'
 import { lint, requirementsFrom } from './gherkin.mjs'
 import { packet, packetText, parseLedger, ledgerProblems } from './review.mjs'
@@ -1178,6 +1179,9 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     // when what is missing is the command itself or a path it names, not a module a test imports: that is
     // the ordinary red-first run. The red run is recorded; no baseline is set from it.
     const broken = !ok && count === 0 && commandBroken(gateCommand, out)
+    // Which lint rules stopped the build: the feedback loop learns from the ones that keep doing it.
+    const rules = ok ? [] : brokenRules(out)
+    if (rules.length) audit(dir, { event: 'lint', feature, rules })
     if (broken) {
       writeState(dir, state)
       fail(`The gate command failed before any test ran (${broken}). That is the command, not the code: a person should fix gateCommand in .ai-sdlc/config.json (for node:test, let node find the files: node --test "test/**/*.test.mjs"). No baseline was recorded.`)
@@ -1627,6 +1631,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
       }
     }
     walk(path.join(plugin, 'templates', 'repo'), '', '')
+    if (isDotnet(dir)) walk(path.join(plugin, 'templates', 'dotnet'), '', '')
     console.log(copied.length ? `Added:\n- ${copied.join('\n- ')}` : 'Nothing to add: every file already exists.')
     // GitHub ignores owners it cannot resolve, so placeholder teams own nothing (repo-setup F6): name the
     // GitHub owner of origin, or say the placeholders are still there.
@@ -1653,6 +1658,11 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
       const cfg = JSON.parse(fs.readFileSync(file, 'utf8'))
       const set = Object.entries(found).filter(([, v]) => v)
       if (copied.some(f => f.endsWith('/config.json'))) {
+        if (isDotnet(dir)) {
+          const strict = strictBuild(dir)
+          if (strict.ok) set[0][1] = STRICT_GATE
+          else console.log(`The gate runs the tests only: ${strict.findings ? `this code already has ${strict.findings} compiler or analyzer finding${strict.findings === 1 ? '' : 's'}` : 'the strict build could not run here'}. Once it is clean, a person makes the gate fail on new ones: sdlc gate-command "${STRICT_GATE}"`)
+        }
         fs.writeFileSync(file, JSON.stringify({ ...cfg, ...Object.fromEntries(set) }, null, 2) + '\n')
         console.log(`Checks set from what the repo holds: ${set.map(([k, v]) => `${k} "${v}"`).join(', ')}. A person can change them in ${relPath(dir, file)}.`)
       } else {

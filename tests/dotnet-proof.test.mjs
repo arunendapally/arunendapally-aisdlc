@@ -61,7 +61,7 @@ test('a new .NET repo gets its gate and its proof with nobody asked', () => {
   assert.equal(out.status, 0, out.out)
   assert.doesNotMatch(out.out, /No proof check is known/)
   const cfg = JSON.parse(fs.readFileSync(path.join(r.repo, '.ai-sdlc', 'config.json'), 'utf8'))
-  assert.equal(cfg.gateCommand, 'dotnet test')
+  assert.match(cfg.gateCommand, / && dotnet test --no-build$/)
   assert.match(cfg.proofCommand, /^dotnet test \{project\} --filter \{classes\}/)
 })
 

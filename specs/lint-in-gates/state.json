@@ -1,0 +1,32 @@
+{
+  "feature": "lint-in-gates",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-c4oed7",
+  "createdAt": "2026-12-25T08:55:36.363Z",
+  "stages": {
+    "1": {
+      "enteredAt": "2026-12-25T08:55:36.363Z",
+      "leftAt": "2026-12-25T08:58:01.291Z"
+    },
+    "4": {
+      "enteredAt": "2026-12-25T08:58:01.291Z"
+    }
+  },
+  "gates": {
+    "1": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T08:58:01.282Z",
+      "approvedAt": "2026-12-25T08:58:01.282Z",
+      "auto": true,
+      "fingerprint": "6bf37eb8e6330b12"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-25T08:58:01.291Z",
+  "revisions": {
+    "1": 1
+  }
+}
