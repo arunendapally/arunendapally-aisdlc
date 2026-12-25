@@ -1,0 +1,18 @@
+{
+  "feature": "program-text",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-1w8nz6",
+  "createdAt": "2026-12-25T17:53:03.523Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-25T17:53:03.523Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [
+    "bug"
+  ],
+  "updatedAt": "2026-12-25T17:53:03.525Z"
+}
