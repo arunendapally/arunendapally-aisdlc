@@ -1,0 +1,1 @@
+- **The pipeline closes the issues a merged PR names** (pipeline-closes-issues). GitHub ignores "Closes #n" when the workflow's token merges, even with permission to write issues, so the pipeline now closes them itself. Test in `tests/release-pipeline.test.mjs`.

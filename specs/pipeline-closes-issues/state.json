@@ -1,0 +1,86 @@
+{
+  "feature": "pipeline-closes-issues",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-b5cz2g",
+  "createdAt": "2026-12-25T06:57:34.342Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-25T06:57:34.342Z",
+      "leftAt": "2026-12-25T07:06:20.636Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-25T07:06:20.636Z",
+      "leftAt": "2026-12-25T07:11:18.575Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T07:06:20.421Z",
+      "approvedAt": "2026-12-25T07:06:20.421Z",
+      "auto": true,
+      "fingerprint": "4bde1f4fb2feb137"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T07:11:18.153Z",
+      "approvedAt": "2026-12-25T07:11:18.153Z",
+      "auto": true,
+      "fingerprint": "078c6685bddefc86"
+    }
+  },
+  "retries": {},
+  "kinds": [
+    "task"
+  ],
+  "updatedAt": "2026-12-25T07:11:18.575Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 575,
+      "at": "2026-12-25T07:06:19.096Z",
+      "tree": "d8dda7e348cd54fb",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 575,
+      "at": "2026-12-25T07:11:15.322Z",
+      "tree": "77a8ab6ebc92134d",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 575,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "7fdbf28a7cfa37918c95cfc8227df78c6c32fd9c",
+  "lastPacketHead": "d4dfe92",
+  "ledgerIds": [
+    "F1",
+    "F2"
+  ],
+  "sizeChecked": 9,
+  "riskTier": "high",
+  "reviewedSha": "d4dfe9208405c23b284a8478b48efd911d2248c1",
+  "reviewedFiles": [
+    ".github/scripts/pipeline.mjs",
+    ".github/workflows/pipeline.yml",
+    "changelog.d/pipeline-closes-issues.md",
+    "specs/pipeline-closes-issues/review-packet.md",
+    "specs/pipeline-closes-issues/review.md",
+    "specs/pipeline-closes-issues/state.json",
+    "specs/pipeline-closes-issues/task.md",
+    "tests/release-pipeline.test.mjs"
+  ],
+  "reviewedHashes": {
+    ".github/scripts/pipeline.mjs": "90ca05436e63d7c0",
+    ".github/workflows/pipeline.yml": "9815798fdcbdb5a9",
+    "changelog.d/pipeline-closes-issues.md": "bd17bc3d9debadd7",
+    "tests/release-pipeline.test.mjs": "6f7d75121f7c637c"
+  },
+  "closedAt": "2026-12-25T07:11:18.575Z"
+}

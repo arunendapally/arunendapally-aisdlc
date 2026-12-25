@@ -7,7 +7,7 @@ import http from 'node:http'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { plugin } from './helpers.mjs'
-import { decide, releaseProblem, EXPECTED } from '../.github/scripts/pipeline.mjs'
+import { closes, decide, releaseProblem, EXPECTED } from '../.github/scripts/pipeline.mjs'
 
 const REPO = 'acme/shop'
 const green = () => EXPECTED.map((name, id) => ({ id, name, status: 'completed', conclusion: 'success' }))
@@ -46,6 +46,12 @@ test('a version needs release notes and agent evals that did not get worse', () 
   assert.match(releaseProblem({ ...ok, evals: [] }), /did not run: a$/)
 })
 
+test('the issues a PR text says it closes, as GitHub reads it', () => {
+  assert.deepEqual(closes('Closes #8, fixes #9 and resolved: #10. See #11, encloses #12, closes #8.'), ['8', '9', '10'])
+  assert.deepEqual(closes('<!-- closes #1 --> `closes #2`\n```\ncloses #3\n```\ncloses #4abc'), [])
+  assert.deepEqual(closes(null), [])
+})
+
 // So a release PR is red before it merges, not after. v0.13.0 was published before the pipeline existed.
 test('the version in plugin.json has its notes and its agent eval run', () => {
   const tag = `v${readJson('.claude-plugin/plugin.json').version}`
@@ -55,7 +61,7 @@ test('the version in plugin.json has its notes and its agent eval run', () => {
 
 // A stand-in GitHub: PR 1 is behind main, 2 is green, 3 is red, 4 is behind too. PRs 5 and 6 are green, but 5's
 // branch got a new commit after the merge and an open PR builds on 6's.
-test('merge: one pass merges the green PRs at their judged commit, deletes a merged branch nobody needs and tells only the first PR in line to catch up', async () => {
+test('merge: one pass merges the green PRs at their judged commit, closes the issues it names, deletes a merged branch nobody needs and tells only the first PR in line to catch up', async () => {
   const calls = []
   let refuse = false
   const comments = { 1: [], 4: [] }
@@ -65,7 +71,7 @@ test('merge: one pass merges the green PRs at their judged commit, deletes a mer
       const route = req.url.replace(`/repos/${REPO}/`, '').replace(/\?.*/, '')
       if (req.method !== 'GET') calls.push([req.method, route, body && JSON.parse(body)])
       const n = route.match(/\d+/)?.[0]
-      const pr = i => ({ number: i, draft: false, base: { ref: 'main' }, head: { sha: `sha${i}`, ref: `fix/b${i}`, repo: { full_name: REPO } } })
+      const pr = i => ({ number: i, draft: false, body: i === 2 ? 'Closes #8, closes #9, closes #3.' : null, base: { ref: 'main' }, head: { sha: `sha${i}`, ref: `fix/b${i}`, repo: { full_name: REPO } } })
       const answer = route === 'pulls' ? [{ ...pr(7), base: { ref: 'fix/b6' } }, ...[6, 5, 4, 3, 2, 1].map(pr)]
         : route.startsWith('commits/') ? { check_runs: n === '3' ? green().map(r => ({ ...r, conclusion: 'failure' })) : green() }
         : route.startsWith('compare/') ? { behind_by: ['1', '4'].includes(n) ? 1 : 0 }
@@ -73,8 +79,9 @@ test('merge: one pass merges the green PRs at their judged commit, deletes a mer
         : route.endsWith('/comments') ? (req.method === 'POST' ? comments[n].push({ ...JSON.parse(body), created_at: new Date().toISOString() }) && {} : comments[n])
         : route.startsWith('git/ref/') ? { object: { sha: n === '5' ? 'newer' : pr(Number(n)).head.sha } }
         : route.endsWith('/merge') ? { merged: true } : pr(Number(n))
-      if (req.method === 'DELETE' && !refuse) res.writeHead(204).end()
-      else if (req.method === 'DELETE') res.writeHead(403).end('{"message":"no"}')
+      const change = ['DELETE', 'PATCH'].includes(req.method)
+      if (change && refuse) res.writeHead(403).end('{"message":"no"}')
+      else if (req.method === 'DELETE') res.writeHead(204).end()
       else res.end(JSON.stringify(answer))
     })
   })
@@ -89,12 +96,12 @@ test('merge: one pass merges the green PRs at their judged commit, deletes a mer
   try {
     const first = await run()
     assert.equal(first.status, 0, first.out)
-    assert.deepEqual(calls.map(c => c.slice(0, 2)), [['POST', 'issues/1/comments'], ['PUT', 'pulls/2/merge'], ['DELETE', 'git/refs/heads/fix/b2'], ['PUT', 'pulls/5/merge'], ['PUT', 'pulls/6/merge']])
+    assert.deepEqual(calls.map(c => c.slice(0, 2)), [['POST', 'issues/1/comments'], ['PUT', 'pulls/2/merge'], ['PATCH', 'issues/8'], ['PATCH', 'issues/9'], ['DELETE', 'git/refs/heads/fix/b2'], ['PUT', 'pulls/5/merge'], ['PUT', 'pulls/6/merge']])
     assert.deepEqual(calls[1][2], { sha: 'sha2', merge_method: 'squash' })
     refuse = true
     const second = await run()
     assert.equal(second.status, 0, second.out)
-    assert.match(second.out, /#2: branch kept[^]*#5: merge/, 'a failed delete does not stop the line')
+    assert.match(second.out, /#2: issue 8 not closed[^]*#2: branch kept[^]*#5: merge/, 'a failed close or delete does not stop the line')
     assert.deepEqual([comments[1].length, comments[4].length], [1, 0], 'said once per commit, and only to the first in line')
     comments[1][0].created_at = '2026-01-01T00:00:00Z'
     await run()

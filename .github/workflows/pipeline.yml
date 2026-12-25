@@ -13,7 +13,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  # Without it a merge does not close the issues its PR text says it closes.
+  # To close the issues a merged PR's text says it closes.
   issues: write
   checks: read
 concurrency:
