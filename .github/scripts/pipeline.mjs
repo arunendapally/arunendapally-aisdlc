@@ -37,7 +37,7 @@ const { GITHUB_TOKEN, GITHUB_REPOSITORY: REPO, GITHUB_API_URL } = process.env
 async function api(route, { method = 'GET', body, allow = [] } = {}) {
   const res = await fetch(`${GITHUB_API_URL}/repos/${REPO}/${route}`, { method, body: body && JSON.stringify(body),
     headers: { authorization: `Bearer ${GITHUB_TOKEN}`, accept: 'application/vnd.github+json' } })
-  const json = await res.json()
+  const json = res.status === 204 ? {} : await res.json()
   if (!res.ok && !allow.includes(res.status)) throw new Error(`${method} ${route}: ${res.status} ${json.message}`)
   return { status: res.status, json }
 }
@@ -52,10 +52,11 @@ async function all(route, pick = j => j) {
 
 async function merge() {
   let next = true
-  for (const { number, base } of (await all('pulls')).sort((a, b) => a.number - b.number)) {
+  const prs = await all('pulls')
+  for (const { number, base } of prs.sort((a, b) => a.number - b.number)) {
     if (base.ref !== 'main') continue
     const pr = (await api(`pulls/${number}`)).json
-    const { sha } = pr.head
+    const { sha, ref } = pr.head
     const { merge, why, tell } = decide({ pr, repo: REPO,
       runs: await all(`commits/${sha}/check-runs`, j => j.check_runs),
       files: (await all(`pulls/${number}/files`)).flatMap(f => [f.filename, f.previous_filename ?? '']),
@@ -65,6 +66,12 @@ async function merge() {
       // The commit that was judged is the only one that merges, and GitHub's own rules have the last word.
       const r = await api(`pulls/${number}/merge`, { method: 'PUT', body: { sha, merge_method: 'squash' }, allow: [405, 409] })
       if (r.status !== 200) console.log(`#${number}: GitHub refused: ${r.json.message}`)
+      // GitHub's own delete-on-merge setting skips a merge made with this token. A branch with a newer commit,
+      // or one that another open PR builds on, stays.
+      else if (!prs.some(p => p.base.ref === ref)) {
+        const branch = await api(`git/ref/heads/${ref}`, { allow: [404] })
+        if (branch.json.object?.sha === sha) await api(`git/refs/heads/${ref}`, { method: 'DELETE', allow: [404, 422] })
+      }
     } else if (tell && (next || why !== 'behind main')) {
       const mark = `<!-- pipeline ${sha} -->`
       const said = (await all(`issues/${number}/comments`)).find(c => c.body.includes(mark))

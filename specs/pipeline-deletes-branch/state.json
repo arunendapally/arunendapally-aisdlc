@@ -1,0 +1,18 @@
+{
+  "feature": "pipeline-deletes-branch",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-b5cz2g",
+  "createdAt": "2026-12-25T03:10:34.330Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-25T03:10:34.330Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [
+    "task"
+  ],
+  "updatedAt": "2026-12-25T03:10:34.330Z"
+}
