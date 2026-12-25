@@ -929,6 +929,15 @@ export function toolEnv(dir, from = process.env, cwd = dir) {
   return bin ? { ...env, [key]: `${bin}${path.delimiter}${env[key] ?? ''}` } : env
 }
 
+// Python files a build wrote and git ignores (hatch-vcs's _version.py): a new worktree lacks them, so its first
+// import fails for that reason alone. --directory keeps an ignored folder, such as .venv, as one entry.
+export function copyGenerated(from, to) {
+  for (const f of git('ls-files -o -i --exclude-standard --directory', from).split('\n').filter(f => f.endsWith('.py'))) {
+    if (!fs.existsSync(path.join(to, path.dirname(f))) || fs.existsSync(path.join(to, f))) continue
+    fs.copyFileSync(path.join(from, f), path.join(to, f))
+  }
+}
+
 export const isDotnet = dir => fs.readdirSync(dir).some(f => /\.(slnx?|csproj)$/.test(f))
 
 // The gate and proof checks a repo already has, from a fixed table, never from an agent's choice

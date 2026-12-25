@@ -54,6 +54,29 @@ test('the project\'s own virtual environment runs the checks, also from a worktr
   assert.equal(toolEnv(r.repo, {}).PYTHONPATH, undefined, 'the main checkout is left as it is')
 })
 
+test('a Python file the build wrote and git ignores is in the new worktree and in the proof\'s base copy', () => {
+  const r = makeRepo()
+  r.put('.gitignore', '_version.py\n.venv/\n')
+  r.put('src/pkgx/__init__.py', 'V = 1\n')
+  r.put('pyproject.toml', '[project]\nname = "pkgx"\n')
+  r.git('add', '-A')
+  r.git('commit', '-qm', 'base')
+  r.git('branch', '-f', 'main')
+  r.put('src/pkgx/_version.py', 'V = 1\n')
+  r.put('.venv/lib/x.py', '')
+  assert.equal(r.sdlc('worktree', 'task', 'bump').status, 0)
+  const wt = path.join(r.repo, '.claude', 'worktrees', 'bump')
+  assert.ok(fs.existsSync(path.join(wt, 'src/pkgx/_version.py')))
+  assert.ok(!fs.existsSync(path.join(wt, '.venv')))
+  // This test passes with the base code, so the proof must refuse it: a base without the file would fail and hide that.
+  r.put('specs/demo/acceptance.feature', 'Feature: demo\n\n  @AC-1 @R1\n  Scenario: x\n    Given a\n    When b\n    Then c\n')
+  r.put('tests/test_v.py', '# demo AC-1\n')
+  const check = 'node -e "process.exit(require(\'fs\').existsSync(\'src/pkgx/_version.py\') ? 0 : 1)" {files}'
+  const { ok, problems } = runProof(r.repo, { feature: 'demo', lane: 'light' }, {}, { ...loadConfig(r.repo), proofCommand: check })
+  assert.equal(ok, false)
+  assert.match(problems.join(), /passed against the base code/)
+})
+
 test('a stack init-repo does not know is said out loud, with what to set', () => {
   const r = fresh({ 'Cargo.toml': '[package]\nname = "x"\n' })
   const { out } = r.sdlc('init-repo')

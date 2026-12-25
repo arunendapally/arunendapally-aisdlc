@@ -14,7 +14,7 @@
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-25T12:54:58.192Z",
+  "updatedAt": "2026-12-25T12:58:01.272Z",
   "lastPacketHead": "b95686c",
   "ledgerIds": [
     "F1",
@@ -29,14 +29,14 @@
   "gateRuns": {
     "4": {
       "ok": true,
-      "count": 605,
-      "at": "2026-12-25T12:49:19.045Z",
-      "tree": "6f7dccd8cc7e53c5",
+      "count": 611,
+      "at": "2026-12-25T12:57:48.703Z",
+      "tree": "969c673c3b037648",
       "runs": 1,
       "runtime": "v22.24.0"
     }
   },
-  "baseline": 605,
+  "baseline": 611,
   "baselineRuntime": "v22.24.0",
   "proofBase": "8e521c8e522e1323e0dafce8fb84bebddd574d53",
   "proof": {
@@ -44,18 +44,18 @@
     "problems": [],
     "base": "8e521c8",
     "files": {
-      "tests/first-run-friction.test.mjs": "6cf61653b2442433"
+      "tests/first-run-friction.test.mjs": "42b05dc9c95b831b"
     },
     "acs": [
       "the repro"
     ],
     "perTest": false,
-    "at": "2026-12-25T12:51:18.937Z"
+    "at": "2026-12-25T12:58:01.256Z"
   },
   "lock": {
     "files": {
-      "tests/first-run-friction.test.mjs": "6cf61653b2442433"
+      "tests/first-run-friction.test.mjs": "42b05dc9c95b831b"
     },
-    "at": "2026-12-25T12:51:18.937Z"
+    "at": "2026-12-25T12:58:01.256Z"
   }
 }

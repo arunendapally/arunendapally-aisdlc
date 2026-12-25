@@ -11,7 +11,7 @@ import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
-import { STAGES, git, isFile, loadConfig, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc, stageSpec, shapeOf, LANES, toolEnv } from './lib.mjs'
+import { STAGES, git, isFile, loadConfig, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc, stageSpec, shapeOf, LANES, toolEnv, copyGenerated } from './lib.mjs'
 import { proveDotnet, judgeDotnet } from './dotnet.mjs'
 import { matrix } from './testmatrix.mjs'
 import { parseLedger } from './review.mjs'
@@ -178,6 +178,7 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
       fs.symlinkSync(path.join(dir, m), shared, 'junction')
       linked.push(shared)
     }
+    copyGenerated(dir, tree)
     const place = f => {
       fs.mkdirSync(path.dirname(path.join(tree, f)), { recursive: true })
       fs.copyFileSync(path.join(dir, f), path.join(tree, f))
