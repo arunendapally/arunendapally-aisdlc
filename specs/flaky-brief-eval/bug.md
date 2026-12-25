@@ -32,7 +32,7 @@ Removed, skipped or quarantined: none
 ## Pre-review
 
 Risk: medium, because it changes an agent's instructions and an eval that can hold back a release; no data, security or contract change
-Open findings: 2 (F1 minor, F2 nit)
+Open findings: 0 (F1 and F2 fixed)
 Look here first: agents/product-owner.md:15 (whether a short brief should keep every section, even if it runs over the length asked for), evals/agents/product-owner-writes-the-brief.json:8 (how strict the never check should be)
 Lenses run: correctness, simplicity, tests (one reviewer, one pass)
 Revert: git revert of the merge commit; no data to back out
