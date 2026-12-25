@@ -31,12 +31,18 @@ scripts/lib.mjs: the summary lines of vitest, jest, pytest, node, mocha, dotnet 
 
 Repro: tests/proof-real-repos.test.mjs red on the base (8e521c8), green here
 Real pip 26.3, setuptools and pytest on Python 3.13, flat layout: the honest test is refused by the base and proved here; a test the change does not matter to is still refused; a skipped one is refused as skipped
-Suite: see the gate run in the PR checks
+Suite: 602 passed, 0 failed, 0 skipped, and the golden evals (sdlc gate proof-real-repos)
 Removed, skipped or quarantined: none
 
 ## Pre-review
 
-Pending.
+Risk: medium, because it changes code (scripts/loop.mjs, scripts/lib.mjs) that decides whether a test is proved and how many tests passed, and touches no high-risk path
+Open findings: 0
+Look here first: scripts/loop.mjs:93 (the tests' folder goes first on Python's path in both runs: is there a layout where that hides a real module?), scripts/lib.mjs:619 (the shapes of a summary line that are added up)
+Lenses run: self-review (small change)
+Revert: git revert of the merge commit; no data to back out. A baseline recorded in between may be higher than the old count
+Checked mechanically: the 5 new tests are red on the base and green here; real pip, setuptools and pytest as above; lint clean; no new dependencies
+Could not check: see Not verified
 
 ## Not verified
 
