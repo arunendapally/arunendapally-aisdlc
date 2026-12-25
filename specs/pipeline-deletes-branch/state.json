@@ -1,0 +1,86 @@
+{
+  "feature": "pipeline-deletes-branch",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-b5cz2g",
+  "createdAt": "2026-12-25T03:10:34.330Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-25T03:10:34.330Z",
+      "leftAt": "2026-12-25T03:24:11.216Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-25T03:24:11.216Z",
+      "leftAt": "2026-12-25T03:36:51.424Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T03:24:10.960Z",
+      "approvedAt": "2026-12-25T03:24:10.960Z",
+      "auto": true,
+      "fingerprint": "da5ef3e8785b7d77"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T03:36:50.875Z",
+      "approvedAt": "2026-12-25T03:36:50.875Z",
+      "auto": true,
+      "fingerprint": "36bf68b10b4baad1"
+    }
+  },
+  "retries": {},
+  "kinds": [
+    "task"
+  ],
+  "updatedAt": "2026-12-25T03:36:51.424Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 556,
+      "at": "2026-12-25T03:24:09.352Z",
+      "tree": "a7f7ff8b83877ae2",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 574,
+      "at": "2026-12-25T03:36:47.710Z",
+      "tree": "e6213a54fbd179d1",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 574,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "94f98e6df50af3de21b665d82778d955d793b4c5",
+  "lastPacketHead": "9e5d726",
+  "ledgerIds": [
+    "F1",
+    "F2"
+  ],
+  "sizeChecked": 12,
+  "riskTier": "high",
+  "reviewedSha": "9e5d7261f5b76c7d71f23b2e61f42398391a5025",
+  "reviewedFiles": [
+    ".github/scripts/pipeline.mjs",
+    ".github/workflows/pipeline.yml",
+    "changelog.d/pipeline-deletes-branch.md",
+    "specs/pipeline-deletes-branch/review-packet.md",
+    "specs/pipeline-deletes-branch/review.md",
+    "specs/pipeline-deletes-branch/state.json",
+    "specs/pipeline-deletes-branch/task.md",
+    "tests/release-pipeline.test.mjs"
+  ],
+  "reviewedHashes": {
+    ".github/scripts/pipeline.mjs": "c5425f99d40c7709",
+    ".github/workflows/pipeline.yml": "df0ee87f25385523",
+    "changelog.d/pipeline-deletes-branch.md": "2f52c0030e888ae6",
+    "tests/release-pipeline.test.mjs": "43a5e2eb9377a6d6"
+  },
+  "closedAt": "2026-12-25T03:36:51.424Z"
+}
