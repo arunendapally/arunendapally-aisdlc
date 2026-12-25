@@ -28,9 +28,9 @@ A repo that adopts the plugin gets a gate that runs its tests and nothing else: 
 
 - R1. (must) A new .NET repo that is set up with the plugin fails its gate on any compiler or analyzer finding, before a test runs. Needs: nothing new.
 - R2. (must) Setting up a .NET repo gives it a readable list of its rules, each with the mistake it stops. Needs: nothing new.
-- R3. (must) A .NET repo whose code already has findings keeps a gate it can pass and is told how many findings there are. Needs: the result of one build.
+- R3. (must) A repo that does not pass one of these checks today keeps a gate it can pass and is told what failed. Needs: the result of one try of each check.
 - R4. (must) A rules file the repo already has is never changed. Needs: nothing new.
-- R5. (must) A repo that has its own lint or type check gets it in the proposed gate, before its tests. Needs: the checks the repo already declares.
+- R5. (must) A newly set up repo that has its own lint or type check gets it in its gate, before its tests. Needs: the checks the repo already declares.
 - R6. (should) A rule that stops the build in two gate runs or more of a piece of work is reported by the feedback loop, by rule name and count only. Needs: which rules stopped each gate run.
 
 ## Non-functional requirements
@@ -38,7 +38,7 @@ A repo that adopts the plugin gets a gate that runs its tests and nothing else: 
 - Performance: None, because the strict gate took 7.7 s on the catalog against 6.8 s for its tests alone.
 - Security and privacy: R6
 - Accessibility: None, because there is no screen.
-- Limits and quotas: None, because the check runs once at setup and is stopped after five minutes.
+- Limits and quotas: None, because each check is tried once at setup and is stopped after five minutes.
 
 ## Never
 

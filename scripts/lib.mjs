@@ -627,6 +627,8 @@ function harnessFiles(dir, cfg) {
   const scan = cmd => {
     for (const t of (cmd ?? '').split(/\s+/)) if (/^[\w./-]+\.(m?js|cjs|ts|py|sh|ps1)$/.test(t) && fs.existsSync(path.join(dir, t))) files.add(t.replace(/^\.\//, ''))
     for (const npm of (cmd ?? '').matchAll(/\bnpm\s+(?:run\s+)?([\w:-]+)/g)) {
+      // A linter names the files it checks: they are the change, not the harness.
+      if (/^(lint|type-?check)$/.test(npm[1])) continue
       try {
         scan(JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).scripts?.[npm[1]]?.replace(/\bnpm\b/g, ''))
       } catch { /* no readable package.json: nothing more to scan */ }

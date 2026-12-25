@@ -30,8 +30,8 @@ export function similar(a, b) {
   return shared >= 2 && shared / new Set([...x, ...y]).size >= 0.5
 }
 const PUBLIC_RULE = /^(CA|IDE|MA|MSTEST|NUnit|RCS|SA|VSTHRD|xUnit)\d{4}$|^@typescript-eslint\//
-// The rules that failed in a red gate's output: .NET analyzers, ESLint and Ruff. Compiler and package errors (CS, NU) are
-// left out: a test written before its code fails with those by design.
+// The rules that failed in a red gate's output: .NET analyzers, ESLint and Ruff. Compiler and package errors
+// (CS, NU) are left out: a test written before its code fails with those by design.
 export function brokenRules(out) {
   const found = [...out.matchAll(/: error (?!(?:CS|FS|BC|MSB|NU|NETSDK)\d)([A-Za-z]{2,8}\d{3,5}):|^\s+\d+:\d+\s+error\s.*\s{2}([@\w/-]+)$|^(?:\S+:\d+:\d+: )?([A-Z]{1,4}\d{3,4}) (?:\[\*\] )?\S/gm)]
   return [...new Set(found.map(m => m[1] ?? m[2] ?? m[3]))]

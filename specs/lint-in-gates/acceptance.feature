@@ -16,10 +16,10 @@ Feature: Code problems stop the build in repos that use the plugin
     Then its gate is the strict one
 
   @R3 @AC-3 @unit
-  Scenario: A .NET repo with findings keeps a gate it can pass
-    Given a .NET repo whose strict build reports 2 findings
+  Scenario: A repo that does not pass a check keeps a gate it can pass
+    Given a .NET repo whose strict build stops on "error CA1305"
     When it is set up with the plugin
-    Then its gate runs the tests only, and the setup says "already has 2 compiler or analyzer findings"
+    Then its gate runs the tests only, and the setup shows the "error CA1305" line
 
   @R4 @AC-4 @unit
   Scenario: A repo's own rules file is kept
@@ -30,7 +30,7 @@ Feature: Code problems stop the build in repos that use the plugin
   @R5 @AC-5 @unit
   Scenario: A repo's own checks run before its tests
     Given a repo whose scripts are lint, typecheck and test
-    When its gate is proposed
+    When it is set up with the plugin
     Then the gate is "npm run lint && npm run typecheck && npm test"
 
   @R6 @AC-6 @unit
