@@ -78,7 +78,7 @@ test('a Python file the build wrote and git ignores is in the new worktree and i
 })
 
 test('a stack init-repo does not know is said out loud, with what to set', () => {
-  const r = fresh({ 'Cargo.toml': '[package]\nname = "x"\n' })
+  const r = fresh({ Gemfile: '' })
   const { out } = r.sdlc('init-repo')
   assert.match(out, /No test command was found/)
   assert.match(out, /sdlc gate-command/)
