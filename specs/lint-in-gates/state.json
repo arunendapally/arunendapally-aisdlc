@@ -37,7 +37,7 @@
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-25T09:02:39.826Z",
+  "updatedAt": "2026-12-25T09:26:53.543Z",
   "revisions": {
     "1": 1
   },
@@ -49,9 +49,17 @@
       "tree": "99e798152aa6f077",
       "runs": 1,
       "runtime": "v22.24.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 597,
+      "at": "2026-12-25T09:24:21.448Z",
+      "tree": "7caadfa93bfb88d7",
+      "runs": 1,
+      "runtime": "v22.24.0"
     }
   },
-  "baseline": 596,
+  "baseline": 597,
   "baselineRuntime": "v22.24.0",
   "proofBase": "9f176a033da78cc3ea72034c160d8076d6b51489",
   "sizeChecked": 74,
@@ -80,5 +88,15 @@
     "at": "2026-12-25T09:02:38.555Z"
   },
   "lastPacketHead": "6255088",
-  "ledgerIds": []
+  "ledgerIds": [],
+  "conflicts": {
+    "AC-3": {
+      "status": "open",
+      "reason": "The locked test expects a finding count and an untried lint gate. The review showed that leaves a repo with old lint findings red from its first run, so R3 and R5 now say each check is tried once and a failing one stays out.",
+      "files": [
+        "tests/lint-in-gates.test.mjs"
+      ],
+      "at": "2026-12-25T09:26:53.539Z"
+    }
+  }
 }
