@@ -1,0 +1,22 @@
+is_global = true
+
+# The rules for good code in this repo, as checks the compiler runs. Read this before writing code: each
+# rule says the mistake it stops. Every .NET build shows a break as a warning; the gate fails on it.
+#
+# When a mistake is a kind an analyzer can catch, add its rule here with the reason:
+#   dotnet_diagnostic.<rule id>.severity = warning
+# All rules: https://learn.microsoft.com/dotnet/fundamentals/code-analysis/categories
+# Naming, layout and other taste are left out on purpose: a rule earns its place by catching bugs.
+
+# Wrong use of a call: a format string with a missing value, an exception that names no real parameter.
+dotnet_analyzer_diagnostic.category-Usage.severity = warning
+# Async and memory mistakes: a cancellation token that is not passed on.
+dotnet_analyzer_diagnostic.category-Reliability.severity = warning
+# Known weak or unsafe calls: broken hashes and ciphers, unsafe deserialisers.
+dotnet_analyzer_diagnostic.category-Security.severity = warning
+# A type that holds something to close, and never closes it.
+dotnet_diagnostic.CA1001.severity = warning
+# "1.5" reads as 15 on a machine set to another country: say which culture a number or date is in.
+dotnet_diagnostic.CA1305.severity = warning
+# A result that is thrown away: text.Trim() on its own line changes nothing.
+dotnet_diagnostic.CA1806.severity = warning

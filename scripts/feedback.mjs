@@ -1,7 +1,7 @@
 // The feedback loop (feedback-loop): a run that ends a piece of work (ship, merged, assess) files the friction
 // it met on the issues of feedbackRepo, deduped: a finding already open is a comment, never a second issue.
 // It never fails the run. Off until a person sets feedbackRepo, except in the plugin's own repo. Filed to
-// another repo, it sends guard names, stages and counts only: never command text, goals, rejection words,
+// another repo, it sends guard names, public lint rule names, stages and counts only: never command text, goals, rejection words,
 // paths, MCP server names, the repo or the feature. Notes go as the agent wrote them.
 import fs from 'node:fs'
 import os from 'node:os'
@@ -28,6 +28,13 @@ export function similar(a, b) {
   const [x, y] = [words(a), words(b)]
   const shared = [...x].filter(w => y.has(w)).length
   return shared >= 2 && shared / new Set([...x, ...y]).size >= 0.5
+}
+const PUBLIC_RULE = /^(CA|IDE|MA|MSTEST|NUnit|RCS|SA|VSTHRD|xUnit)\d{4}$|^@typescript-eslint\//
+// The rules that failed in a red gate's output: .NET analyzers, ESLint and Ruff. Compiler and package errors
+// (CS, NU) are left out: a test written before its code fails with those by design.
+export function brokenRules(out) {
+  const found = [...out.matchAll(/: error (?!(?:CS|FS|BC|MSB|NU|NETSDK)\d)([A-Za-z]{2,8}\d{3,5}):|^\s+\d+:\d+\s+error\s.*\s{2}([@\w/-]+)$|^(?:\S+:\d+:\d+: )?([A-Z]{1,4}\d{3,4}) (?:\[\*\] )?\S/gm)]
+  return [...new Set(found.map(m => m[1] ?? m[2] ?? m[3]))]
 }
 const slug = (text, n = 48) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, n)
 const times = n => `${n} time${n === 1 ? '' : 's'}`
@@ -63,6 +70,14 @@ export function collectFriction(dir, { since, features = [], notes = [], detail 
   for (const [verb, list] of group(events.filter(e => TYPED.includes(e.event)), e => e.event)) {
     findings.push({ key: `typed:${verb}`, title: `A person had to type the "${verb}" line`, lines: [
       `A person typed "${verb}" ${times(list.length)}. Could evidence decide it instead? A gate uses evidence, and asks a person only when none exists.`] })
+  }
+  // Lint rules that stopped the build in two gate runs or more: once is the rule doing its job, again is a lesson.
+  // A team's own rule can name the company, so only the public analyzers' names leave the repo.
+  const hits = [...group(events.filter(e => e.event === 'lint').flatMap(e => e.rules), r => r)].filter(([r, l]) => l.length > 1 && (detail || PUBLIC_RULE.test(r))).sort((a, b) => b[1].length - a[1].length)
+  if (hits.length) {
+    findings.push({ key: 'lint', title: 'Lint rules keep stopping the build', lines: [
+      ...hits.slice(0, 10).map(([r, l]) => `${r} stopped the build in ${l.length} gate runs.`),
+      'Tell agents about the mistake before they write code, or drop the rule if it is a false alarm.'] })
   }
   for (const s of features.filter(s => !reported.has(s.feature))) {
     for (const [key, n] of Object.entries(s.retries ?? {}).filter(([, n]) => n > cfg.retryCap)) {
