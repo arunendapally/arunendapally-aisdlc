@@ -1,20 +1,42 @@
 {
   "feature": "command-line-reading",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/command-line-reading-179816816720049",
   "createdAt": "2026-12-25T03:09:27.575Z",
   "stages": {
     "4": {
-      "enteredAt": "2026-12-25T03:09:27.575Z"
+      "enteredAt": "2026-12-25T03:09:27.575Z",
+      "leftAt": "2026-12-25T03:14:51.198Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-25T03:14:51.198Z",
+      "leftAt": "2026-12-25T03:14:53.451Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T03:14:51.037Z",
+      "approvedAt": "2026-12-25T03:14:51.037Z",
+      "auto": true,
+      "fingerprint": "3509cb2f24a3dd95"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T03:14:53.126Z",
+      "approvedAt": "2026-12-25T03:14:53.126Z",
+      "auto": true,
+      "fingerprint": "3509cb2f24a3dd95"
+    }
+  },
   "retries": {},
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-25T03:12:07.645Z",
+  "updatedAt": "2026-12-25T03:14:53.451Z",
   "proof": {
     "ok": true,
     "problems": [],
@@ -38,7 +60,7 @@
     "4": {
       "ok": true,
       "count": 562,
-      "at": "2026-12-25T03:12:06.578Z",
+      "at": "2026-12-25T03:14:49.879Z",
       "tree": "bbe1f4bbe59fdda3",
       "runs": 1,
       "runtime": "v22.24.0"
@@ -47,11 +69,29 @@
   "baseline": 562,
   "baselineRuntime": "v22.24.0",
   "proofBase": "94f98e6df50af3de21b665d82778d955d793b4c5",
-  "lastPacketHead": "94f98e6",
+  "lastPacketHead": "506ed73",
   "ledgerIds": [
     "F1",
     "F2",
     "F3",
     "F4"
-  ]
+  ],
+  "sizeChecked": 195,
+  "riskTier": "high",
+  "reviewedSha": "506ed738101e284fb0f4b050ceba7a9b744282ad",
+  "reviewedFiles": [
+    "changelog.d/command-line-reading.md",
+    "scripts/segments.mjs",
+    "specs/command-line-reading/bug.md",
+    "specs/command-line-reading/review-packet.md",
+    "specs/command-line-reading/review.md",
+    "specs/command-line-reading/state.json",
+    "tests/command-line-reading.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/command-line-reading.md": "1e76001d25fb1ef7",
+    "scripts/segments.mjs": "0b451233a76356d5",
+    "tests/command-line-reading.test.mjs": "f2500470060e2d13"
+  },
+  "closedAt": "2026-12-25T03:14:53.451Z"
 }
