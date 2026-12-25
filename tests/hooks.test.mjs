@@ -40,7 +40,7 @@ beforeEach(() => {
   g('checkout', '-b', 'feature/demo')
   // ADR-0007: a named Define and Design owner keeps the person's path these tests pin.
   fs.mkdirSync(path.join(repo, '.ai-sdlc'), { recursive: true })
-  fs.writeFileSync(path.join(repo, '.ai-sdlc', 'config.json'), JSON.stringify({ gateOwners: { 1: ['Test Human'], 3: ['Test Human'] } }))
+  fs.writeFileSync(path.join(repo, '.ai-sdlc', 'config.json'), JSON.stringify({ gateOwners: { 1: ['Test Human'], 3: ['Test Human'] }, bannedText: ['\u2014'] }))
 })
 
 test('bash guard blocks the dangerous commands and allows normal work', () => {
