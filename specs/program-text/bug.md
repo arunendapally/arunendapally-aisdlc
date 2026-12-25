@@ -27,7 +27,7 @@ scripts/hooks/pre-tool.mjs: the human-action and production checks skip such a p
 ## Test results
 
 Repro: tests/program-text.test.mjs red on the base, green here
-GATELINE
+Suite: 632 passed, 0 failed, 0 skipped, and the golden evals (sdlc gate program-text)
 Removed, skipped or quarantined: none
 
 ## Pre-review
