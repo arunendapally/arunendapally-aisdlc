@@ -30,8 +30,9 @@ const say = msg => {
 
 // A human typed something, so a session held after repeated denials may act again (ADR-0004). A relay, a
 // system wake or a GitHub event is not a person, so it releases nothing (relay-hold).
-// One repo that cannot be written never stops the others, or a pause after it: the ones that failed come back.
-const each = fn => repos.filter(repo => { try { fn(repo) } catch { return true } return false })
+// One repo that cannot be written never stops the others, or a pause after it.
+const each = fn => { for (const repo of repos) try { fn(repo) } catch { /* the next one */ } }
+const notSet = (name, on) => repos.filter(repo => flagFiles(repo, name).some(f => fs.existsSync(f)) !== on)
 each(repo => {
   const denialsFile = runtimePath(repo, 'denials.json')
   if (!fs.existsSync(denialsFile) || !fromPerson(text)) return
@@ -141,10 +142,12 @@ if (verb === 'autonomy') {
   const [file] = flagFiles(dir, 'AUTONOMY')
   const reason = `${stageText ?? ''}${note}`.trim()
   if (feature === 'off') {
-    for (const repo of repos) {
+    each(repo => {
       clearFlag(repo, 'AUTONOMY')
       audit(repo, { event: 'autonomy-off', by: who })
-    }
+    })
+    const left = notSet('AUTONOMY', false)
+    if (left.length) say(`Autonomy is STILL ON in ${left.join(', ')}: its .ai-sdlc/AUTONOMY could not be removed. Tell the person.`)
     say(`${who} took autonomy back: every gate waits for its human owner again.`)
   }
   if (feature !== 'on' || !reason) say('Autonomy needs a reason: sdlc autonomy on <why this repo can run without a person at its gates>, or sdlc autonomy off. Nothing recorded.')
@@ -165,7 +168,7 @@ const flags = {
 if (flags[verb]) {
   const [name, on, msg] = flags[verb]
   // The kill switch covers every repo the session works in, and every worktree of each.
-  const failed = each(repo => {
+  each(repo => {
     const [flagFile] = flagFiles(repo, name)
     fs.mkdirSync(path.dirname(flagFile), { recursive: true })
     if (on) fs.writeFileSync(flagFile, `${who} ${new Date().toISOString()} ${feature ?? ''} ${note}\n`)
@@ -174,7 +177,9 @@ if (flags[verb]) {
   })
   // One an older version set in the folder above the repos.
   if (!on) fs.rmSync(path.join(input.cwd ?? dir, '.ai-sdlc', name), { force: true })
-  say(`${who} ${msg}${failed.length ? ` It could not be fully recorded in ${failed.join(', ')}: tell the person.` : ''}`)
+  const left = notSet(name, on)
+  if (left.length) say(`"sdlc ${verb}" did NOT take hold in ${left.join(', ')}: .ai-sdlc/${name} there could not be changed. Tell the person.`)
+  say(`${who} ${msg}`)
 }
 
 const state = feature && readState(dir, feature)

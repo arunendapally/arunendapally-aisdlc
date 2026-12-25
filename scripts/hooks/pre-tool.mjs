@@ -181,13 +181,25 @@ const file = WRITES.includes(tool) ? path.resolve(dir, ti.file_path ?? ti.notebo
 if (file && /[\\/]\.git[\\/]ai-sdlc([\\/]|$)/i.test(file)) deny(`${file} is the plugin's own state (what people asked for, denials). Agents cannot write it.`, 'guardrail-file')
 // Claude's settings, in the home folder too: a loosened permission takes effect before any review.
 if (file && /[\\/]\.claude[\\/]settings[^\\/]*\.json$/i.test(file)) deny(`${file} is Claude's own settings. Agents cannot change their own limits.`, 'guardrail-file')
+// Where the file is on disk: a folder on the way may be a link.
+const real = p => {
+  let there = p
+  while (!fs.existsSync(there) && path.dirname(there) !== there) there = path.dirname(there)
+  return path.join(fs.realpathSync(there), path.relative(there, p))
+}
+// Every repo a file is in answers for it: one made inside a guarded folder takes nothing from the one around it.
+const owners = []
 if (file) {
-  const other = repoAt(path.dirname(file))
-  const governed = other && [path.join(other, 'specs'), path.join(other, '.ai-sdlc'), configFile(other)].some(f => fs.existsSync(f))
-  if (!governed && outside(file)) process.exit(0)
-  if (governed && path.resolve(other) !== path.resolve(dir)) at = dir = other
-  cfg = loadConfig(dir)
-  if (isPaused(dir)) deny(`${dir} is paused by a human (.ai-sdlc/PAUSED). Stop and wait for "sdlc resume".`, 'paused')
+  for (let o = repoAt(path.dirname(file)); o; o = path.dirname(o) !== o && repoAt(path.dirname(o))) {
+    if ([path.join(o, 'specs'), path.join(o, '.ai-sdlc'), configFile(o)].some(f => fs.existsSync(f))) owners.push(o)
+  }
+  if (outside(file)) {
+    if (!owners.length) process.exit(0)
+    at = dir = owners[0]
+    cfg = loadConfig(dir)
+  }
+  const paused = [dir, ...owners].find(isPaused)
+  if (paused) deny(`${paused} is paused by a human (.ai-sdlc/PAUSED). Stop and wait for "sdlc resume".`, 'paused')
 }
 const cd = (tool === 'Bash' || tool === 'PowerShell') && (ti.command ?? '').match(/^\s*(?:cd|Set-Location)\s+(?:-Path\s+)?(?:"([^"]+)"|'([^']+)'|([^\s;&|]+))\s*(?:&&|;)/i)
 if (cd) {
@@ -507,16 +519,20 @@ if (tool === 'Bash' || tool === 'PowerShell') {
 
 if (!WRITES.includes(tool)) process.exit(0)
 
-const rel = relPath(dir, file).toLowerCase()
 const content = [ti.content, ti.new_string, ...(ti.edits ?? []).map(e => e.new_string), ti.new_source].filter(Boolean).join('\n')
 
-if (rel.startsWith('..')) process.exit(0)
+const views = [[dir, cfg, file], [real(dir), cfg, real(file)], ...owners.map(o => [real(o), loadConfig(o), real(file)])]
+  .map(([d, c, f]) => [relPath(d, f).toLowerCase(), c]).filter(([r]) => !r.startsWith('..'))
+if (!views.length) process.exit(0)
+const [[rel]] = views
 // What a PR can undo is the PR's to judge (guard-permissions, ADR-0010): the order of artefacts, code before
 // Build, a bug's scope, a locked test, a skipped test, CI and high-risk paths. The last two are Claude Code
 // "ask" rules that sdlc init-repo writes; the proof's file hashes, the test floor and the review catch the rest.
-if (denied(rel, cfg) || matches(rel, [`${cfg.specsDir}/*/state.json`])) deny(`${rel} is a guardrail or secrets file. Agents cannot change their own limits.`, 'guardrail-file')
+for (const [r, c] of views) {
+  if (denied(r, c) || matches(r, [`${c.specsDir}/*/state.json`])) deny(`${r} is a guardrail or secrets file. Agents cannot change their own limits.`, 'guardrail-file')
+  const banned = matches(r, c.bannedTextPaths) && c.bannedText.find(t => content.includes(t))
+  if (banned) deny(`The new content of ${r} contains banned text "${banned}" (house style). Recast the sentence.`, 'house-style')
+}
 if (SECRET.test(content)) deny(`The new content of ${rel} looks like a secret. Use the secret store and reference it by name.`, 'secret')
-const banned = matches(rel, cfg.bannedTextPaths) && cfg.bannedText.find(t => content.includes(t))
-if (banned) deny(`The new content of ${rel} contains banned text "${banned}" (house style). Recast the sentence.`, 'house-style')
 if (/\b(it|describe|test)\.only\(/.test(content)) deny(`${rel}: a focused test (.only) silently skips the rest of the suite.`, 'focused-test')
 process.exit(0)

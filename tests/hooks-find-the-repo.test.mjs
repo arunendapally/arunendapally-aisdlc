@@ -64,6 +64,19 @@ test('above the repo, the Write tool cannot change what a person sets for it', (
   for (const f of ['.ai-sdlc/AUTONOMY', 'specs/x/state.json']) assert.equal(t.tool(t.repo, 'Write', { file_path: path.join(tree, f), content: '{}' }).permissionDecision, 'deny', `${f} in a worktree inside the repo`)
 })
 
+test('a repo made inside a guarded folder, or a linked folder on the way, opens nothing', () => {
+  const t = thread()
+  const write = (cwd, f) => t.tool(cwd, 'Write', { file_path: f, content: '{}' }).permissionDecision
+  for (const d of ['.ai-sdlc', 'specs/demo']) {
+    fs.mkdirSync(path.join(t.repo, d, 'specs'), { recursive: true })
+    execFileSync('git', ['init', '-q', path.join(t.repo, d)])
+  }
+  for (const f of ['.ai-sdlc/AUTONOMY', 'specs/demo/state.json']) for (const cwd of [t.repo, t.above]) assert.equal(write(cwd, path.join(t.repo, f)), 'deny', `${f} from ${cwd}`)
+  const link = `${t.above}-link`
+  fs.symlinkSync(t.above, link, 'junction')
+  for (const f of ['.env', '.ai-sdlc/AUTONOMY']) for (const cwd of [link, path.join(link, 'shop')]) assert.equal(write(cwd, path.join(link, 'shop', f)), 'deny', `${f} from ${cwd}`)
+})
+
 test('above two repos, a pause covers both, and a line meant for one is not guessed', () => {
   const t = thread()
   const other = t.clone('blog')
@@ -81,8 +94,15 @@ test('above two repos, a pause covers both, and a line meant for one is not gues
   // One repo whose store is broken never stops the pause from reaching the other.
   fs.rmSync(path.join(other, '.git', 'ai-sdlc'), { recursive: true, force: true })
   fs.writeFileSync(path.join(other, '.git', 'ai-sdlc'), '')
-  assert.match(t.say(t.above, 'sdlc pause').additionalContext, /could not be fully recorded in \S*blog/)
+  t.say(t.repo, 'sdlc autonomy on a test repo')
+  t.say(t.above, 'sdlc autonomy off')
+  assert.notEqual(autonomy(t.repo)?.reason, 'a test repo')
+  assert.match(t.say(t.above, 'sdlc pause').additionalContext, /paused all agents/)
   assert.ok(isPaused(t.repo) && isPaused(other))
+  t.say(t.above, 'sdlc resume')
+  fs.renameSync(path.join(other, '.ai-sdlc'), path.join(other, 'moved'))
+  fs.writeFileSync(path.join(other, '.ai-sdlc'), '')
+  assert.match(t.say(other, 'sdlc pause').additionalContext, /did NOT take hold in \S*blog/)
 })
 
 test('a pause an older version set above the repo still holds, and a resume lifts it', () => {
