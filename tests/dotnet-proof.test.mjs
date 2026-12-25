@@ -13,7 +13,8 @@ import { classFilter, judgeDotnet, needs, readTrx } from '../scripts/dotnet.mjs'
 const FAKE = `const fs = require('fs'), path = require('path')
 const [, project, , filter, , , , out] = process.argv.slice(2)
 const dir = path.dirname(path.resolve(project))
-const sources = fs.readdirSync(dir).filter(f => f.endsWith('.cs')).map(f => [path.join(dir, f), fs.readFileSync(path.join(dir, f), 'utf8')])
+const refs = [...fs.readFileSync(project, 'utf8').matchAll(/Include="(.+?)"/g)].map(m => path.dirname(path.join(dir, m[1])))
+const sources = [dir, ...refs].flatMap(d => fs.readdirSync(d).filter(f => f.endsWith('.cs')).map(f => [path.join(d, f), fs.readFileSync(path.join(d, f), 'utf8')]))
 const broken = sources.filter(([, t]) => [...t.matchAll(/\\/\\/ uses (\\S+)/g)].some(m => !fs.existsSync(m[1])))
 for (const [f] of broken) console.log(f + '(3,5): error CS0246: The type could not be found')
 if (broken.length) process.exit(1)
@@ -36,7 +37,7 @@ function shop(work, proof = {}) {
   r.git('commit', '-q', '-m', 'the shop')
   r.git('checkout', '-q', 'feature/demo')
   r.git('merge', '-q', 'main')
-  for (const [f, text] of Object.entries(work)) r.put(f, text)
+  for (const [f, text] of Object.entries(work)) text === null ? fs.rmSync(path.join(r.repo, f)) : r.put(f, text)
   const bin = path.join(r.repo, '..', `bin-${path.basename(r.repo)}`)
   fs.mkdirSync(bin)
   fs.writeFileSync(path.join(bin, 'fake.cjs'), FAKE)
@@ -89,10 +90,44 @@ test('a test that does not compile on the base code proves its own file only', (
   assert.equal(shop(work).result.ok, true)
 })
 
+test('a project file the test does not use proves nothing for it', () => {
+  const { result } = shop({
+    'specs/demo/acceptance.feature': feature(1),
+    'src/Cart.cs': 'cart',
+    'tests/Shop.Tests/CartTests.cs': cs('CartTests', '    private record Row(int A);', 'foreach (var record in rows)', '// uses src/Cart.cs'),
+    'tests/Shop.Tests/OldTests.cs': cs('OldTests', '// demo', '    private record Row(int A);', 'foreach (var row in rows)', '// test "AC-1 is healthy" src/Old.cs health'),
+  })
+  assert.match(result.problems[0], /^AC-1: its tests passed against the base code/)
+})
+
+test('a helper project comes with the tests that use it, and a product named Contest does not', () => {
+  const work = (ref, folder) => ({
+    'specs/demo/acceptance.feature': feature(1),
+    'src/Cart.cs': 'cart',
+    'tests/Shop.Tests/Shop.Tests.csproj': `<ProjectReference Include="${ref}" />`,
+    'tests/Shop.Tests/CartTests.cs': cs('CartTests', '// demo', 'Fake fake;', '// test "AC-1 adds" src/Cart.cs cart'),
+    [`${folder}/Fake.cs`]: 'public class Fake { }\n// uses src/Cart.cs\n',
+    [`${folder}/Unused.cs`]: 'public class Unused { }\n',
+    [`${folder}/Any.csproj`]: '<Project />',
+  })
+  assert.deepEqual(shop(work('../TestSupport/Any.csproj', 'tests/TestSupport')).result.problems, [])
+  // On the base the Contest folder is missing, so the stand-in stops for a reason that is not the tests' own.
+  assert.match(shop(work('../../src/Contest/Any.csproj', 'src/Contest')).result.problems[0], /stopped before any test ran/)
+})
+
+test('build settings come with the tests, and a file this branch deleted is not there', () => {
+  const spec = { 'specs/demo/acceptance.feature': feature(1) }
+  const file = 'tests/Shop.Tests/CartTests.cs'
+  const settings = shop({ ...spec, 'Directory.Packages.props': 'cart', [file]: cs('CartTests', '// demo', '// uses Directory.Packages.props', '// test "AC-1 adds" src/Old.cs health') })
+  assert.match(settings.result.problems[0], /passed against the base code/)
+  const deleted = shop({ ...spec, 'src/Old.cs': null, [file]: cs('CartTests', '// demo', '// test "AC-1 adds" src/Old.cs health') })
+  assert.match(deleted.result.problems[0], /no passing run on this branch/)
+})
+
 test('tests that fail, or that dotnet test does not run, on this branch prove nothing', () => {
   const spec = { 'specs/demo/acceptance.feature': feature(1) }
   const file = 'tests/Shop.Tests/CartTests.cs'
-  assert.match(shop({ ...spec, [file]: cs('CartTests', '// demo', '// test "AC-1 adds" src/Cart.cs cart') }).result.problems[0], /no passing run on this branch/)
+  assert.match(shop({ ...spec, [file]: cs('CartTests', '// demo', '// test "AC-1 is healthy" src/Old.cs health', '// test "AC-1 adds" src/Cart.cs cart') }).result.problems[0], /no passing run on this branch/)
   assert.match(shop({ ...spec, [file]: cs('CartTests', '// demo AC-1') }).result.problems[0], /ran none of its tests/)
   assert.match(shop({ ...spec, 'tests/unit/CartTests.cs': cs('CartTests', '// demo AC-1') }).result.problems[0], /is in no \.csproj project/)
 })
@@ -106,15 +141,19 @@ test('a repro named with --files is proved the same way', () => {
 
 test('a base run that stops for any other reason than the code under test is not red', () => {
   const kept = ['tests/Shop.Tests/CartTests.cs']
-  const verdict = output => judgeDotnet('AC-1', { cases: [], output, status: 1 }, kept).red
+  const verdict = output => judgeDotnet('AC-1', { green: { cases: [{ name: 'AC-1 adds', passed: true }] }, base: { cases: [], output }, kept }).red
   assert.equal(verdict('/t/tests/Shop.Tests/CartTests.cs(9,5): error CS0246: no Cart [/t/x.csproj]'), true)
   assert.equal(verdict('C:\\t\\tests\\Shop.Tests\\CartTests.cs(9,5): error CS0246: no Cart [C:\\t\\x.csproj]'), true)
   assert.equal(verdict('/t/src/Old.cs(9,5): error CS1002: ; expected [/t/x.csproj]'), false, 'the base code itself is broken')
   assert.equal(verdict('/t/x.csproj : error NU1101: Unable to find package Moq'), false, 'a missing package')
   assert.equal(verdict('dotnet: not found'), false)
-  const named = [{ name: 'AC_1_adds', red: false }, { name: 'AC_10_removes', red: true }]
-  assert.equal(judgeDotnet('AC-1', { cases: named, output: '' }, kept).red, false, 'AC_10 does not count for AC-1')
-  assert.equal(judgeDotnet('AC-10', { cases: named, output: '' }, kept).red, true)
+  const both = red => ({ cases: [{ name: 'AC_1_adds', passed: true, red: false }, { name: 'AC_10_removes', passed: !red, red }], output: '' })
+  const judged = ac => judgeDotnet(ac, { green: both(false), base: both(true), kept })
+  assert.equal(judged('AC-1').red, false, 'AC_10 does not count for AC-1')
+  assert.equal(judged('AC-10').red, true)
+  assert.match(judged('AC-2').why, /no test that passes on this branch names it/, 'a category or a comment is not in the results')
+  const skipped = { cases: [{ name: 'AC-1 adds', passed: false, red: false }, { name: 'AC-2 other', passed: true, red: false }], output: '' }
+  assert.equal(judgeDotnet('AC-1', { green: skipped, base: { cases: [], output: '/t/tests/Shop.Tests/CartTests.cs(9,5): error CS0246: x' }, kept }).red, false, 'a skipped test proves nothing')
 })
 
 test('reading C#: the classes to run, the project files a test uses, and the results', () => {

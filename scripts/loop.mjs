@@ -131,7 +131,7 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
     const { problems, runs } = proveDotnet(dir, base, files, cfg.proofCommand)
     if (problems) return { ok: false, problems }
     return finish(acs.map(ac => {
-      const mine = testsOf(ac).map(f => judgeDotnet(ac, runs[f].base, runs[f].kept))
+      const mine = testsOf(ac).map(f => judgeDotnet(ac, runs[f]))
       return mine.find(v => v.red) ?? mine[0]
     }), !opts.files && Object.values(runs).every(r => r.base.cases.length))
   }
