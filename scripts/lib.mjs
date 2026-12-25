@@ -144,7 +144,7 @@ export const DEFAULT_CONFIG = {
   // The branch a new piece of work gets (branch-convention): {slug} is its name, {ticket} the tracker id
   // from --ticket or --issue, dropped with its separator when there is none. A repo sets its own.
   branchNames: { full: 'feature/{ticket}-{slug}', light: 'feature/{ticket}-{slug}', bug: 'bugfix/{ticket}-{slug}', task: 'chore/{ticket}-{slug}', hotfix: 'hotfix/{ticket}-{slug}' },
-  denyPaths: ['.ai-sdlc/**', '.git/ai-sdlc/**','.claude/settings*.json', '**/.env', '**/.env.*', '**/*.pem', '**/*.key', '**/id_rsa*', '**/*.tfstate', '**/*.tfstate.*'],
+  denyPaths: ['.ai-sdlc/**', '.git/ai-sdlc/**','**/.claude/settings*.json', '**/.env', '**/.env.*', '**/*.pem', '**/*.key', '**/id_rsa*', '**/*.tfstate', '**/*.tfstate.*'],
   askPaths: ['.github/workflows/**', '.github/CODEOWNERS', 'CODEOWNERS', '.claude/agents/**', '.claude/hooks/**', '.mcp.json'],
   highRiskPaths: ['**/auth/**', '**/payments/**', '**/migrations/**', 'infra/**', 'terraform/**'],
   deployPatterns: ['vercel\\b.*(--prod|--target[= ]production|\\bpromote\\b|\\balias\\b)', 'terraform\\s+apply', 'netlify\\s+deploy\\b.*--prod', 'fly(ctl)?\\s+deploy\\b',
@@ -817,6 +817,15 @@ export function matches(rel, globs) {
   return globs.some(g => globToRegex(g).test(rel))
 }
 
+// Suffixes of an env file that holds no secret: the template every repo commits.
+export const ENV_TEMPLATE = 'example|sample|template|dist'
+
+// A path the config denies. The default env glob does not cover a template; a glob a repo adds itself does.
+export function denied(rel, cfg) {
+  const template = new RegExp(`(^|/)\\.env\\.([\\w-]+\\.)*(${ENV_TEMPLATE})$`, 'i').test(rel)
+  return matches(rel, template ? cfg.denyPaths.filter(g => g !== '**/.env.*') : cfg.denyPaths)
+}
+
 export function relPath(dir, file) {
   return path.relative(dir, path.resolve(dir, file)).split(path.sep).join('/')
 }
@@ -846,8 +855,9 @@ export function unescapeXml(s) {
     .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
 }
 
-// Shapes of a secret: a line that holds one is never kept or finished with.
-export const SECRET = /(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|sk-[A-Za-z0-9_-]{32,})/
+// Shapes of a secret: a line that holds one is never written, kept or finished with. An sk- key starts a word
+// (also after an escape: \n, %3D) and holds a digit, so a slug with "risk-" in it is not one.
+export const SECRET = /(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|xox[baprs]-[A-Za-z0-9-]{10,}|(?<=^|[^A-Za-z0-9]|\\[nrt]|%[0-9A-Fa-f]{2})sk-(?=[\w-]{0,99}\d)[\w-]{32,})/
 
 // The last requests people made in this repo, newest first, in their own words (request-as-intent). The
 // prompt hook writes them: a person's own message, or a message of theirs the server copied into a

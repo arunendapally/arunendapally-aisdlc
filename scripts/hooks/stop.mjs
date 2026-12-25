@@ -2,7 +2,7 @@
 // checked, so text that was already there is left alone. House style is checked when a file is written.
 import fs from 'node:fs'
 import path from 'node:path'
-import { root, git, readStdin, configFile, loadConfig, listFeatures, runtimePath, baseCommit, SECRET } from '../lib.mjs'
+import { root, git, isFile, readStdin, configFile, loadConfig, listFeatures, runtimePath, baseCommit, SECRET } from '../lib.mjs'
 
 const input = readStdin()
 if (input.stop_hook_active) process.exit(0)
@@ -10,14 +10,20 @@ const dir = root(input.cwd)
 
 const added = []
 let file = ''
+// -z gives each name as it is: git quotes one with a tab or a quote in it otherwise.
+const names = args => git(`${args} -z`, dir).split('\0').filter(Boolean)
+const untracked = names('ls-files --others --exclude-standard')
 for (const line of git('diff -U0 --no-color HEAD', dir).split('\n')) {
   if (line.startsWith('+++ ')) file = line.slice(6)
   else if (line.startsWith('+') && !line.startsWith('+++')) added.push([file, line.slice(1)])
 }
-for (const f of git('ls-files --others --exclude-standard', dir).split('\n').filter(Boolean)) {
+for (const f of untracked) {
   const full = path.join(dir, f)
-  if (fs.statSync(full).size > 1e6) continue
-  for (const line of fs.readFileSync(full, 'utf8').split('\n')) added.push([f, line])
+  // A dangling link, a nested repo or a file it may not read never stops the check of the rest.
+  try {
+    if (!isFile(full) || fs.statSync(full).size > 1e6) continue
+    for (const line of fs.readFileSync(full, 'utf8').split('\n')) added.push([f, line])
+  } catch { /* unreadable: nothing to check in it */ }
 }
 
 const problems = []
@@ -46,12 +52,10 @@ function noSpecCode() {
   let said = {}
   try { said = JSON.parse(fs.readFileSync(file, 'utf8')) } catch { /* nothing said yet */ }
   if (said[branch]) return null
-  if (listFeatures(dir).some(s => s.branch === branch && !s.closedAt)) return null
+  // Verify closes the work while its PR still waits for the merge, so only a merge or a person's close ends it here.
+  if (listFeatures(dir).some(s => s.branch === branch && !s.merged && !s.closedReason)) return null
   const base = baseCommit(dir, cfg)
-  const changed = [
-    ...(base ? git(`diff --name-only ${base}`, dir).split('\n') : []),
-    ...git('ls-files --others --exclude-standard', dir).split('\n'),
-  ].filter(Boolean)
+  const changed = [...(base ? names(`diff --name-only ${base}`) : []), ...untracked]
   const docs = f => f.startsWith(`${cfg.specsDir}/`) || f.startsWith('.ai-sdlc/') || /^(docs|knowledge|changelog\.d)\//.test(f) || /\.(md|txt)$/i.test(f)
   const code = [...new Set(changed.filter(f => !docs(f)))]
   if (!code.length) return null

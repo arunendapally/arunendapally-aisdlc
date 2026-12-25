@@ -80,7 +80,7 @@ const GREEN = ['success', 'neutral', 'skipped']
 const closeIfMerged = (state, prNumber) => {
   const slug = githubRepo()
   const cfg = loadConfig(dir)
-  const open = why => ({ closed: false, line: `${state.feature}: still open, ${why}` })
+  const open = why => ({ closed: false, line: `${state.feature}: ${state.closedAt ? 'merge not recorded' : 'still open'}, ${why}` })
   if (!slug) return open('no GitHub origin to read its PR from')
   const merged = p => p?.merged_at && mainlines(cfg).includes(p.base?.ref)
   let pr
@@ -98,7 +98,8 @@ const closeIfMerged = (state, prNumber) => {
     const owner = slug.split('/')[0]
     const list = ghRead(`repos/${slug}/pulls?state=closed&head=${owner}:${encodeURIComponent(state.branch)}&per_page=100`)
     if (!list) return open(`its PRs could not be read (gh api repos/${slug}/pulls)`)
-    pr = list.find(merged)
+    // Work that Verify closed was merged after that: an earlier PR from the branch carried other work.
+    pr = list.find(p => merged(p) && !(Date.parse(p.merged_at) < Date.parse(state.closedAt)))
     if (!pr) return open(`no merged PR from ${state.branch}${list.length ? '' : ' yet'}. If it merged from another branch: sdlc merged ${state.feature} --pr <n>`)
     // The list leaves out who merged it; the PR itself says.
     pr = ghRead(`repos/${slug}/pulls/${pr.number}`) ?? pr
@@ -114,11 +115,16 @@ const closeIfMerged = (state, prNumber) => {
     checks = status.statuses.map(s => `${s.context}: ${s.state}`)
   }
   const now = new Date().toISOString()
+  state.merged = { pr: pr.number, url: pr.html_url, mergedAt: pr.merged_at, mergedBy: pr.merged_by?.login ?? null, base: pr.base.ref, mergeSha: pr.merge_commit_sha, headSha: pr.head.sha, checks }
+  audit(dir, { event: 'merged', feature: state.feature, pr: pr.number, by: state.merged.mergedBy, at: now })
+  // What Verify closed keeps its date and its running follow-ups: only the merge is new.
+  if (state.closedAt) {
+    writeState(dir, state)
+    return { closed: false, line: `${state.feature}: merge of PR #${pr.number} recorded.` }
+  }
   if (state.stages[state.stage]) state.stages[state.stage].leftAt = pr.merged_at
   state.closedBy = `merge of PR #${pr.number}${pr.merged_by?.login ? ` by ${pr.merged_by.login}` : ''}`
-  state.merged = { pr: pr.number, url: pr.html_url, mergedAt: pr.merged_at, mergedBy: pr.merged_by?.login ?? null, base: pr.base.ref, mergeSha: pr.merge_commit_sha, headSha: pr.head.sha, checks }
   const follow = completeFeature(dir, state, pr.merged_at, cfg)
-  audit(dir, { event: 'merged', feature: state.feature, pr: pr.number, by: state.merged.mergedBy, at: now })
   return { closed: true, line: `${state.feature}: closed, PR #${pr.number} merged${pr.merged_by?.login ? ` by ${pr.merged_by.login}` : ''} on ${pr.merged_at.slice(0, 10)} with ${checks.length} check${checks.length === 1 ? '' : 's'} green.${follow}` }
 }
 // Starting new work closes what has merged since, so the board stays true without anyone typing a close.
@@ -529,13 +535,16 @@ const commands = {
   },
 
   // Close finished work from its merged PR (merged-closes-spec): sdlc merged [feature] [--pr <n>]. With no
-  // feature it looks at every open one. --pr names the PR when the work merged from another branch.
+  // feature it looks at every open one, and at what Verify closed on this branch. --pr names the PR when the work
+  // merged from another branch.
   merged() {
     const prNumber = flag('pr')
     const one = feature && !feature.startsWith('--')
     if (prNumber && !one) fail('Usage: sdlc merged <feature> --pr <n>')
-    const targets = one ? [need()] : listFeatures(dir).filter(s => !s.closedAt)
-    if (one && targets[0].closedAt) return console.log(`${feature} is already complete.`)
+    const here = git('rev-parse --abbrev-ref HEAD', dir)
+    const ended = s => s.merged || s.closedReason
+    const targets = one ? [need()] : listFeatures(dir).filter(s => !s.closedAt || (s.branch === here && !ended(s)))
+    if (one && ended(targets[0])) return console.log(`${feature} is already complete.`)
     if (!targets.length) return console.log('No open work to close.')
     const results = targets.map(s => closeIfMerged(s, prNumber))
     for (const r of results) console.log(r.line)
