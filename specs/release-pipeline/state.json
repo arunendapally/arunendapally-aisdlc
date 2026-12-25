@@ -1,0 +1,83 @@
+{
+  "feature": "release-pipeline",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-b5cz2g",
+  "createdAt": "2026-12-24T03:38:36.266Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-24T03:38:36.266Z",
+      "leftAt": "2026-12-24T07:08:00.180Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-24T07:08:00.180Z",
+      "leftAt": "2026-12-24T07:08:03.207Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-24T07:07:59.970Z",
+      "approvedAt": "2026-12-24T07:07:59.970Z",
+      "auto": true,
+      "fingerprint": "9d252d93999222fb"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-24T07:08:02.781Z",
+      "approvedAt": "2026-12-24T07:08:02.781Z",
+      "auto": true,
+      "fingerprint": "9d252d93999222fb"
+    }
+  },
+  "retries": {},
+  "kinds": [
+    "task"
+  ],
+  "updatedAt": "2026-12-24T07:08:03.208Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 535,
+      "at": "2026-12-24T07:07:58.711Z",
+      "tree": "88ac66229be4e624",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 535,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "001e620f7f288a545ceb697e15acdb4f61337cac",
+  "lastPacketHead": "3f87c28",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5"
+  ],
+  "sizeChecked": 123,
+  "riskTier": "high",
+  "reviewedSha": "3f87c2868538a3715fd091623ffd9033c03d9529",
+  "reviewedFiles": [
+    ".claude/rules/ai-sdlc.md",
+    ".github/scripts/pipeline.mjs",
+    ".github/workflows/pipeline.yml",
+    "docs/adr/0012-a-pipeline-merges-and-publishes-this-repo.md",
+    "specs/release-pipeline/state.json",
+    "specs/release-pipeline/task.md",
+    "tests/release-pipeline.test.mjs",
+    "specs/release-pipeline/review-packet.md",
+    "specs/release-pipeline/review.md"
+  ],
+  "reviewedHashes": {
+    ".claude/rules/ai-sdlc.md": "e0a0989d36349ee7",
+    ".github/scripts/pipeline.mjs": "58aa529ed3937ca3",
+    ".github/workflows/pipeline.yml": "a6ab21c5fa7bdf2a",
+    "docs/adr/0012-a-pipeline-merges-and-publishes-this-repo.md": "af6df1f9a17a9379",
+    "tests/release-pipeline.test.mjs": "474c68a6e3ec735c"
+  },
+  "closedAt": "2026-12-24T07:08:03.207Z"
+}
