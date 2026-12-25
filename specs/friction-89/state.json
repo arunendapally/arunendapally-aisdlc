@@ -11,7 +11,7 @@
     },
     "5": {
       "enteredAt": "2026-12-25T18:13:53.500Z",
-      "leftAt": "2026-12-25T18:13:56.107Z"
+      "leftAt": "2026-12-25T18:20:21.965Z"
     }
   },
   "gates": {
@@ -26,18 +26,18 @@
     "5": {
       "status": "approved",
       "by": "checks: autonomy granted by the PR review",
-      "requestedAt": "2026-12-25T18:13:55.694Z",
-      "approvedAt": "2026-12-25T18:13:55.694Z",
+      "requestedAt": "2026-12-25T18:20:21.547Z",
+      "approvedAt": "2026-12-25T18:20:21.547Z",
       "auto": true,
-      "fingerprint": "fc50f97b377eab43"
+      "fingerprint": "65e4dc3b432d2d85"
     }
   },
   "retries": {},
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-25T18:13:56.107Z",
-  "lastPacketHead": "5a9e847",
+  "updatedAt": "2026-12-25T18:20:21.965Z",
+  "lastPacketHead": "95d6c6a",
   "ledgerIds": [
     "F1",
     "F2"
@@ -50,9 +50,17 @@
       "tree": "6de82a1e615fa54f",
       "runs": 1,
       "runtime": "v22.24.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 645,
+      "at": "2026-12-25T18:20:18.647Z",
+      "tree": "61deb0249b071335",
+      "runs": 1,
+      "runtime": "v22.24.0"
     }
   },
-  "baseline": 636,
+  "baseline": 645,
   "baselineRuntime": "v22.24.0",
   "proofBase": "4ee4b7e53b46f9c4ec2d1d99fadb783247e0da97",
   "proof": {
@@ -78,7 +86,7 @@
   },
   "sizeChecked": 50,
   "riskTier": "medium",
-  "reviewedSha": "5a9e8477fe9bd70e7a892aa0a5c6c4d2195f3f0b",
+  "reviewedSha": "95d6c6a86b729e0d73c5a92844407c0188a65006",
   "reviewedFiles": [
     "changelog.d/friction-89.md",
     "docs/getting-started.md",
@@ -100,10 +108,10 @@
   "reviewedHashes": {
     "changelog.d/friction-89.md": "3c4e96f2e5075725",
     "docs/getting-started.md": "1c07eda2d579df41",
-    "scripts/lib.mjs": "e248eae1f8eacf45",
-    "scripts/loop.mjs": "7f86655d8cf1cec0",
-    "scripts/sdlc.mjs": "b1bdc3fef2b33ed8",
-    "skills/org-ai-sdlc/SKILL.md": "b566beefdf6b7f67",
+    "scripts/lib.mjs": "d29a244c29e750c2",
+    "scripts/loop.mjs": "fa24eba20cda339d",
+    "scripts/sdlc.mjs": "2589d0762b39047e",
+    "skills/org-ai-sdlc/SKILL.md": "b0162e7d2879910f",
     "tests/first-week-friction.test.mjs": "52c10ea85a6e1979",
     "tests/friction-89.test.mjs": "9486c3d3aaed5e7b",
     "tests/helpers.mjs": "0359487a44fae438",
@@ -111,5 +119,5 @@
     "tests/sdlc-pr-rest.test.mjs": "415db4db3c493e55",
     "tests/ship-and-worktree.test.mjs": "55b76945d64749a1"
   },
-  "closedAt": "2026-12-25T18:13:56.107Z"
+  "closedAt": "2026-12-25T18:20:21.965Z"
 }
