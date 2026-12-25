@@ -1,20 +1,42 @@
 {
   "feature": "guard-command-judging",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/guard-command-judging-179816863948",
   "createdAt": "2026-12-25T03:17:19.679Z",
   "stages": {
     "4": {
-      "enteredAt": "2026-12-25T03:17:19.679Z"
+      "enteredAt": "2026-12-25T03:17:19.679Z",
+      "leftAt": "2026-12-25T03:24:06.826Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-25T03:24:06.826Z",
+      "leftAt": "2026-12-25T03:24:09.200Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T03:24:06.665Z",
+      "approvedAt": "2026-12-25T03:24:06.665Z",
+      "auto": true,
+      "fingerprint": "e8e76df5af7ef98b"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T03:24:08.885Z",
+      "approvedAt": "2026-12-25T03:24:08.885Z",
+      "auto": true,
+      "fingerprint": "e8e76df5af7ef98b"
+    }
+  },
   "retries": {},
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-25T03:20:53.324Z",
+  "updatedAt": "2026-12-25T03:24:09.200Z",
   "proof": {
     "ok": true,
     "problems": [],
@@ -38,7 +60,7 @@
     "4": {
       "ok": true,
       "count": 574,
-      "at": "2026-12-25T03:20:52.313Z",
+      "at": "2026-12-25T03:24:05.532Z",
       "tree": "38401f2f024b853c",
       "runs": 1,
       "runtime": "v22.24.0"
@@ -47,6 +69,37 @@
   "baseline": 574,
   "baselineRuntime": "v22.24.0",
   "proofBase": "5decc99bb4b74a18a60f60abc25957886d23a409",
-  "lastPacketHead": "5decc99",
-  "ledgerIds": []
+  "lastPacketHead": "fc70196",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6"
+  ],
+  "sizeChecked": 139,
+  "riskTier": "high",
+  "reviewedSha": "fc70196fc0c6c7885e344b1b7a58ab2d98906454",
+  "reviewedFiles": [
+    "changelog.d/guard-command-judging.md",
+    "knowledge/guardrail-hooks.md",
+    "scripts/hooks/pre-tool.mjs",
+    "scripts/lib.mjs",
+    "scripts/segments.mjs",
+    "specs/guard-command-judging/bug.md",
+    "specs/guard-command-judging/review-packet.md",
+    "specs/guard-command-judging/review.md",
+    "specs/guard-command-judging/state.json",
+    "tests/guard-command-judging.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/guard-command-judging.md": "71469105cc5d2553",
+    "knowledge/guardrail-hooks.md": "978072dc71003f9c",
+    "scripts/hooks/pre-tool.mjs": "4a769fc01091544f",
+    "scripts/lib.mjs": "6a0f1cceaee8290b",
+    "scripts/segments.mjs": "df0322d815f3ab4f",
+    "tests/guard-command-judging.test.mjs": "36da1a8d402084dd"
+  },
+  "closedAt": "2026-12-25T03:24:09.200Z"
 }
