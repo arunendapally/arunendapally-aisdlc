@@ -31,8 +31,9 @@ export const LANES = {
   // The light lane has no design.md, so its design is "## Approach" in tasks.md (requirements, not solutions).
   // Its PRD requires only the Intent, Requirements and Out of scope (light-prd-weight): a Scrum story already
   // has its why and its criteria, so the other PRD sections, its Definition of done, assumption tags and
-  // non-functional lines warn instead of refusing. The full lane keeps them all.
-  light: { stages: [1, 4, 5], auto: [4, 5], headings: { 1: ['## Requirements', '## Out of scope'], 4: ['## Approach', '## Tasks'] }, advisory: [1] },
+  // non-functional lines warn instead of refusing. The full lane keeps them all. Its templates hold only that
+  // much too, and a task list is optional (short-light-path): a section in a template gets written.
+  light: { stages: [1, 4, 5], auto: [4, 5], headings: { 1: ['## Requirements', '## Out of scope'], 4: ['## Approach'] }, advisory: [1] },
   bug: {
     stages: [4, 5], auto: [4, 5], artefact: 'bug.md',
     headings: { 4: BUG_BUILD, 5: [...BUG_BUILD, ...SMALL_VERIFY] },
@@ -731,11 +732,17 @@ export const decisionProblems = text => decisionsOf(text).flatMap(d => {
   return gaps.length ? [`decision log row "${d.date} ${d.decision}" has no ${gaps.join(' and no ')}: name the person who agreed it ("unconfirmed" until they confirm) and quote or link the exchange`] : []
 })
 
+// The light lane's own short template where there is one (short-light-path), else the full one.
+export function templateFor(state, name) {
+  const short = path.join(TEMPLATES, 'light', name)
+  return state && shapeOf(state) === 'light' && fs.existsSync(short) ? short : path.join(TEMPLATES, name)
+}
+
 // Copy an artefact template into the feature folder; returns its repo-relative path.
 export function copyTemplate(dir, feature, name) {
   const to = path.join(dir, loadConfig(dir).specsDir, feature, name)
   fs.mkdirSync(path.dirname(to), { recursive: true })
-  if (!fs.existsSync(to)) fs.copyFileSync(path.join(TEMPLATES, name), to)
+  if (!fs.existsSync(to)) fs.copyFileSync(templateFor(readState(dir, feature), name), to)
   return path.relative(dir, to).split(path.sep).join('/')
 }
 
