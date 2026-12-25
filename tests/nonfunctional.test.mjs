@@ -22,7 +22,7 @@ function planRequest(nfr, { lane = 'light', autonomy = false, requirements = '' 
 
 test('the PRD template and the Plan gate ask for non-functional requirements, with what is expected', () => {
   const r = makeRepo()
-  r.sdlc('init', 'demo')
+  r.sdlc('init', 'demo', '--full')
   r.say(INTENT)
   r.put('specs/demo/prd.md', READY_PRD.replace(/\n## Non-functional requirements\n[\s\S]*?(?=\n## |$)/, ''))
   r.put('specs/demo/acceptance.feature', READY_FEATURE)

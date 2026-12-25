@@ -1,0 +1,167 @@
+{
+  "feature": "short-light-path",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-qo69av",
+  "createdAt": "2026-12-25T17:40:35.777Z",
+  "stages": {
+    "1": {
+      "enteredAt": "2026-12-25T17:40:35.777Z",
+      "leftAt": "2026-12-25T17:41:10.147Z"
+    },
+    "4": {
+      "enteredAt": "2026-12-25T17:41:10.147Z",
+      "leftAt": "2026-12-25T17:53:37.056Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-25T17:53:37.056Z",
+      "leftAt": "2026-12-25T18:11:16.729Z"
+    }
+  },
+  "gates": {
+    "1": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T17:41:10.137Z",
+      "approvedAt": "2026-12-25T17:41:10.137Z",
+      "auto": true,
+      "fingerprint": "c461866f5e98d2d3"
+    },
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T17:53:36.782Z",
+      "approvedAt": "2026-12-25T17:53:36.782Z",
+      "auto": true,
+      "fingerprint": "7419f6d71528cf2d"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T18:11:16.168Z",
+      "approvedAt": "2026-12-25T18:11:16.168Z",
+      "auto": true,
+      "fingerprint": "90072cc35d5898ca"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-25T18:11:16.729Z",
+  "revisions": {
+    "1": 1
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 608,
+      "at": "2026-12-25T17:53:34.625Z",
+      "tree": "2c37d201c141eb23",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 639,
+      "at": "2026-12-25T18:11:10.991Z",
+      "tree": "c1b5640669f59cb9",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 639,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "9eb6f9048e62aef3550d8c9679b6776a1ecf4e36",
+  "sizeChecked": 35,
+  "lastPacketHead": "b045711",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6"
+  ],
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "7e11961",
+    "files": {
+      "tests/short-light-path.test.mjs": "f27cb75a4b1c5874"
+    },
+    "acs": [
+      "AC-1",
+      "AC-2",
+      "AC-3",
+      "AC-4",
+      "AC-5"
+    ],
+    "perTest": false,
+    "at": "2026-12-25T18:05:56.426Z"
+  },
+  "lock": {
+    "files": {
+      "tests/short-light-path.test.mjs": "f27cb75a4b1c5874"
+    },
+    "at": "2026-12-25T18:05:56.426Z"
+  },
+  "riskTier": "medium",
+  "reviewedSha": "b045711c21e357378ef1e40ea15ffd6ecb20185d",
+  "reviewedFiles": [
+    "changelog.d/short-light-path.md",
+    "commands/build.md",
+    "commands/define.md",
+    "commands/verify.md",
+    "docs/org-ai-sdlc-process.md",
+    "knowledge/lanes-and-kinds.md",
+    "scripts/hooks/user-prompt.mjs",
+    "scripts/lib.mjs",
+    "scripts/loop.mjs",
+    "scripts/sdlc.mjs",
+    "skills/org-ai-sdlc/SKILL.md",
+    "skills/org-ai-sdlc/templates/light/acceptance.feature",
+    "skills/org-ai-sdlc/templates/light/pr.md",
+    "skills/org-ai-sdlc/templates/light/prd.md",
+    "skills/org-ai-sdlc/templates/light/review.md",
+    "skills/org-ai-sdlc/templates/light/tasks.md",
+    "specs/short-light-path/acceptance.feature",
+    "specs/short-light-path/pr.md",
+    "specs/short-light-path/prd.md",
+    "specs/short-light-path/review-packet.md",
+    "specs/short-light-path/review.md",
+    "specs/short-light-path/state.json",
+    "specs/short-light-path/tasks.md",
+    "standards/agent-contract.md",
+    "templates/repo/standards/agent-contract.md",
+    "tests/light-prd-weight.test.mjs",
+    "tests/loop.test.mjs",
+    "tests/nonfunctional.test.mjs",
+    "tests/review.test.mjs",
+    "tests/short-light-path.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/short-light-path.md": "1c892957421a530b",
+    "commands/build.md": "e6100edc31ae7883",
+    "commands/define.md": "ecbe88ba1d70b985",
+    "commands/verify.md": "813c66af2f3c5c16",
+    "docs/org-ai-sdlc-process.md": "8e8e82ccb5a541bd",
+    "knowledge/lanes-and-kinds.md": "0c56a8c084de3c64",
+    "scripts/hooks/user-prompt.mjs": "4027afb4ff626067",
+    "scripts/lib.mjs": "88a0f363b45f69c9",
+    "scripts/loop.mjs": "eb86ad9797664b39",
+    "scripts/sdlc.mjs": "9e13eb9a6fc54601",
+    "skills/org-ai-sdlc/SKILL.md": "41a8b1fc0f72a3aa",
+    "skills/org-ai-sdlc/templates/light/acceptance.feature": "f7a1c44ea9ce0a00",
+    "skills/org-ai-sdlc/templates/light/pr.md": "8897c9aad6fa5ca8",
+    "skills/org-ai-sdlc/templates/light/prd.md": "1f6e32b7e6037726",
+    "skills/org-ai-sdlc/templates/light/review.md": "fd83699d50c0b8ba",
+    "skills/org-ai-sdlc/templates/light/tasks.md": "6d3f4a0b7ea83c42",
+    "standards/agent-contract.md": "99c266d6ca83eff1",
+    "templates/repo/standards/agent-contract.md": "99c266d6ca83eff1",
+    "tests/light-prd-weight.test.mjs": "941a6d88c07d3f23",
+    "tests/loop.test.mjs": "47000a19ba0aa1f6",
+    "tests/nonfunctional.test.mjs": "59014e871baf90fc",
+    "tests/review.test.mjs": "ff5840333b709d3c",
+    "tests/short-light-path.test.mjs": "f27cb75a4b1c5874"
+  },
+  "closedAt": "2026-12-25T18:11:16.729Z"
+}

@@ -11,6 +11,7 @@ import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { STAGES, git, isFile, loadConfig, passingCount, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc, stageSpec, shapeOf, LANES, toolEnv, copyGenerated } from './lib.mjs'
 import { proveDotnet, judgeDotnet } from './dotnet.mjs'
 import { matrix } from './testmatrix.mjs'
@@ -420,6 +421,18 @@ export function unreviewedChanges(dir, state, cfg = loadConfig(dir)) {
   return git(`diff --name-only ${state.reviewedSha} HEAD`, dir).split('\n')
     .filter(f => f && !f.startsWith(`${cfg.specsDir}/`) && !f.startsWith('.ai-sdlc/'))
     .filter(f => !(f in reviewed) || contentHashes(dir, [f])[f] !== reviewed[f])
+}
+
+// Every step of a small feature, said once at the start (short-light-path): an agent that has to find the next
+// step reads five command files and ten templates first.
+export function shortPath({ feature, kinds = [] }) {
+  const cli = path.join(path.dirname(fileURLToPath(import.meta.url)), 'sdlc.mjs')
+  const enough = kinds.length ? `This work is also ${kinds.join(' and ')}: that adds sections or documents, and each request names the ones missing.` : 'It is enough on its own: open a command file or a standard only when a step is unclear or refused.'
+  return `The whole path to a raised PR (sdlc is: node "${cli}"). ${enough}
+1. Write prd.md and acceptance.feature, short, then: sdlc request ${feature}. If it waits for a person: sdlc ask ${feature}.
+2. sdlc gate ${feature} records the baseline. Write tasks.md: "## Approach", ten lines at most. Write a test per criterion, named after it (AC-1 ...), in a file that names ${feature}, and see it fail; then the code. Commit, then: sdlc gate ${feature} and sdlc request ${feature}.
+3. sdlc review ${feature}. Under 30 code lines and no high-risk path, review the diff yourself against standards/code-review-checklist.md; otherwise the pre-reviewer agent does. Fix what it finds and commit.
+4. Write pr.md (the review prints its outline), then: sdlc proof ${feature} (the new tests must fail on the old code) and sdlc ship ${feature}, which runs the gate, pushes and raises the PR.`
 }
 
 // What the stage's request will check, said when the stage starts rather than found at the request (#76).

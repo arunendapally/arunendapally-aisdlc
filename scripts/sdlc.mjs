@@ -7,7 +7,7 @@ import os from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { readRequests, STAGES, root, git, gitOk, branchName, loadConfig, readState, writeState, listFeatures, missingHeadings, isFrozen, destructiveMigrations,
-  stageSpec, section, stripComments, matches, changedFiles, changedLines, createFeature, copyTemplate, TEMPLATES, overdueGates, overduePostmortems,
+  stageSpec, section, stripComments, matches, changedFiles, changedLines, createFeature, copyTemplate, templateFor, TEMPLATES, overdueGates, overduePostmortems,
   KINDS, trustedGates, promotable, readTrust, writeTrust, lessonPaid, lessonProblem, lessonsOwed, audit, withIntent, INTENT_PARTS, autonomy, designDoc, BRANCH_AUTO, branchAutoBlock, overviewFile, decisionProblems, openDoneItems, slicesOf, roadmapProblems, LANES, shapeOf, laneName, baseCommit, baseRef, configFile, codeTree, passingCount, mainWorktree, worktrees, featureDir, relPath, detectChecks, isDotnet, setCheck, toolEnv, copyGenerated } from './lib.mjs'
 import { check, conformance, OKF_VERSION, relevant, writeIndex } from './knowledge.mjs'
 import { collect, analyze, report, approvalSignals, approvalLines } from './retro.mjs'
@@ -24,7 +24,7 @@ import { factsGateProblems, assumptionProblems } from './facts.mjs'
 import { erProblems, openapiProblems, breakingChanges, undefinedFields } from './contracts.mjs'
 import { solutionWarnings } from './solutions.mjs'
 import { parseSpecKit, prdFromSpecKit, featureFromSpecKit } from './speckit.mjs'
-import { runProof, lockedFiles, isProved, proofProblems, noProofCheck, advanceFeature, completeFeature, overdueOutcomes, riskTier, gateFingerprint, unreviewedChanges, contentHashes, readTriggers, addTrigger, clearTriggers, repeatedFindings, requestChecks } from './loop.mjs'
+import { runProof, lockedFiles, isProved, proofProblems, noProofCheck, shortPath, advanceFeature, completeFeature, overdueOutcomes, riskTier, gateFingerprint, unreviewedChanges, contentHashes, readTriggers, addTrigger, clearTriggers, repeatedFindings, requestChecks } from './loop.mjs'
 
 const dir = root()
 // owner/repo from the origin remote, in any form: git@github.com:o/r.git, https://github.com/o/r, or a
@@ -471,6 +471,7 @@ const commands = {
     else if (given) audit(dir, { event: 'intent-carried', feature, from: given.feature, by: given.intent.by })
     if (capability) for (const p of roadmapProblems(fs.readFileSync(path.join(dir, slices), 'utf8'))) console.log(`Warning: ${slices}: ${p}`)
     console.log(`Created ${feature} at Define, ${lane} lane${kindNote()}. Write ${prd} and ${feat}; one approval covers both. ${requestChecks(state)}${asked ? ` Its intent is ${asked.by}'s request, in their words: "${asked.change}".` : given ? ` Its intent is carried over from ${given.feature}, in ${given.intent.by}'s words.` : readRequests(dir).length ? ` It has no intent yet: if a request in "sdlc requests" asked for this work, attach it: sdlc init ${feature} --request <n>.` : ''}${start.go()}`)
+    if (lane === 'light') console.log(shortPath(state))
     closeMergedQuietly(feature)
   },
 
@@ -878,6 +879,9 @@ const commands = {
       // The same route as a high-risk path at Build: a person moves it, or autonomy does, since it only adds checks.
       const nfr = nonFunctionalProblems(prdText)
       light.push(...nfr.problems)
+      // The short PRD has no security line, so a requirement that needs the full lane is still pointed at (short-light-path).
+      const need = section(prdText, '## Non-functional requirements') === null && shapeOf(state) === 'light' && (section(prdText, '## Requirements') ?? '').match(HIGH_RISK_NEED)?.[0]
+      if (need) warnings.push(`"## Requirements" mentions ${need}. Work on sign-in, payments or personal data needs the full lane: if this is that, add "## Non-functional requirements" with "- Security and privacy: R<n>" and request again, which moves it there`)
       if (nfr.risky && shapeOf(state) === 'light' && granted) {
         Object.assign(state, { lane: 'full', laneSetBy: `autonomy granted by ${granted.by}` })
         writeState(dir, state)
@@ -885,7 +889,10 @@ const commands = {
         console.log(`Security and privacy touches ${nfr.risky}, so ${feature} moves to the full lane: Design follows Define.`)
       } else if (nfr.risky && shapeOf(state) === 'light') missing.push(`Security and privacy touches ${nfr.risky}, which needs the full lane: ask a human to type "sdlc lane ${feature} full"`)
       // Moved to the full lane above, the PRD answers to the full lane's checks.
-      ;(state.lane === 'full' ? missing : warnings).push(...softened)
+      // One line for every section left out: a warning each reads as a list to write (short-light-path).
+      const leftOut = softened.map(p => p.match(/^prd\.md has no ("## [^"]+") section/)?.[1]).filter(Boolean)
+      if (state.lane === 'full') missing.push(...softened)
+      else warnings.push(...(leftOut.length ? [`prd.md has no ${leftOut.join(', ')}: fine in the light lane, add one only if the reviewer needs it`] : []), ...softened.filter(p => !/^prd\.md has no "## [^"]+" section/.test(p)))
       missing.push(...acceptanceProblems(state))
       // Slice before building, not after: the PR line limit otherwise fires at the end of Build.
       const feat = path.join(dir, cfg.specsDir, feature, 'acceptance.feature')
@@ -1045,12 +1052,13 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     if (readState(dir, slug)) fail(`Feature "${slug}" already exists.`)
     if (isFrozen(dir)) fail('The error budget is spent, so new features wait until a human unfreezes it.')
     const specs = loadConfig(dir).specsDir
-    createFeature(dir, { feature: slug, lane: state.lane, extra: { kinds: [], ...(state.capability ? { capability: state.capability } : {}) } })
+    const change = createFeature(dir, { feature: slug, lane: state.lane, extra: { kinds: [], ...(state.capability ? { capability: state.capability } : {}) } })
     const prd = copyTemplate(dir, slug, 'prd.md')
     const feat = copyTemplate(dir, slug, 'acceptance.feature')
     const cap = state.capability ? `Capability: ${state.capability} (${specs}/${state.capability}/slices.md)\n` : ''
     fs.writeFileSync(path.join(dir, prd), fs.readFileSync(path.join(dir, prd), 'utf8').replace(/^(# PRD: .*\n)/, `$1\nChanges: ${feature}\n${cap}`))
     console.log(`Created ${slug} at Define, ${laneName(state)}, as a change request to ${feature}, whose state and approvals are untouched. Put ${feature}'s spec back to its approved text (git restore ${specs}/${feature}/prd.md ${specs}/${feature}/acceptance.feature) and write the change in ${prd} and ${feat}.`)
+    if (shapeOf(change) === 'light') console.log(shortPath(change))
   },
 
   amend() {
@@ -1525,6 +1533,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     writeState(dir, state)
     console.log(text)
     console.log(`Wrote specs/${feature}/review-packet.md. Record every finding in specs/${feature}/review.md.`)
+    if (shapeOf(state) === 'light' && !fs.existsSync(path.join(folder, 'pr.md'))) console.log(`Then write specs/${feature}/pr.md, the PR body, from this outline:\n\n${fs.readFileSync(templateFor(state, 'pr.md'), 'utf8')}`)
   },
 
   // Lint acceptance.feature against the PRD and print the scenario matrix (criterion, requirements, level).
@@ -1625,7 +1634,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     const prdFile = path.join(folder, 'prd.md')
     const current = fs.existsSync(prdFile) ? fs.readFileSync(prdFile, 'utf8') : ''
     const bare = t => stripComments(t).replace(/^# PRD: .*$/m, '').replace(/\s+/g, ' ').trim()
-    if (current && bare(current) !== bare(fs.readFileSync(path.join(TEMPLATES, 'prd.md'), 'utf8'))) fail(`${loadConfig(dir).specsDir}/${feature}/prd.md already has content: import-speckit fills only a PRD nobody has written. Move it aside first.`)
+    if (current && ![path.join(TEMPLATES, 'prd.md'), templateFor(state, 'prd.md')].some(t => bare(current) === bare(fs.readFileSync(t, 'utf8')))) fail(`${loadConfig(dir).specsDir}/${feature}/prd.md already has content: import-speckit fills only a PRD nobody has written. Move it aside first.`)
     const spec = parseSpecKit(fs.readFileSync(path.resolve(dir, from), 'utf8'))
     if (!spec.requirements.length) fail(`${from} has no functional requirements (- **FR-001**: ...): is it a Spec Kit spec.md?`)
     fs.writeFileSync(prdFile, prdFromSpecKit(spec, fs.readFileSync(path.join(TEMPLATES, 'prd.md'), 'utf8')))
