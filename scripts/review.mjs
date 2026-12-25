@@ -40,7 +40,7 @@ export function dependencies(file, text) {
   }
   if (/^requirements[^/]*\.txt$/.test(name)) {
     return Object.fromEntries(text.split(/\r?\n/).map(l => l.replace(/#.*/, '').trim()).filter(l => l && !l.startsWith('-'))
-      .map(l => [l.split(/[<>=!~;\[\s]/)[0].toLowerCase(), l]))
+      .map(l => [l.split(/[<>=!~;[\s]/)[0].toLowerCase(), l]))
   }
   if (name === 'go.mod') {
     return Object.fromEntries([...text.matchAll(/^\s*(?:require\s+)?([\w.-]+\.[\w./-]+)\s+(v[\w.+-]+)/gm)].map(m => [m[1], m[2]]))

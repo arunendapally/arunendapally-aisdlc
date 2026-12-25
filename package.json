@@ -3,10 +3,17 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "lint": "npm install --ignore-scripts --no-audit --no-fund --loglevel=error && eslint . --max-warnings 0",
+    "pretest": "npm run lint",
     "test": "node --test \"tests/*.test.mjs\"",
     "eval": "node evals/run.mjs --baseline evals/baseline.json",
     "eval:agents": "node evals/agents.mjs",
     "eval:agents:check": "node evals/agents.mjs --baseline evals/agents-baseline.json",
     "codeql": "node scripts/codeql-scan.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
   }
 }
