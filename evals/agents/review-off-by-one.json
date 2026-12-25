@@ -2,7 +2,7 @@
   "name": "review-off-by-one",
   "role": "pre-reviewer",
   "seededBug": "pagination returns one row too many, so the first row of the next page repeats",
-  "prompt": "Use the pre-reviewer agent to review change.diff (a PR against main) for the requirement in spec.md and the scenarios in acceptance.feature. Do not change any file and do not run sdlc commands. Print only the findings ledger rows (| ID | Severity | Location | Checklist | Finding | Status | Source |) and the Pre-review section.",
+  "prompt": "Use the pre-reviewer agent to review change.diff (a PR against main) for the requirement in spec.md and the scenarios in acceptance.feature. Do not change any file and do not run sdlc commands. Print only the findings ledger rows (| ID | Severity | Location | Checklist | Finding | Status | Source |) and the Pre-review section. Copy the agent's text exactly: change no words and add no formatting, not even bold.",
   "files": {
     "spec.md": "## Requirements\n\n- R1. Search results come in pages of `size` items; page numbers start at 0.\n",
     "acceptance.feature": "Feature: Paged search\n  As a shopper\n  I want results in pages\n  So that long result lists stay readable\n\n  @R1 @AC-1 @unit\n  Scenario: Consecutive pages do not repeat items\n    Given 25 matching products\n    When the shopper reads page 0 and page 1 with size 10\n    Then no product appears on both pages\n",
