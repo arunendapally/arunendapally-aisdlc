@@ -1,0 +1,81 @@
+{
+  "feature": "ci-counts-like-the-gate",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-lsga7t",
+  "createdAt": "2026-12-24T03:25:15.682Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-24T03:25:15.682Z",
+      "leftAt": "2026-12-24T03:33:00.117Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-24T03:33:00.117Z",
+      "leftAt": "2026-12-24T03:33:03.091Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-24T03:32:59.860Z",
+      "approvedAt": "2026-12-24T03:32:59.860Z",
+      "auto": true,
+      "fingerprint": "da007d4ba2cea955"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-24T03:33:02.579Z",
+      "approvedAt": "2026-12-24T03:33:02.579Z",
+      "auto": true,
+      "fingerprint": "da007d4ba2cea955"
+    }
+  },
+  "retries": {},
+  "kinds": [
+    "task"
+  ],
+  "updatedAt": "2026-12-24T03:33:03.091Z",
+  "lastPacketHead": "4e8059d",
+  "ledgerIds": [],
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 529,
+      "at": "2026-12-24T03:32:58.392Z",
+      "tree": "91d9c06c6fee8f8c",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 529,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "001e620f7f288a545ceb697e15acdb4f61337cac",
+  "sizeChecked": 6,
+  "riskTier": "high",
+  "reviewedSha": "4e8059d3164e0c655810564a97e453c0dc6733bf",
+  "reviewedFiles": [
+    ".github/pull_request_template.md",
+    ".github/scripts/check-pr-size.mjs",
+    "changelog.d/ci-counts-like-the-gate.md",
+    "skills/org-ai-sdlc/templates/pr.md",
+    "specs/ci-counts-like-the-gate/review-packet.md",
+    "specs/ci-counts-like-the-gate/review.md",
+    "specs/ci-counts-like-the-gate/state.json",
+    "specs/ci-counts-like-the-gate/task.md",
+    "templates/repo/.github/pull_request_template.md",
+    "templates/repo/.github/scripts/check-pr-size.mjs",
+    "tests/proof-accuracy.test.mjs"
+  ],
+  "reviewedHashes": {
+    ".github/pull_request_template.md": "5fa6c0a352ffdef3",
+    ".github/scripts/check-pr-size.mjs": "773b2f7e4b9b5d56",
+    "changelog.d/ci-counts-like-the-gate.md": "18b276144e936420",
+    "skills/org-ai-sdlc/templates/pr.md": "5fa6c0a352ffdef3",
+    "templates/repo/.github/pull_request_template.md": "5fa6c0a352ffdef3",
+    "templates/repo/.github/scripts/check-pr-size.mjs": "4f485b7ff7713d38",
+    "tests/proof-accuracy.test.mjs": "3215c113284daf84"
+  },
+  "closedAt": "2026-12-24T03:33:03.091Z"
+}

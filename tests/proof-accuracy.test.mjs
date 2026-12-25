@@ -105,4 +105,7 @@ test('B2: CI counts PR size the same way', async () => {
   const file = filename => ({ filename, additions: 10, deletions: 0 })
   const tests = ['src/demo.e2e.cjs', 'src/flow.e2e-spec.js', 'e2e/flow.js', 'tests/e2e/flow.js', 'test/e2e/flow.js', 'playwright/flow.js']
   assert.equal(countLines([...tests.map(file), file('src/a.js'), file('src/e2e/crypto.js')]), 20)
+  // Removed lines do not count, in the kit's copy and in this repo's own: PR 137 was 177 lines to the gate and 242 to CI.
+  const own = await import('../.github/scripts/check-pr-size.mjs')
+  for (const count of [countLines, own.countLines]) assert.equal(count([{ filename: 'src/a.js', additions: 10, deletions: 90 }]), 10)
 })

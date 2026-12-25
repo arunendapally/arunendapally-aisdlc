@@ -1,5 +1,5 @@
-// CI: small PRs get reviewed fast. Count changed lines, leaving out specs, docs, lock files
-// and snapshots, and fail over the lane's limit unless a human added the "size-exception" label.
+// CI: small PRs get reviewed fast. Count added lines, as the gate does (a deletion is read at a glance), leaving
+// out specs, docs, lock files and snapshots, and fail over the lane's limit unless a human added the "size-exception" label.
 import { pathToFileURL } from 'node:url'
 
 export const LIMITS = { full: 400, light: 300, bug: 200, hotfix: 100 }
@@ -9,7 +9,7 @@ export const EXCLUDES = [/^specs\//, /^docs\//, /\.md$/i, /(^|\/)(package-lock\.
   /\.(sln|csproj)$/, /(^|\/)tsconfig[^/]*\.json$/, /(^|\/)launchSettings\.json$/, /(^|\/)appsettings[^/]*\.json$/, /(^|\/)\.gitignore$/, /^\.ai-sdlc\//]
 
 export function countLines(files) {
-  return files.filter(f => !EXCLUDES.some(re => re.test(f.filename))).reduce((sum, f) => sum + f.additions + f.deletions, 0)
+  return files.filter(f => !EXCLUDES.some(re => re.test(f.filename))).reduce((sum, f) => sum + f.additions, 0)
 }
 
 export function verdict({ files, lane = 'full', labels = [] }) {
