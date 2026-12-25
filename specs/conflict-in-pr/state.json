@@ -1,0 +1,31 @@
+{
+  "feature": "conflict-in-pr",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-1w8nz6",
+  "createdAt": "2026-12-25T18:45:19.242Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-25T18:45:19.242Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [
+    "bug"
+  ],
+  "updatedAt": "2026-12-25T18:50:35.142Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 679,
+      "at": "2026-12-25T18:50:34.883Z",
+      "tree": "b27ab5cea58f9e88",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 679,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "20af145f8dd3f71c168586576027e0465e2173ff"
+}
