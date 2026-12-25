@@ -28,7 +28,7 @@ The plugin runs on a developer's Claude subscription, and developers drop spec-d
 
 - R1. (must) A developer can see how many tokens one piece of work used, split into new input, cache reads and output. Needs: the sessions that did the work.
 - R2. (must) The number covers the helper agents the work started, and counts each answer once. Needs: the helpers' own sessions.
-- R3. (must) Other work, before, after or on another branch, is not counted. Needs: when the work was opened and completed, and its branch.
+- R3. (must) Turns before and after the work, and sessions that did not do it, are not counted. Needs: when the work was opened and completed, and its branch.
 - R4. (must) When the sessions are not on this machine, the developer is told so, and no number is shown.
 - R5. (should) The number is shown when the pull request is raised, without asking for it.
 
@@ -44,6 +44,7 @@ The plugin runs on a developer's Claude subscription, and developers drop spec-d
 - Prices: a subscription has no price per token.
 - Putting the number in the PR body or sending it anywhere.
 - Adding up the sessions of several machines.
+- Splitting a turn between two pieces of work done in it: each is shown the whole turn.
 - A budget or a limit that stops work.
 
 ## Outcome metric

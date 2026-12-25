@@ -729,9 +729,7 @@ const commands = {
       if (c.status !== 0) fail(`git commit failed: ${(c.stderr || c.stdout).trim()}`)
     }
     console.log(step('pr', feature))
-    // What it cost, said once at the end; a run whose sessions are elsewhere says nothing here (run-tokens).
-    const used = workTokens(readState(dir, feature))
-    if (used) console.log(`Tokens this work used: ${tokensText(used)}`)
+    console.log(`Tokens this work used: ${tokensText(workTokens(readState(dir, feature)))}`)
     feedbackAfter('ship', [readState(dir, feature)])
   },
 

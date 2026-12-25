@@ -17,7 +17,7 @@ const minutesAgo = n => new Date(Date.now() - n * 6e4).toISOString()
 let ids = 0
 // One line of a session record: an answer with 10 new input (4 + 6 written to the cache), 100 cached, 1 output.
 const answer = (over = {}) => JSON.stringify({
-  type: 'assistant', sessionId: 's1', gitBranch: 'feature/demo', timestamp: minutesAgo(30), ...over,
+  type: 'assistant', uuid: `u${++ids}`, sessionId: 's1', gitBranch: 'feature/demo', timestamp: minutesAgo(30), ...over,
   message: { id: over.id ?? `m${++ids}`, content: over.content ?? [], usage: { input_tokens: 4, cache_creation_input_tokens: 6, cache_read_input_tokens: 100, output_tokens: 1 } },
 })
 const said = (n, content) => JSON.stringify({ type: 'user', sessionId: 's1', timestamp: minutesAgo(n), message: { content } })
@@ -75,6 +75,37 @@ test('AC-2 whole turns that did the work count; the turns before and after, and 
     's2.jsonl': [answer({ sessionId: 's2', gitBranch: 'feature/other' })],
   })
   assert.match(run(r.repo, home, ['metrics', 'demo']).out, /tokens 40 new input, 400 read from cache, 4 output \(1 session/)
+})
+
+test('AC-2 a session that only names the work, or did it before it was opened, is left out', () => {
+  const r = work()
+  const elsewhere = (n, command) => answer({ sessionId: `n${n}`, gitBranch: 'main', content: [{ type: 'tool_use', input: { command } }] })
+  const home = records({
+    'names.jsonl': ['cat /code/my-sdlc/specs/demo/prd.md', 'sdlc gate other && npm run demo', 'sdlc gate x-demo'].map((c, i) => elsewhere(i, c)),
+    'early.jsonl': [answer({ sessionId: 'e', timestamp: minutesAgo(70) }), answer({ sessionId: 'e', gitBranch: 'main' })],
+  })
+  assert.match(run(r.repo, home, ['metrics', 'demo']).out, /tokens not known/)
+})
+
+test('AC-2 a skill\'s text, a helper\'s brief and a summary do not start a turn', () => {
+  const r = work()
+  const text = (n, over) => JSON.stringify({ ...JSON.parse(asked(n)), ...over })
+  const home = records({ 's1.jsonl': [
+    asked(80), answer({ timestamp: minutesAgo(78) }),
+    text(75, { isMeta: true }), text(74, { isSidechain: true }), text(73, { isCompactSummary: true }), answer(),
+  ] })
+  assert.match(run(r.repo, home, ['metrics', 'demo']).out, /tokens 20 new input, 200 read from cache, 2 output/)
+})
+
+test('AC-1 odd records are skipped, and a forked session\'s copies count once', () => {
+  const r = work()
+  const noId = answer().replace(/"id":"m\d+",/, '')
+  const home = records({
+    's1.jsonl': ['null', answer({ id: 'a', content: [null] }), noId, noId.replace(/"uuid":"u\d+"/, '"uuid":"other"')],
+    'fork.jsonl': [answer({ id: 'a', sessionId: 'fork' })],
+  })
+  fs.symlinkSync(path.join(home, 'gone'), path.join(home, 'projects', 'dangling.jsonl'))
+  assert.match(run(r.repo, home, ['metrics', 'demo']).out, /tokens 30 new input, 300 read from cache, 3 output/)
 })
 
 test('AC-3 with no session on this machine there is no number', () => {
