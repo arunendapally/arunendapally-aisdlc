@@ -6,6 +6,7 @@ How an agent works a change from an approved spec to a raised PR without asking 
 
 - Read the spec in `specs/<slug>/` before any code: `prd.md` and `acceptance.feature` for a feature (plus `design.md` in the full lane), or the one document of a bug or task. Read `knowledge/` for the files you will touch (`sdlc knowledge for <files>`) and the code that governs the behaviour, in slices.
 - The goal is every `@AC-n` scenario passing, with no behaviour the spec does not ask for (checklist items 3 and 22). Write it as the goal of `sdlc retry <slug> <goal>`, and never loosen it.
+- **A spec is current only while its work is open.** Once its PR has merged, everything in `specs/<slug>/` is history: what was asked for then, and why. For how the system behaves now, read the code and its tests, then `knowledge/`. Never change code to match a merged spec, and never edit one to match the code; new work gets its own spec.
 - Do not ask permission between steps. Build and Verify pass on their checks, and the PR review is where a person decides (ADR-0010).
 - Stop only where the process stops you, and in the way it says:
 
@@ -42,8 +43,8 @@ Run these in order, and start again from the top after any fix:
 
 1. `sdlc gate <slug>`: the repo's whole pipeline as one command, `gateCommand` (lint and static analysis, type check or build, tests with coverage, and the end-to-end or containerised suite where the repo has one locally). Green at or above the baseline.
 2. `sdlc tests <slug>`: every criterion has a test, or is tagged `@release` or `@manual`.
-3. `sdlc proof <slug>`: the new tests pass here and fail on the base code.
-4. `/ai-sdlc:pre-review <slug>`: `Open findings: 0`.
+3. `/ai-sdlc:pre-review <slug>`: `Open findings: 0`.
+4. `sdlc proof <slug>`: the new tests pass here and fail on the base code. After the review, because a passing proof locks the test files and a review fix often changes a test.
 5. `sdlc ship <slug>`: gate, request, commit, push, and the PR from the stage document.
 6. Read the PR's file list (the stop point above), then close the loop: `ship` and `merged` already file the run's logged friction (guard refusals, rejections, escalations, gate waits, lines a person had to type) on the plugin's issues. Add what no log shows with `sdlc feedback <slug> --note "<what happened>"`, one note each: a step that needed a person, a wrong "done", a command that hung. `--note "#<n>: ..."` adds to issue n. Do not ask first; it dedupes against the open issues.
 
