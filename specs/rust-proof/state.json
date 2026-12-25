@@ -11,7 +11,7 @@
     },
     "5": {
       "enteredAt": "2026-12-25T18:34:09.416Z",
-      "leftAt": "2026-12-25T18:34:13.093Z"
+      "leftAt": "2026-12-25T18:41:56.532Z"
     }
   },
   "gates": {
@@ -26,18 +26,18 @@
     "5": {
       "status": "approved",
       "by": "checks: autonomy granted by the PR review",
-      "requestedAt": "2026-12-25T18:34:12.655Z",
-      "approvedAt": "2026-12-25T18:34:12.655Z",
+      "requestedAt": "2026-12-25T18:41:56.032Z",
+      "approvedAt": "2026-12-25T18:41:56.032Z",
       "auto": true,
-      "fingerprint": "2043afc905ee2e36"
+      "fingerprint": "2ad55eaf22236868"
     }
   },
   "retries": {},
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-25T18:34:13.093Z",
-  "lastPacketHead": "f97ff24",
+  "updatedAt": "2026-12-25T18:41:56.532Z",
+  "lastPacketHead": "0f55251",
   "ledgerIds": [
     "F1",
     "F2",
@@ -57,9 +57,17 @@
       "tree": "278bce640395d5b2",
       "runs": 1,
       "runtime": "v22.24.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 677,
+      "at": "2026-12-25T18:41:52.304Z",
+      "tree": "915464ad25e77848",
+      "runs": 1,
+      "runtime": "v22.24.0"
     }
   },
-  "baseline": 672,
+  "baseline": 677,
   "baselineRuntime": "v22.24.0",
   "proofBase": "6199e362c438494994a35a216dbfbafbebdd1666",
   "proof": {
@@ -83,7 +91,7 @@
   },
   "sizeChecked": 96,
   "riskTier": "medium",
-  "reviewedSha": "f97ff24de8f8d6b4c4322482a5ba631a0ee20e6c",
+  "reviewedSha": "0f55251cde29cc91f3fc3d569fe6745ceb2390b0",
   "reviewedFiles": [
     "changelog.d/rust-proof.md",
     "docs/getting-started.md",
@@ -103,12 +111,12 @@
     "changelog.d/rust-proof.md": "7c874c6e4f39cdce",
     "docs/getting-started.md": "c95bbb1682f5c9cf",
     "scripts/checks.mjs": "2b9f33ad350aa108",
-    "scripts/lib.mjs": "0f7817cada311dd1",
-    "scripts/loop.mjs": "bc8258a22b041054",
+    "scripts/lib.mjs": "303b50362816290e",
+    "scripts/loop.mjs": "7222a10402895e25",
     "scripts/rust.mjs": "529cfcb75f47621d",
     "scripts/testmatrix.mjs": "79df7a2e9ab761d9",
     "tests/first-run-friction.test.mjs": "98af295374801ebf",
     "tests/rust-proof.test.mjs": "4d8aeeecb99493c9"
   },
-  "closedAt": "2026-12-25T18:34:13.093Z"
+  "closedAt": "2026-12-25T18:41:56.532Z"
 }
