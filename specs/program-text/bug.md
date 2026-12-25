@@ -21,7 +21,7 @@ scripts/segments.mjs `commands` reads every string of an inline program as a com
 
 ## Fix
 
-scripts/segments.mjs `onlyEdits`: a node or python program given on the line, importing only file and text modules, with no word that starts a process and no script it writes, is text. Not when its output is piped, redirected or in a `$( )`, or when the line also runs a shell or a file.
+scripts/segments.mjs `onlyEdits`: a node or python program given on the line, importing only file and text modules, with no word that starts a process and no script it writes, is text. Not when its output reaches a shell, a file or a `$( )`, or when anything else on the line could run what it wrote.
 scripts/hooks/pre-tool.mjs: the human-action and production checks skip such a program. Secrets, secrets files, deletes and Claude's settings file are judged as before (ADR-0011).
 
 ## Test results
@@ -32,11 +32,18 @@ Removed, skipped or quarantined: none
 
 ## Pre-review
 
-PREREVIEW
+Risk: high, because it loosens the guard hook
+Open findings: 0
+Look here first: scripts/segments.mjs:174 (a list of words decides that a program can run something: enough for honest mistakes?), scripts/segments.mjs:196 (what else may stand on the line beside such a program)
+Lenses run: correctness, security and tests, by the pre-reviewer in three rounds. No blocker or major was left open; its last minor findings were fixed after it, with a refusal test for each
+Revert: git revert of the merge commit; no data to back out
+Checked mechanically: about 100 probes through the hook on the base and the change; lint clean; no new dependencies
+Could not check: see Not verified
 
 ## Not verified
 
 The list of words that mean a program can run something is a list: a contrived program can avoid it. The guard stops honest mistakes; merging and publishing are also limited by the branch rules and the token.
+A line that writes a script and then runs it as a node or python file is not refused, so that a test run may follow an edit.
 PowerShell programs are judged as before.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
