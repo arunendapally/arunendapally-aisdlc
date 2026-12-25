@@ -1368,7 +1368,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     if (result === 'extend') {
       const [day, ...why] = rest.slice(1)
       const due = Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(day ?? '') ? `${day}T00:00:00Z` : '')
-      if (!(due > Date.now()) || !why.length) fail(`Usage: sdlc outcome ${feature} extend <YYYY-MM-DD, after today> <why it cannot be read yet>`)
+      if (!(due > Date.now()) || new Date(due).toISOString().slice(0, 10) !== day || !why.length) fail(`Usage: sdlc outcome ${feature} extend <YYYY-MM-DD, after today> <why it cannot be read yet>`)
       if (state.outcome.status !== 'open') fail(`The outcome for ${feature} is already ${state.outcome.status}.`)
       const from = state.outcome.due
       state.outcome = { ...state.outcome, due: new Date(due).toISOString(), extended: [...(state.outcome.extended ?? []), { from, at: new Date().toISOString(), why: why.join(' ') }] }
