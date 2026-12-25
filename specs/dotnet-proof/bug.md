@@ -26,31 +26,20 @@ scripts/sdlc.mjs: status and ask say when Verify waits on a person for a proof c
 
 ## Test results
 
-Repro: SUITE_REPRO
+Repro: tests/dotnet-proof.test.mjs fails on the base (9760d18) and passes here
 Real .NET 8 SDK, by hand: the product catalog from the second run (xUnit) proved all 12 criteria in 17 s; against a base with no test project it proved them too; a NUnit repo refused the one criterion that passed on the base; a traced file that did not depend on the change was refused while a file beside it did not compile on the base
-Suite: SUITE_LINE
+Suite: 589 passed, 0 failed, 0 skipped, and the golden evals (sdlc gate dotnet-proof)
 Removed, skipped or quarantined: none
 
 ## Pre-review
 
-<!-- Written by the pre-reviewer agent before any human looks. Keep each line prefix exactly as shown: the gate reads them. Example:
-Risk: medium, because it changes code (src/stock/events.ts) and touches no high-risk path
-Open findings: 0
-Look here first: src/stock/events.ts:31 (one UPDATE over every saved row: is the item index enough at 3 M rows?)
-Lenses run: correctness, data, tests
-Revert: git revert of the merge commit; no data to back out
-Checked mechanically: checklist 1 to 9, 13 to 16; the repro fails on the base; no secrets
-Could not check: the UPDATE time at production volume
-
-Risk: never below the floor the change sets; the gate refuses a lower label.
-  low     only *.md, *.txt, picture, docs/ and specs/ files (a file on a high path stays high)
-  medium  any other change, behind a flag or not, including copy inside code files
-  high    auth, payments or migrations folders, infra/, terraform/, .github/, CODEOWNERS, .claude/agents/, .claude/hooks/, .mcp.json,
-          a .sql or Prisma schema that drops, renames or alters, and any path in the repo's highRiskPaths or askPaths
-Open findings: open blocker, major and minor rows in specs/<feature>/review.md. Must be 0; open nits may stay, named: "Open findings: 0 (nits left open: F5)".
-Look here first: two or three file:line places that need human judgement, each with the question to decide. Never a place you already proved.
-Lenses run: the lenses that ran, by name. An empty ledger is valid; this line says what was looked at.
-Revert: the one step that undoes this (git revert of the merge, a flag off), and whether data must be backed out first. -->
+Risk: medium, because it changes code (scripts/dotnet.mjs, scripts/loop.mjs) that decides whether a .NET change is proved, and touches no high-risk path
+Open findings: 0 (F1 to F5 fixed)
+Look here first: scripts/dotnet.mjs:84 (a compile error on the base proves every criterion with a passing test in that file, not only those that use the new code: is that proof enough?), scripts/lib.mjs:930 (init-repo now sets the .NET proof command from its fixed table, as it already does for Node and Python: is that right here too?)
+Lenses run: correctness, simplicity, tests
+Revert: git revert of the merge commit; no data to back out. A .NET repo set up in between must also clear proofCommand in its config, because older code does not know {project}
+Checked mechanically: the 11 tests in tests/dotnet-proof.test.mjs pass; real .NET 8 SDK runs on 9 NUnit variants, the NUnit example and the xUnit catalog (all 12 criteria proved, 16 s); the four repos that showed a false proof are now refused and the two wrongly refused now pass; mutations of scripts/dotnet.mjs, before the last fixes, found four untested guards, now tested; no new dependencies; a repo with a submodule still proves
+Could not check: MSTest, .NET 9 and 10, Windows
 
 ## Not verified
 
