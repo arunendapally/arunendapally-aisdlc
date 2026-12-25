@@ -878,9 +878,10 @@ export function readRequests(dir) {
 }
 export function recordRequests(dir, prompt, own = []) {
   if (!fs.existsSync(configFile(dir))) return
-  // A project thread puts a one-line preamble before the relay, which names <cited author="user"> in passing
-  // (relay-preamble), so cited entries are read only from the relay itself.
-  const head = /^\s*(<system-[a-z]+\b[^>]*>[\s\S]*?<\/system-[a-z]+>\s*)*(A message from this project\S* coordinator session\b[^\n]*\n\s*)?<coordinator-relay>/.exec(prompt)
+  // A project thread hands the prompt hook a relay as a bare <relay> (relay-preamble: read from the session
+  // transcript, 2026-12-25); the <coordinator-relay> wrapper and its one-line preamble, which names
+  // <cited author="user"> in passing, are added only when it is shown. Cited entries are read from the relay alone.
+  const head = /^\s*(<system-[a-z]+\b[^>]*>[\s\S]*?<\/system-[a-z]+>\s*)*(A message from this project\S* coordinator session\b[^\n]*\n\s*)?(<coordinator-relay>|(?=<relay\b))/.exec(prompt)
   const relay = head ? prompt.slice(head[0].length).replace(/<note>[\s\S]*?(<\/note>|$)/g, '') : ''
   const cited = [...relay.matchAll(/<cited\b([^>]*\bauthor="user"[^>]*)>([\s\S]*?)<\/cited>/g)]
     .map(([, attrs, body]) => ({ text: unescapeXml(body).trim(), author: unescapeXml(attrs.match(/\bname="([^"]*)"/)?.[1] ?? ''), at: attrs.match(/\bat="([^"]*)"/)?.[1] }))
