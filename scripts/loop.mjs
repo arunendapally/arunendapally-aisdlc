@@ -416,14 +416,36 @@ export function unreviewedChanges(dir, state, cfg = loadConfig(dir)) {
 
 // Every step of a small feature, said once at the start (short-light-path): an agent that has to find the next
 // step reads five command files and ten templates first.
-export function shortPath({ feature, kinds = [] }) {
+// A bug or a task has its own steps (short-bug-task-path); a hotfix has none here, since a person declares it.
+export function shortPath(state) {
+  const { feature } = state
+  const shape = shapeOf(state)
+  const added = (state.kinds ?? []).filter(k => k !== shape)
   const cli = path.join(path.dirname(fileURLToPath(import.meta.url)), 'sdlc.mjs')
-  const enough = kinds.length ? `This work is also ${kinds.join(' and ')}: that adds sections or documents, and each request names the ones missing.` : 'It is enough on its own: open a command file or a standard only when a step is unclear or refused.'
-  return `The whole path to a raised PR (sdlc is: node "${cli}"). ${enough}
-1. Write prd.md and acceptance.feature, short, then: sdlc request ${feature}. If it waits for a person: sdlc ask ${feature}.
-2. sdlc gate ${feature} records the baseline. Write tasks.md: "## Approach", ten lines at most. Write a test per criterion, named after it (AC-1 ...), in a file that names ${feature}, and see it fail; then the code. Commit, then: sdlc gate ${feature} and sdlc request ${feature}.
-3. sdlc review ${feature}. Under 30 code lines and no high-risk path, review the diff yourself against standards/code-review-checklist.md; otherwise the pre-reviewer agent does. Fix what it finds and commit.
-4. Write pr.md (the review prints its outline), then: sdlc proof ${feature} (the new tests must fail on the old code) and sdlc ship ${feature}, which runs the gate, pushes and raises the PR.`
+  const enough = added.length ? `This work is also ${added.join(' and ')}: that adds sections or documents, and each request names the ones missing.` : 'It is enough on its own: open a command file or a standard only when a step is unclear or refused.'
+  const review = `sdlc review ${feature}. Under 30 code lines and no high-risk path, review the diff yourself against standards/code-review-checklist.md; otherwise the pre-reviewer agent does. Fix what it finds and commit.`
+  const ship = `sdlc ship ${feature}, which runs the gate, pushes and raises the PR`
+  const steps = {
+    light: [
+      `Write prd.md and acceptance.feature, short, then: sdlc request ${feature}. If it waits for a person: sdlc ask ${feature}.`,
+      `sdlc gate ${feature} records the baseline. Write tasks.md: "## Approach", ten lines at most. Write a test per criterion, named after it (AC-1 ...), in a file that names ${feature}, and see it fail; then the code. Commit, then: sdlc gate ${feature} and sdlc request ${feature}.`,
+      review,
+      `Write pr.md (the review prints its outline), then: sdlc proof ${feature} (the new tests must fail on the old code) and ${ship}.`,
+    ],
+    bug: [
+      `Write the test that reproduces it, then: sdlc gate ${feature}. It must fail: that run records the repro.`,
+      `Make the smallest fix. Fill bug.md down to "## Fix", short. Commit, then: sdlc gate ${feature} and sdlc request ${feature}.`,
+      review,
+      `Fill the rest of bug.md, then: sdlc proof ${feature} --files <the test file> (it must fail on the old code) and ${ship}.`,
+    ],
+    task: [
+      `sdlc gate ${feature} records the baseline.`,
+      `Make the change. See any new test fail without the change. Fill task.md down to "## Behaviour change", short. Commit, then: sdlc gate ${feature} and sdlc request ${feature}.`,
+      review,
+      `Fill the rest of task.md, then: ${ship}.`,
+    ],
+  }[shape]
+  return `The whole path to a raised PR (sdlc is: node "${cli}"). ${enough}\n${steps.map((s, n) => `${n + 1}. ${s}`).join('\n')}`
 }
 
 // What the stage's request will check, said when the stage starts rather than found at the request (#76).

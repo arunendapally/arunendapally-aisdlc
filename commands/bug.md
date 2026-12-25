@@ -5,6 +5,8 @@ argument-hint: <bug-slug> [what is wrong]
 
 You fix this bug yourself, in this session. Bug: $ARGUMENTS
 
+Step 1 prints every step to the raised PR. Follow those, and use the rest of this list when one is unclear or refused.
+
 1. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" worktree bug <bug-slug>` (add `--issue <n>` to fill the Report line from a GitHub issue): it creates the repo's bug branch (`bugfix/<bug-slug>` unless `branchNames` says otherwise; add `--ticket <id>` when the bug has a tracker id) in its own worktree from the default branch and starts the bug there. Work inside that worktree.
 2. Commit `specs/<bug-slug>/`. If the bug came from work shipped through this process, add `--caused-by <that-feature>` to that command: it charges the escape to the gates that let it through.
 3. Fill `## Repro`, `## Expected and actual` and `## Root cause` in `specs/<bug-slug>/bug.md`.

@@ -5,6 +5,8 @@ argument-hint: <task-slug> [what to change]
 
 You do this task yourself, in this session. Task: $ARGUMENTS
 
+Step 1 prints every step to the raised PR. Follow those, and use the rest of this list when one is unclear or refused.
+
 1. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" worktree task <task-slug>`: it creates the repo's task branch (`chore/<task-slug>` unless `branchNames` says otherwise; add `--ticket <id>` when there is one) in its own worktree and starts the task there. Work inside it.
 2. Commit `specs/<task-slug>/`.
 3. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" gate <task-slug>` before any change: it records the baseline.

@@ -52,7 +52,7 @@ Lanes from scripts/lib.mjs:29-50; line limits from `maxPrLines` in DEFAULT_CONFI
 
 - A feature starts light; one approval covers the PRD and its acceptance criteria. Guarded by: evals/golden/18-light-by-default.json.
 - A light PRD needs only Intent, Requirements and Out of scope; the full lane needs every section. Guarded by: tests/light-prd-weight.test.mjs.
-- A light feature starts from the short templates (`templateFor`, scripts/lib.mjs) and `init` prints its whole path, so an agent does not read the command files to find the next step. Guarded by: tests/short-light-path.test.mjs.
+- A light feature, a bug and a task start from the short templates (`templateFor`, scripts/lib.mjs) and starting one prints its whole path (`shortPath`, scripts/loop.mjs), so an agent does not read the command files to find the next step. Guarded by: tests/short-light-path.test.mjs, tests/short-bug-task-path.test.mjs.
 - A destructive migration, a high-risk path, or a task naming a second repo cannot pass Build in the light lane. Guarded by: tests/lanes.test.mjs "the light lane refuses destructive migrations and high-risk paths: those need the full lane" and "issue #27: a task in a second repo moves light-lane work up to the full lane"; evals/golden/19-risk-leaves-the-light-lane.json.
 - A schema change outside a data feature is refused until it is marked data. Guarded by: tests/lanes.test.mjs "a change to the schema must be marked as data work; an additive one stays in the light lane".
 - A bug fix touches no dependencies, schema, CI or infra and stays small. Guarded by: tests/lanes.test.mjs "bug lane: no repro, no pass; too big, no pass; schema work is refused"; evals/golden/03-bug-stays-small.json.

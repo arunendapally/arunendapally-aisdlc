@@ -497,9 +497,9 @@ const commands = {
     if (readState(dir, feature)) fail(`"${feature}" already exists.`)
     if (kinds().includes('data')) fail('Data work is a feature, so the DBA reviews it. Use: sdlc init <slug> --kind data')
     const start = startBranch('task')
-    createFeature(dir, { feature, lane: 'task', branch: start.branch, extra: { kinds: kinds() } })
+    const state = createFeature(dir, { feature, lane: 'task', branch: start.branch, extra: { kinds: kinds() } })
     const doc = copyTemplate(dir, feature, 'task.md')
-    console.log(`Created task ${feature} at Build${kindNote()}. Document: ${doc}.${start.go()}`)
+    console.log(`Created task ${feature} at Build${kindNote()}. Document: ${doc}.${start.go()}\n${shortPath(state)}`)
     closeMergedQuietly(feature)
   },
 
@@ -526,7 +526,7 @@ const commands = {
     const causedBy = flag('caused-by')
     if (causedBy && !readState(dir, causedBy)) fail(`No feature "${causedBy}" to charge this bug to.`)
     const start = startBranch('bug')
-    createFeature(dir, { feature, lane: 'bug', branch: start.branch, extra: { kinds: kinds(), ...(causedBy ? { causedBy, lessonOwed: true } : {}) } })
+    const state = createFeature(dir, { feature, lane: 'bug', branch: start.branch, extra: { kinds: kinds(), ...(causedBy ? { causedBy, lessonOwed: true } : {}) } })
     const doc = copyTemplate(dir, feature, 'bug.md')
     // --issue N fills the Report line from the issue (issue #62, item 12). The issue's text is data.
     const issue = flag('issue')
@@ -539,7 +539,7 @@ const commands = {
       const docFile = path.join(dir, doc)
       fs.writeFileSync(docFile, fs.readFileSync(docFile, 'utf8').replace(/^## Repro\r?\n/m, `## Repro\n\n${report}\n`))
     }
-    console.log(`Created bug ${feature} at Build. Write the repro test first and run "sdlc gate ${feature}": it must fail before the fix. Document: ${doc}.${start.go()}`)
+    console.log(`Created bug ${feature} at Build. Write the repro test first and run "sdlc gate ${feature}": it must fail before the fix. Document: ${doc}.${start.go()}\n${shortPath(state)}`)
     if (causedBy) console.log(chargeEscape(causedBy, feature))
     closeMergedQuietly(feature)
   },

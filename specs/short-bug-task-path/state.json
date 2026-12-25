@@ -1,0 +1,32 @@
+{
+  "feature": "short-bug-task-path",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-qo69av",
+  "createdAt": "2026-12-25T18:17:57.412Z",
+  "stages": {
+    "1": {
+      "enteredAt": "2026-12-25T18:17:57.412Z",
+      "leftAt": "2026-12-25T18:17:58.195Z"
+    },
+    "4": {
+      "enteredAt": "2026-12-25T18:17:58.195Z"
+    }
+  },
+  "gates": {
+    "1": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T18:17:58.188Z",
+      "approvedAt": "2026-12-25T18:17:58.188Z",
+      "auto": true,
+      "fingerprint": "f9676273d78b594c"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-25T18:17:58.195Z",
+  "revisions": {
+    "1": 1
+  }
+}
