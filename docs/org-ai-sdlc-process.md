@@ -139,7 +139,8 @@ Decided in [ADR-0002](adr/0002-loop-spine.md), and made lighter by [ADR-0003](ad
 
 - **Test, proved.** `sdlc proof <feature>` runs the repo's `proofCommand` on the test files that trace the new criteria: first on the branch, where they must pass, then in a throwaway git worktree of the merge-base with those test files copied in, where every new criterion's tests must fail or error. "No tests collected" does not count. With a JUnit report (`{report}`), each criterion is judged on its own.
   - The test files' hashes are recorded. Verify refuses if one changed after the proof, so a test cannot be weakened between red and green.
-  - Without a `proofCommand`, Verify warns and the PR must say under `## Not verified` that the proof did not run.
+  - In a .NET repo each test file is proved on its own: its test project is cut down to that file and the project files it uses, and that same cut runs with the branch's product code and with the base's. A compile error counts as red only in those files; a package that will not restore, or base code that does not build, does not.
+  - Without a `proofCommand`, Verify is refused, and `sdlc status` says it waits on a person; once a person waives the proof, the PR must say under `## Not verified` that the proof did not run.
   - A hotfix proves its repro after the merge (`sdlc proof <hotfix> --files <tests>`), against the code before the fix. Until it passes, its postmortem counts as not done.
   - `sdlc spike <feature>` marks a slice as a spike: it may skip the red-first habit, never the proof, and it cannot pass Verify until a non-spike slice replaces it.
 - **Verify, then review.** The machine gate runs before the packet, the lenses and the human, at every scale.

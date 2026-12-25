@@ -1,0 +1,18 @@
+{
+  "feature": "dotnet-proof",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-rqcogq",
+  "createdAt": "2026-12-25T08:18:05.150Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-25T08:18:05.150Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [
+    "bug"
+  ],
+  "updatedAt": "2026-12-25T08:18:05.153Z"
+}
