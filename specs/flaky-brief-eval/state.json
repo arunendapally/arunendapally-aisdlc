@@ -1,0 +1,97 @@
+{
+  "feature": "flaky-brief-eval",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-b5cz2g",
+  "createdAt": "2026-12-25T02:46:24.109Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-25T02:46:24.109Z",
+      "leftAt": "2026-12-25T02:54:07.859Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-25T02:54:07.859Z",
+      "leftAt": "2026-12-25T02:54:10.631Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T02:54:07.643Z",
+      "approvedAt": "2026-12-25T02:54:07.643Z",
+      "auto": true,
+      "fingerprint": "7017e5d9226ce105"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T02:54:10.181Z",
+      "approvedAt": "2026-12-25T02:54:10.181Z",
+      "auto": true,
+      "fingerprint": "7017e5d9226ce105"
+    }
+  },
+  "retries": {},
+  "kinds": [
+    "bug"
+  ],
+  "updatedAt": "2026-12-25T02:54:10.631Z",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "c1ba880",
+    "files": {
+      "tests/brief-eval.test.mjs": "b9fa43a737f6f275"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-25T02:50:53.995Z"
+  },
+  "lock": {
+    "files": {
+      "tests/brief-eval.test.mjs": "b9fa43a737f6f275"
+    },
+    "at": "2026-12-25T02:50:53.995Z"
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 536,
+      "at": "2026-12-25T02:54:06.102Z",
+      "tree": "526b25217a1a7a09",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 536,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "c1ba880df314490fb278f8dec3b9e48d098ced4a",
+  "lastPacketHead": "fead87b",
+  "ledgerIds": [
+    "F1",
+    "F2"
+  ],
+  "sizeChecked": 1,
+  "riskTier": "medium",
+  "reviewedSha": "fead87be0db4ea178b9b6e512d242cf07d56bded",
+  "reviewedFiles": [
+    "agents/product-owner.md",
+    "changelog.d/flaky-brief-eval.md",
+    "evals/agents/product-owner-writes-the-brief.json",
+    "specs/flaky-brief-eval/bug.md",
+    "specs/flaky-brief-eval/state.json",
+    "tests/brief-eval.test.mjs",
+    "specs/flaky-brief-eval/review-packet.md",
+    "specs/flaky-brief-eval/review.md"
+  ],
+  "reviewedHashes": {
+    "agents/product-owner.md": "b17841a2d8121d8e",
+    "changelog.d/flaky-brief-eval.md": "bb15a771d2aac65d",
+    "evals/agents/product-owner-writes-the-brief.json": "206d0cb3ebe6b091",
+    "tests/brief-eval.test.mjs": "b9fa43a737f6f275"
+  },
+  "closedAt": "2026-12-25T02:54:10.631Z"
+}

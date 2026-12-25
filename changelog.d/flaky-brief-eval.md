@@ -1,0 +1,1 @@
+- **Short briefs keep their never-claims** (flaky-brief-eval). Asked for a short brief, the product owner agent now shortens every section and drops none, and its eval no longer passes on a stray "never". Test in `tests/brief-eval.test.mjs`.
