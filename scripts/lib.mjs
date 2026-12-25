@@ -568,7 +568,7 @@ export function codeTree(dir, cfg = loadConfig(dir)) {
   try {
     const blobs = execFileSync('git', ['hash-object', '--stdin-paths'], { cwd: dir, input: files.join('\n'), stdio: ['pipe', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 }).toString().split('\n')
     files.forEach((f, i) => ids.set(f, blobs[i]))
-  } catch {}
+  } catch { /* git cannot hash them: the ids already read stand */ }
   return crypto.createHash('sha256').update([...ids].filter(([f]) => own(f)).map(([f, id]) => `${id} ${f}`).sort().join('\n')).digest('hex').slice(0, 16)
 }
 
@@ -623,7 +623,7 @@ function harnessFiles(dir, cfg) {
     if (npm) {
       try {
         scan(JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).scripts?.[npm[1]]?.replace(/\bnpm\b/g, ''))
-      } catch {}
+      } catch { /* no readable package.json: nothing more to scan */ }
     }
   }
   scan(cfg.gateCommand)

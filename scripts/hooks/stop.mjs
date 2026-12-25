@@ -44,7 +44,7 @@ function noSpecCode() {
   if (!branch || branch === 'HEAD' || cfg.protectedBranches.includes(branch)) return null
   const file = runtimePath(dir, 'no-spec-said.json')
   let said = {}
-  try { said = JSON.parse(fs.readFileSync(file, 'utf8')) } catch {}
+  try { said = JSON.parse(fs.readFileSync(file, 'utf8')) } catch { /* nothing said yet */ }
   if (said[branch]) return null
   if (listFeatures(dir).some(s => s.branch === branch && !s.closedAt)) return null
   const base = baseCommit(dir, cfg)

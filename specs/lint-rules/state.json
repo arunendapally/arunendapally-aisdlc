@@ -1,0 +1,103 @@
+{
+  "feature": "lint-rules",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-edcu5x",
+  "createdAt": "2026-12-24T03:40:27.080Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-24T03:40:27.080Z",
+      "leftAt": "2026-12-24T07:10:56.363Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-24T07:10:56.363Z",
+      "leftAt": "2026-12-24T07:10:59.019Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-24T07:10:56.023Z",
+      "approvedAt": "2026-12-24T07:10:56.023Z",
+      "auto": true,
+      "fingerprint": "07ebd84c1593a126"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-24T07:10:58.619Z",
+      "approvedAt": "2026-12-24T07:10:58.619Z",
+      "auto": true,
+      "fingerprint": "07ebd84c1593a126"
+    }
+  },
+  "retries": {},
+  "kinds": [
+    "task"
+  ],
+  "updatedAt": "2026-12-24T07:10:59.019Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 533,
+      "at": "2026-12-24T07:10:54.868Z",
+      "tree": "555bc84978bc74bb",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 533,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "001e620f7f288a545ceb697e15acdb4f61337cac",
+  "lastPacketHead": "60ce871",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5"
+  ],
+  "sizeChecked": 52,
+  "riskTier": "medium",
+  "reviewedSha": "60ce8717fa50624ee6b2b2fd5b4455c7b695e91c",
+  "reviewedFiles": [
+    "changelog.d/lint-rules.md",
+    "eslint.config.mjs",
+    "package-lock.json",
+    "package.json",
+    "scripts/assess.mjs",
+    "scripts/hooks/stop.mjs",
+    "scripts/lib.mjs",
+    "scripts/review.mjs",
+    "specs/lint-rules/review-packet.md",
+    "specs/lint-rules/review.md",
+    "specs/lint-rules/state.json",
+    "specs/lint-rules/task.md",
+    "standards/agent-contract.md",
+    "standards/traps.md",
+    "templates/repo/standards/agent-contract.md",
+    "tests/lint-rules.test.mjs",
+    "tests/review.test.mjs",
+    "tests/systems.test.mjs",
+    "tests/test-lock.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/lint-rules.md": "6e73a6e8b2a06049",
+    "eslint.config.mjs": "ac94b1761086cddd",
+    "package-lock.json": "44aba9c80c3b8c05",
+    "package.json": "dff74fcad261a3d9",
+    "scripts/assess.mjs": "4c80a21998c1887b",
+    "scripts/hooks/stop.mjs": "448ece891e4579b0",
+    "scripts/lib.mjs": "777c90a360e5ef64",
+    "scripts/review.mjs": "4489dbe3cc7a6108",
+    "standards/agent-contract.md": "39ee00b332455268",
+    "standards/traps.md": "daa551fd4e4e7b3c",
+    "templates/repo/standards/agent-contract.md": "39ee00b332455268",
+    "tests/lint-rules.test.mjs": "9f6a6391b945e846",
+    "tests/review.test.mjs": "19aa9d02705ba5e8",
+    "tests/systems.test.mjs": "e63997da7d5f3ce5",
+    "tests/test-lock.test.mjs": "a65571bd577692d6"
+  },
+  "closedAt": "2026-12-24T07:10:59.019Z"
+}

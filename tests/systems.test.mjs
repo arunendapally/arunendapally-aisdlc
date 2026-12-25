@@ -22,7 +22,7 @@ const TWO = here => `- [ ] T1 [R1] repos: [${here}] files: api/save.ts test: AC-
 test('work across repos needs an architecture overview with its systems under change', () => {
   const { out } = buildWith(TWO)
   assert.match(out, /tasks\.md names more than one repo \(.+, web\): write specs\/demo\/architecture-overview\.md from the plugin's architecture-overview\.md template, with a "## Systems under change" table/)
-  const single = buildWith(here => `- [ ] T1 [R1] files: a.ts depends-on: []\n`)
+  const single = buildWith(() => `- [ ] T1 [R1] files: a.ts depends-on: []\n`)
   assert.doesNotMatch(single.out, /architecture-overview/, 'one repo needs no overview')
 })
 

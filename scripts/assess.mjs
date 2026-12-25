@@ -80,7 +80,7 @@ export function runtimes(read) {
   const out = []
   const add = (product, v) => { const cycle = v?.trim().replace(/^v/, '').match(/^\d+(\.\d+)?/)?.[0]; if (cycle && !out.some(o => o.product === product)) out.push({ product, cycle: product === 'nodejs' ? cycle.split('.')[0] : cycle }) }
   add('nodejs', read('.nvmrc') ?? read('.node-version'))
-  try { add('nodejs', JSON.parse(read('package.json') ?? '{}').engines?.node?.replace(/^[^\d]*/, '')) } catch {}
+  try { add('nodejs', JSON.parse(read('package.json') ?? '{}').engines?.node?.replace(/^[^\d]*/, '')) } catch { /* unreadable package.json: no version to report */ }
   add('python', read('.python-version'))
   add('go', read('go.mod')?.match(/^go (\d+\.\d+)/m)?.[1])
   add('ruby', read('.ruby-version'))
@@ -221,7 +221,7 @@ async function main(argv) {
     const get = async url => (await fetch(url, { signal: AbortSignal.timeout(30e3) })).json()
     // CISA's feed, else its official mirror on GitHub (cisagov/kev-data, CC0).
     for (const url of ['https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json', 'https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json']) {
-      if (!kev.size) try { kev = new Set((await get(url)).vulnerabilities.map(v => v.cveID)) } catch {}
+      if (!kev.size) try { kev = new Set((await get(url)).vulnerabilities.map(v => v.cveID)) } catch { /* the next mirror, or the note below */ }
     }
     if (!kev.size) notes.push('CISA KEV could not be fetched')
     const cves = [...new Set(findings.map(f => f.cve).filter(Boolean))]
