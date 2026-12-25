@@ -27,6 +27,6 @@
 
 | ID | Severity | Location | Checklist | Finding | Status | Source |
 |---|---|---|---|---|---|---|
-| F1 | minor | docs/releases/v0.14.0.md:3 | 2 | The notes say production writes are still refused, with no limit. The guard knows only aws, gcloud and az with prod, and kubectl with a prod context: run through the hook, psql with a delete against a prod-db host is allowed (0.13.0 allowed it too). A user could rely on protection that is not there. Say "production writes through the aws, gcloud, az and kubectl CLIs", as docs/security-and-governance.md:28 does. | open | pre-review |
-| F2 | nit | CHANGELOG.md:5 | 21 | The 0.14.0 section has no entry for the agent contract (#116), which reaches adopters through init-repo, or for the pipeline (#144). Neither PR added a fragment, so the fold lost nothing, and the release notes name both. | open | pre-review |
-| F3 | nit | CHANGELOG.md:30 | 22 | No blank line before the 0.13.0 heading, unlike every other version. | open | pre-review |
+| F1 | minor | docs/releases/v0.14.0.md:3 | 2 | The notes say production writes are still refused, with no limit. The guard knows only aws, gcloud and az with prod, and kubectl with a prod context: run through the hook, psql with a delete against a prod-db host is allowed (0.13.0 allowed it too). A user could rely on protection that is not there. Say "production writes through the aws, gcloud, az and kubectl CLIs", as docs/security-and-governance.md:28 does. | fixed: 3d04159 | pre-review |
+| F2 | nit | CHANGELOG.md:5 | 21 | The 0.14.0 section has no entry for the agent contract (#116), which reaches adopters through init-repo, or for the pipeline (#144). Neither PR added a fragment, so the fold lost nothing, and the release notes name both. | fixed: 3d04159 | pre-review |
+| F3 | nit | CHANGELOG.md:30 | 22 | No blank line before the 0.13.0 heading, unlike every other version. | fixed: 3d04159 | pre-review |
