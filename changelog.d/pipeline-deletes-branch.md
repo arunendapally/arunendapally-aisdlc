@@ -1,1 +1,1 @@
-- **The pipeline deletes a branch it merged** (pipeline-deletes-branch). GitHub's own setting skips merges made with the workflow's token. A branch with a newer commit, or one another open PR builds on, stays. Test in `tests/release-pipeline.test.mjs`.
+- **The pipeline deletes a branch it merged** (pipeline-deletes-branch). GitHub's own setting did not act on the pipeline's merges. A branch with a newer commit, or one another open PR builds on, stays. Test in `tests/release-pipeline.test.mjs`.

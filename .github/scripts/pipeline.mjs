@@ -50,6 +50,11 @@ async function all(route, pick = j => j) {
   }
 }
 
+// Only if no commit came after the one that merged.
+async function deleteBranch(ref, sha) {
+  if ((await api(`git/ref/heads/${ref}`)).json.object.sha === sha) await api(`git/refs/heads/${ref}`, { method: 'DELETE' })
+}
+
 async function merge() {
   let next = true
   const prs = await all('pulls')
@@ -66,12 +71,9 @@ async function merge() {
       // The commit that was judged is the only one that merges, and GitHub's own rules have the last word.
       const r = await api(`pulls/${number}/merge`, { method: 'PUT', body: { sha, merge_method: 'squash' }, allow: [405, 409] })
       if (r.status !== 200) console.log(`#${number}: GitHub refused: ${r.json.message}`)
-      // GitHub's own delete-on-merge setting skips a merge made with this token. A branch with a newer commit,
-      // or one that another open PR builds on, stays.
-      else if (!prs.some(p => p.base.ref === ref)) {
-        const branch = await api(`git/ref/heads/${ref}`, { allow: [404] })
-        if (branch.json.object?.sha === sha) await api(`git/refs/heads/${ref}`, { method: 'DELETE', allow: [404, 422] })
-      }
+      // The repo's delete-on-merge setting did not act on this pipeline's merges. A branch another open PR builds
+      // on stays, and a failed delete never holds up the next merge.
+      else if (!prs.some(p => p.base.ref === ref)) await deleteBranch(ref, sha).catch(e => console.log(`#${number}: branch kept: ${e.message}`))
     } else if (tell && (next || why !== 'behind main')) {
       const mark = `<!-- pipeline ${sha} -->`
       const said = (await all(`issues/${number}/comments`)).find(c => c.body.includes(mark))

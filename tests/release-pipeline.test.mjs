@@ -57,6 +57,7 @@ test('the version in plugin.json has its notes and its agent eval run', () => {
 // branch got a new commit after the merge and an open PR builds on 6's.
 test('merge: one pass merges the green PRs at their judged commit, deletes a merged branch nobody needs and tells only the first PR in line to catch up', async () => {
   const calls = []
+  let refuse = false
   const comments = { 1: [], 4: [] }
   const server = http.createServer((req, res) => {
     let body = ''
@@ -72,7 +73,8 @@ test('merge: one pass merges the green PRs at their judged commit, deletes a mer
         : route.endsWith('/comments') ? (req.method === 'POST' ? comments[n].push({ ...JSON.parse(body), created_at: new Date().toISOString() }) && {} : comments[n])
         : route.startsWith('git/ref/') ? { object: { sha: n === '5' ? 'newer' : `sha${n}` } }
         : route.endsWith('/merge') ? { merged: true } : pr(Number(n))
-      if (req.method === 'DELETE') res.writeHead(204).end()
+      if (req.method === 'DELETE' && !refuse) res.writeHead(204).end()
+      else if (req.method === 'DELETE') res.writeHead(403).end('{"message":"no"}')
       else res.end(JSON.stringify(answer))
     })
   })
@@ -89,7 +91,10 @@ test('merge: one pass merges the green PRs at their judged commit, deletes a mer
     assert.equal(first.status, 0, first.out)
     assert.deepEqual(calls.map(c => c.slice(0, 2)), [['POST', 'issues/1/comments'], ['PUT', 'pulls/2/merge'], ['DELETE', 'git/refs/heads/fix/b2'], ['PUT', 'pulls/5/merge'], ['PUT', 'pulls/6/merge']])
     assert.deepEqual(calls[1][2], { sha: 'sha2', merge_method: 'squash' })
-    await run()
+    refuse = true
+    const second = await run()
+    assert.equal(second.status, 0, second.out)
+    assert.match(second.out, /#2: branch kept[^]*#5: merge/, 'a failed delete does not stop the line')
     assert.deepEqual([comments[1].length, comments[4].length], [1, 0], 'said once per commit, and only to the first in line')
     comments[1][0].created_at = '2026-01-01T00:00:00Z'
     await run()

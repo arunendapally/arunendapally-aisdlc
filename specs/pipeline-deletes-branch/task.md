@@ -26,6 +26,14 @@ Removed, skipped or quarantined: none
 
 ## Pre-review
 
+Risk: high, because it changes the pipeline under .github and deletes branches
+Open findings: 2 (F1 minor, F2 nit)
+Look here first: .github/scripts/pipeline.mjs:71 (the open PR list is read once at the start of the pass, so a PR opened on the branch during the pass is missed), .github/scripts/pipeline.mjs:73 (a push landing between the commit check and the delete would lose its branch; the gap is one API call)
+Lenses run: correctness, simplicity, tests, security, operability, all in one pass by one reviewer
+Revert: git revert of the merge commit; no data to back out, and a deleted branch can be restored from its PR page
+Checked mechanically: the merge test fails on main's script and passes here; forks and drafts never reach the delete; main cannot be a head that merges into itself; a branch with a newer commit or an open PR on top at the start of the pass stays; 404 and 422 on the delete do not stop the run; the workflow already has contents: write; no new dependencies
+Could not check: a real delete on GitHub, and why the repository setting skipped #146 and #147 (the code comment and changelog state the token as the cause)
+
 ## Not verified
 
 The delete has not run on GitHub, only against a stand-in API: the pipeline runs main's copy, so its first merge after this one is the real test.
