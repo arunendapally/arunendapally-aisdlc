@@ -165,10 +165,48 @@ const lead = (words, strict) => {
 const piece = (text, sep) => ({ ...segments('x')[0], text, words: text.trim().split(/\s+/), pipe: !/[\n;&]/.test(sep), grouped: true })
 const parse = t => segments(t) ?? t.split(/([\n;&|()`"'{}]+)/).flatMap((x, n, all) => (n % 2 ? [] : piece(x, all[n - 1] ?? ';')))
 
+// An inline program that can only read and edit files: node or python, given its code on the line, importing nothing
+// but file and text modules, with no way to run a command and no script it could write one into. What its strings
+// hold is text (issue #164). Anything else in it, or a doubt, and its strings are judged as commands.
+const EDITOR = /^(node|python[\d.]*|py)$/
+const QUIET = /^(npm|pnpm|yarn|eslint|prettier|pytest|tsc|mkdir|cp|mv|rm|touch|sort|uniq|diff|true|sleep)$/
+const PLAIN = { node: /^(fs|fs\/promises|path|os|url|util|crypto|assert)$/, py: /^(re|json|sys|io|os|glob|shutil|pathlib|textwrap|datetime|time|collections|itertools|string|difflib|hashlib|csv)$/ }
+const SCRIPT = /\.husky|(^|[\\/])hooks\b|\.(sh|bash|zsh|command|ps1|bat|cmd)$/i
+const CAN_RUN = /subprocess|startfile|child_process|system|popen|exec|spawn|fork|eval|getattr|__import__|importlib|process\.binding|globalThis|new function|chmod|\.husky|[\\/'"]hooks\b|\.(sh|bash|zsh|command|ps1|bat|cmd)\b|makefile|package\.json/i
+function onlyEdits(words, bodies) {
+  const [start, at] = lead(words)
+  const rest = words.slice(at + 1)
+  const inline = rest.findIndex(w => /^(-[a-z]{0,3}[cep]|--eval|--print)$/.test(w))
+  // Code on the line or in a heredoc, never a script file, an assignment before it (NODE_OPTIONS) or a module
+  // loaded beside it (-r).
+  const given = inline >= 0 ? rest.slice(0, inline).every(w => /^(-u|--input-type=\w+)$/.test(w)) : bodies.length > 0 && rest.every(w => /^(-|-u|--input-type=\w+)$/.test(w))
+  const loads = rest.some(w => /^(-r|--require|--import|--(experimental-)?loader)(=|$)/.test(w)) || words.slice(0, start).some(w => w.includes('='))
+  if (!EDITOR.test(toolOf(words[at])) || !given || loads) return false
+  const code = [...rest, ...bodies].join('\n')
+  const imports = [...code.matchAll(/\b(?:require|import)\s*\(\s*(?:['"`](?:node:)?([^'"`]*)['"`]\s*\))?|\bfrom\s*['"`](?:node:)?([^'"`]*)|\bfrom\s+([\w.]+)\s+import\b|(?:^|[;:])[ \t]*import[ \t]+(?!\(|[^\n]*\bfrom\s+['"`])(['"`\w., \t]+)/gm)]
+    .flatMap(m => (m[1] ?? m[2] ?? m[3] ?? m[4] ?? '?').split(',').map(x => x.trim()))
+  return !CAN_RUN.test(code) && imports.every(m => PLAIN[toolOf(words[at]) === 'node' ? 'node' : 'py'].test(m))
+}
+
 export function commands(line, isScript = () => false) {
   const runs = []
   const vars = new Map()
   const value = w => w.replace(/\$(?:(\w+)|\{(\w+)\})/g, (all, a, b) => vars.get(a ?? b) ?? all)
+  let inert = false
+  // What else stands on the line could run what the program wrote, unless it is a tool known not to, or a node or
+  // python file, so that a test run may follow an edit.
+  const whole = parse(line)
+  const runsMore = !whole.every(p => {
+    const [start, at] = lead(p.words)
+    const [tool, code] = [toolOf(p.words[at]), p.heredocs.map(h => h.body)]
+    if (p.subs.length || p.words.some(w => /^(NODE_|PYTHON|PATH=)/.test(w)) || [...p.words, ...p.outs].some(w => !spaced(w) && SCRIPT.test(w))) return false
+    if (start === p.words.length) return true
+    if (start > 0 && p.words.slice(0, start).some(w => w.includes('='))) return false
+    if (tool === 'git' && p.words.some(w => /^-c/.test(w))) return false
+    if (/^(npm|pnpm|yarn)$/.test(tool) && (!/^(test|run|install|ci|lint)$/.test(p.words[at + 1]) || p.words.some(w => /^--script-shell/.test(w)))) return false
+    if (EDITOR.test(tool)) return start === at && (onlyEdits(p.words, code) || /^[\w./-]+\.\w+$/.test(p.words[at + 1] ?? '') || p.words[at + 1] === '--test' || /^-m (pytest|unittest)$/.test(p.words.slice(at + 1, at + 3).join(' ')))
+    return start === at && !/[\\/$`]/.test(p.words[at]) && (TEXT.test(tool) || QUIET.test(tool)) && !p.words.some(w => RUNS.test(w.split('=', 1)[0]))
+  })
   const walk = (parts, strict, depth, seg, fed) => {
     if (depth > 8) throw new Error('the command is nested too deep to judge')
     const heads = parts.map(p => toolOf(p.words[lead(p.words)[1]]))
@@ -207,7 +245,7 @@ export function commands(line, isScript = () => false) {
         if (!spaced(w) || tool === 'claude' || (isText && (sinks || (/\$[\w({]/.test(w) && !CARRIES.test(tool))))) return w
         return isText && args[0] !== 'api' && !SDLC.test(w) ? '\u00b7' : w.slice(0, 300).replace(/\s+/g, '\u00b7')
       }
-      const run = { strict, top: !depth && !p.grouped, seg: seg ?? p.text, fed: sinks, ins: [], outs: [], flags: [], paths: [], known: isKnown(tool) }
+      const run = { strict, inert, top: !depth && !p.grouped, seg: seg ?? p.text, fed: sinks, ins: [], outs: [], flags: [], paths: [], known: isKnown(tool) }
       if (at > start) runs.push({ ...run, known: false, tool: toolOf(words[start]), args: words.slice(start + 1, at), text: words.slice(start).map(show).join(' ') })
       const strings = t => t.split(/['"`\n]+/)
       const paths = PROGRAM.test(tool) ? [...all, ...bodies].flatMap(strings).filter(x => !spaced(x)) : []
@@ -225,6 +263,8 @@ export function commands(line, isScript = () => false) {
       if (tool === 'git') for (const f of flags.filter(f => /^alias\./i.test(f))) inner(`${f.replace(/^[^=]*=/, 'git ').replace(/^git !/, '')} ${rest}`, false)
       // Its arguments and heredocs, as far as they run: whole, as an inline program's strings, or not at all.
       const code = t => strings(t).filter(spaced).forEach(x => inner(x, true))
+      const wasInert = inert
+      inert ||= !runsMore && !sinks && p.outs.every(f => /^(\d+|\/dev\/null)$/.test(f)) && onlyEdits(words, bodies)
       const from = all.findIndex(a => RUNS.test(a.split('=', 1)[0]))
       if (SHELL.test(tool) || (sinks && /^(echo|printf|cat)$/.test(tool))) inner(args.join(' '), false)
       else if (from >= 0) inner(all.slice(from).join(' ').replace(/\s--exec=/g, ' ').replace(/^[\w-][^\s=]*[\s=]*/, ''), false)
@@ -234,8 +274,9 @@ export function commands(line, isScript = () => false) {
         else if (PROGRAM.test(tool)) code(h.body)
         else if (!isText || (!h.quoted && !CARRIES.test(tool))) inner(h.body, true)
       }
+      inert = wasInert
     }
   }
-  walk(parse(line), false, 0, null, false)
+  walk(whole, false, 0, null, false)
   return runs
 }

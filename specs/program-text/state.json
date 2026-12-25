@@ -1,0 +1,101 @@
+{
+  "feature": "program-text",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-1w8nz6",
+  "createdAt": "2026-12-25T17:53:03.523Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-25T17:53:03.523Z",
+      "leftAt": "2026-12-25T18:01:09.998Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-25T18:01:09.998Z",
+      "leftAt": "2026-12-25T18:01:12.873Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T18:01:09.818Z",
+      "approvedAt": "2026-12-25T18:01:09.818Z",
+      "auto": true,
+      "fingerprint": "69785b61e554979e"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T18:01:12.487Z",
+      "approvedAt": "2026-12-25T18:01:12.487Z",
+      "auto": true,
+      "fingerprint": "69785b61e554979e"
+    }
+  },
+  "retries": {},
+  "kinds": [
+    "bug"
+  ],
+  "updatedAt": "2026-12-25T18:01:12.873Z",
+  "lastPacketHead": "d253bec",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6"
+  ],
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 632,
+      "at": "2026-12-25T18:01:08.477Z",
+      "tree": "76aca84ad9e35392",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 632,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "7e119614f49d07bc6458013593eff21cb37f303f",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "7e11961",
+    "files": {
+      "tests/program-text.test.mjs": "b4b666703d2ce9fe"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-25T17:57:26.913Z"
+  },
+  "lock": {
+    "files": {
+      "tests/program-text.test.mjs": "b4b666703d2ce9fe"
+    },
+    "at": "2026-12-25T17:57:26.913Z"
+  },
+  "sizeChecked": 46,
+  "riskTier": "high",
+  "reviewedSha": "d253bec4e96edf573ad88d752ee7413008a7596b",
+  "reviewedFiles": [
+    "changelog.d/program-text.md",
+    "scripts/hooks/pre-tool.mjs",
+    "scripts/segments.mjs",
+    "specs/program-text/bug.md",
+    "specs/program-text/review-packet.md",
+    "specs/program-text/review.md",
+    "specs/program-text/state.json",
+    "tests/program-text.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/program-text.md": "d6d0aa88721e8d3a",
+    "scripts/hooks/pre-tool.mjs": "d6c6088ab5c68e3a",
+    "scripts/segments.mjs": "2dc618dc9aad77ad",
+    "tests/program-text.test.mjs": "b4b666703d2ce9fe"
+  },
+  "closedAt": "2026-12-25T18:01:12.873Z"
+}

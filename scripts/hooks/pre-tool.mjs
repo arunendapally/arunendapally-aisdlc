@@ -448,8 +448,9 @@ if (tool === 'Bash' || tool === 'PowerShell') {
   if (SECRET.test(c)) deny('The command contains what looks like a secret. Use the secret store and reference it by name.', 'secret')
   // A person may let agents run a command the guard would hand back: "bashAllow" patterns in the config.
   const allowed = (cfg.bashAllow ?? []).map(a => new RegExp(a, 'i'))
-  if (runs.some(r => !allowed.some(a => a.test(r.seg)) && cfg.deployPatterns.some(p => runsPattern(r, p)))) deny(`"${c.slice(0, 60)}" merges, deploys, changes settings or records a human decision. A human runs it.`, 'human-action')
-  if (runs.some(r => cfg.prodPatterns.some(p => runsPattern(r, p)) && !isProbe(r.text))) deny(`"${c.slice(0, 60)}" touches production. Agents run read-only probes only.`, 'production')
+  // The text an editing program carries is not a command it runs (issue #164).
+  if (runs.some(r => !r.inert && !allowed.some(a => a.test(r.seg)) && cfg.deployPatterns.some(p => runsPattern(r, p)))) deny(`"${c.slice(0, 60)}" merges, deploys, changes settings or records a human decision. A human runs it.`, 'human-action')
+  if (runs.some(r => !r.inert && cfg.prodPatterns.some(p => runsPattern(r, p)) && !isProbe(r.text))) deny(`"${c.slice(0, 60)}" touches production. Agents run read-only probes only.`, 'production')
   if (runs.some(r => r.download)) deny('Piping a download into a shell runs untrusted code.', 'curl-sh')
   if (runs.some(readsSecrets)) deny('Commands may not read or write secrets files.', 'secrets-file')
   // A guardrail file is judged by what a plain writer targets, never by the words a command carries
