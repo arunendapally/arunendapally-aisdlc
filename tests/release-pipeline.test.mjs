@@ -71,7 +71,7 @@ test('merge: one pass merges the green PRs at their judged commit, deletes a mer
         : route.startsWith('compare/') ? { behind_by: ['1', '4'].includes(n) ? 1 : 0 }
         : route.endsWith('/files') ? [{ filename: 'src/a.js' }]
         : route.endsWith('/comments') ? (req.method === 'POST' ? comments[n].push({ ...JSON.parse(body), created_at: new Date().toISOString() }) && {} : comments[n])
-        : route.startsWith('git/ref/') ? { object: { sha: n === '5' ? 'newer' : `sha${n}` } }
+        : route.startsWith('git/ref/') ? { object: { sha: n === '5' ? 'newer' : pr(Number(n)).head.sha } }
         : route.endsWith('/merge') ? { merged: true } : pr(Number(n))
       if (req.method === 'DELETE' && !refuse) res.writeHead(204).end()
       else if (req.method === 'DELETE') res.writeHead(403).end('{"message":"no"}')
