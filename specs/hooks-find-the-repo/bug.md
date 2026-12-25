@@ -33,7 +33,7 @@ A file write is judged by every repo around the file, so one from above, or into
 ## Test results
 
 Repro: tests/hooks-find-the-repo.test.mjs red on the base, green here
-GATELINE
+Suite: 613 passed, 0 failed, 0 skipped, and the golden evals (sdlc gate hooks-find-the-repo)
 Removed, skipped or quarantined: none
 
 ## Pre-review

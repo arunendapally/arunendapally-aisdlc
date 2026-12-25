@@ -14,20 +14,48 @@
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-25T13:16:06.978Z",
+  "updatedAt": "2026-12-25T17:41:17.660Z",
   "gateRuns": {
     "4": {
       "ok": true,
-      "count": 612,
-      "at": "2026-12-25T13:16:05.608Z",
-      "tree": "312835fc4deb9a04",
+      "count": 613,
+      "at": "2026-12-25T17:41:00.086Z",
+      "tree": "b7d8295df21fbfdc",
       "runs": 1,
       "runtime": "v22.24.0"
     }
   },
-  "baseline": 612,
+  "baseline": 613,
   "baselineRuntime": "v22.24.0",
   "proofBase": "9eb6f9048e62aef3550d8c9679b6776a1ecf4e36",
-  "lastPacketHead": "82787c1",
-  "ledgerIds": []
+  "lastPacketHead": "cc30fe4",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8"
+  ],
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "9eb6f90",
+    "files": {
+      "tests/hooks-find-the-repo.test.mjs": "2bf8abdf3262571a"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-25T17:41:17.638Z"
+  },
+  "lock": {
+    "files": {
+      "tests/hooks-find-the-repo.test.mjs": "2bf8abdf3262571a"
+    },
+    "at": "2026-12-25T17:41:17.638Z"
+  }
 }
