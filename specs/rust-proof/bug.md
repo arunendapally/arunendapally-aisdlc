@@ -27,7 +27,7 @@ scripts/testmatrix.mjs, scripts/lib.mjs: files in tests/ count as tests, for the
 ## Test results
 
 Repro: tests/rust-proof.test.mjs red on the base, green here
-GATELINE
+Suite: 672 passed, 0 failed, 0 skipped, and the golden evals (sdlc gate rust-proof)
 Real crates: itoa 1.0.11 and semver 1.0.23. The setup, the gate, a proof that passes and a test of old code that is refused ran on both. semver as published turns test discovery off, so there the proof ran after that was turned on
 Removed, skipped or quarantined: none. One older test used a Rust repo as its example of an unknown stack; it now uses a Ruby one
 
