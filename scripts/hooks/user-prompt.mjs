@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { STAGES, root, git, loadConfig, readState, writeState, missingHeadings, isFrozen, createFeature, copyTemplate,
   readTrust, writeTrust, promotable, readStdin, audit, lessonPaid, overduePostmortems, parseIntent, INTENT_PARTS, runtimePath, featureDir, setCheck, shapeOf, laneName, fromPerson, personMessage, recordRequests } from '../lib.mjs'
-import { advanceFeature, gateFingerprint } from '../loop.mjs'
+import { advanceFeature, gateFingerprint, shortPath } from '../loop.mjs'
 
 const input = readStdin()
 let dir = root(input.cwd)
@@ -124,7 +124,7 @@ if (verb === 'intent') {
   state.intent = { ...intent, by: who, at: new Date().toISOString() }
   writeState(dir, state)
   audit(dir, { event: 'intent', feature, by: who, ...intent })
-  say(`${who} set the intent for ${feature}: change: ${intent.change}; smallest: ${intent.smallest}; drop if: ${intent.dropIf}.${created ? ' It starts at Define in the light lane.' : ''} Build the PRD to it; do not reword it.`)
+  say(`${who} set the intent for ${feature}: change: ${intent.change}; smallest: ${intent.smallest}; drop if: ${intent.dropIf}.${created ? ' It starts at Define in the light lane.' : ''} Build the PRD to it; do not reword it.${created ? `\n${shortPath(state)}` : ''}`)
 }
 
 // Only a person grants a repo autonomy, with the reason it is safe, and only a person takes it back.

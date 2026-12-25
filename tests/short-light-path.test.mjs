@@ -44,7 +44,33 @@ test('AC-2: starting a small feature names every step to the raised PR, in order
   const at = ['prd.md', 'request demo', 'gate demo', 'tasks.md', 'review demo', 'pr.md', 'proof demo', 'ship demo'].map(s => out.indexOf(s, out.indexOf('The whole path')))
   assert.ok(at.every(i => i > 0), `${at}\n${out}`)
   assert.deepEqual(at, [...at].sort((a, b) => a - b), out)
+  assert.match(out, /in a file that names demo/, 'proof finds the tests by the feature name')
   assert.doesNotMatch(makeRepo().sdlc('init', 'big', '--full').out, /The whole path/)
+})
+
+test('AC-2: a worktree, a change request and a typed intent say it too, and extra kinds are named', () => {
+  const r = makeRepo()
+  r.git('add', '-A')
+  assert.match(r.sdlc('worktree', 'light', 'saved').out, /The whole path/)
+  assert.match(r.sdlc('init', 'demo', '--kind', 'brownfield').out, /also brownfield: that adds/)
+  assert.match(r.sdlc('cr', 'demo', 'more').out, /The whole path.*\n.*\n.*names more/)
+  assert.match(r.say('sdlc intent typed change: save; smallest: a button; drop if: nobody saves'), /The whole path/)
+})
+
+test('AC-1: a bug keeps its full documents', () => {
+  const r = makeRepo()
+  r.sdlc('bug', 'oops')
+  r.sdlc('review', 'oops')
+  assert.match(fs.readFileSync(path.join(r.repo, 'specs/oops/review.md'), 'utf8'), /Humans: agree with an agent row/)
+})
+
+test('AC-5: a short PRD that mentions sign-in is pointed at the full lane', () => {
+  const r = makeRepo()
+  r.config({ gateOwners: {} })
+  r.sdlc('init', 'demo')
+  r.put('specs/demo/acceptance.feature', READY_FEATURE)
+  r.put('specs/demo/prd.md', PRD.replace('Save an item.\n\n## Out', 'Sign in with a password to save.\n\n## Out'))
+  assert.match(r.sdlc('request', 'demo').out, /WARNING: "## Requirements" mentions sign in/i)
 })
 
 test('AC-3: Build passes on the approach alone, and still checks a task list that is there', () => {

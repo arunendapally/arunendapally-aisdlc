@@ -24,7 +24,7 @@ import { factsGateProblems, assumptionProblems } from './facts.mjs'
 import { erProblems, openapiProblems, breakingChanges, undefinedFields } from './contracts.mjs'
 import { solutionWarnings } from './solutions.mjs'
 import { parseSpecKit, prdFromSpecKit, featureFromSpecKit } from './speckit.mjs'
-import { runProof, lockedFiles, sha256, proofProblems, noProofCheck, advanceFeature, completeFeature, overdueOutcomes, riskTier, gateFingerprint, unreviewedChanges, contentHashes, readTriggers, addTrigger, clearTriggers, repeatedFindings, requestChecks } from './loop.mjs'
+import { runProof, lockedFiles, sha256, proofProblems, noProofCheck, shortPath, advanceFeature, completeFeature, overdueOutcomes, riskTier, gateFingerprint, unreviewedChanges, contentHashes, readTriggers, addTrigger, clearTriggers, repeatedFindings, requestChecks } from './loop.mjs'
 
 const dir = root()
 // owner/repo from the origin remote, in any form: git@github.com:o/r.git, https://github.com/o/r, or a
@@ -414,14 +414,6 @@ const requestIntent = n => {
 const gateQueue = () => allFeatures().filter(s => !s.closedAt && s.gates[s.stage]?.status === 'waiting')
   .sort((a, b) => Date.parse(a.gates[a.stage].requestedAt) - Date.parse(b.gates[b.stage].requestedAt))
 
-// Every step of a small feature, said once at the start (short-light-path): an agent that has to find the next
-// step reads five command files and ten templates first.
-const shortPath = slug => `The whole path to a raised PR (sdlc is: node "${path.join(PLUGIN, 'scripts', 'sdlc.mjs')}"). It is enough on its own: open a command file or a standard only when a step is unclear or refused.
-1. Write prd.md and acceptance.feature, short, then: sdlc request ${slug}. If it waits for a person: sdlc ask ${slug}.
-2. sdlc gate ${slug} records the baseline. Write tasks.md: "## Approach", ten lines at most. Write a test per criterion, named after it (AC-1 ...), and see it fail; then the code. Commit, then: sdlc gate ${slug} and sdlc request ${slug}.
-3. sdlc review ${slug}. Under 30 code lines and no high-risk path, review the diff yourself against standards/code-review-checklist.md; otherwise the pre-reviewer agent does. Fix what it finds and commit.
-4. Write pr.md (the review prints its outline), then: sdlc proof ${slug} (the new tests must fail on the old code) and sdlc ship ${slug}, which runs the gate, pushes and raises the PR.`
-
 const refuseFrozen = () => isFrozen(dir) && fail('The error budget is spent, so new features wait until a human unfreezes it. Bug, hotfix and reliability tasks stay open (sdlc bug, sdlc task).')
 
 const commands = {
@@ -475,7 +467,7 @@ const commands = {
     else if (given) audit(dir, { event: 'intent-carried', feature, from: given.feature, by: given.intent.by })
     if (capability) for (const p of roadmapProblems(fs.readFileSync(path.join(dir, slices), 'utf8'))) console.log(`Warning: ${slices}: ${p}`)
     console.log(`Created ${feature} at Define, ${lane} lane${kindNote()}. Write ${prd} and ${feat}; one approval covers both. ${requestChecks(state)}${asked ? ` Its intent is ${asked.by}'s request, in their words: "${asked.change}".` : given ? ` Its intent is carried over from ${given.feature}, in ${given.intent.by}'s words.` : readRequests(dir).length ? ` It has no intent yet: if a request in "sdlc requests" asked for this work, attach it: sdlc init ${feature} --request <n>.` : ''}${start.go()}`)
-    if (lane === 'light') console.log(shortPath(feature))
+    if (lane === 'light') console.log(shortPath(state))
     closeMergedQuietly(feature)
   },
 
@@ -883,6 +875,9 @@ const commands = {
       // The same route as a high-risk path at Build: a person moves it, or autonomy does, since it only adds checks.
       const nfr = nonFunctionalProblems(prdText)
       light.push(...nfr.problems)
+      // The short PRD has no security line, so a requirement that needs the full lane is still pointed at (short-light-path).
+      const need = section(prdText, '## Non-functional requirements') === null && shapeOf(state) === 'light' && (section(prdText, '## Requirements') ?? '').match(HIGH_RISK_NEED)?.[0]
+      if (need) warnings.push(`"## Requirements" mentions ${need}. Work on sign-in, payments or personal data needs the full lane: if this is that, add "## Non-functional requirements" with "- Security and privacy: R<n>" and request again, which moves it there`)
       if (nfr.risky && shapeOf(state) === 'light' && granted) {
         Object.assign(state, { lane: 'full', laneSetBy: `autonomy granted by ${granted.by}` })
         writeState(dir, state)
@@ -1053,12 +1048,13 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     if (readState(dir, slug)) fail(`Feature "${slug}" already exists.`)
     if (isFrozen(dir)) fail('The error budget is spent, so new features wait until a human unfreezes it.')
     const specs = loadConfig(dir).specsDir
-    createFeature(dir, { feature: slug, lane: state.lane, extra: { kinds: [], ...(state.capability ? { capability: state.capability } : {}) } })
+    const change = createFeature(dir, { feature: slug, lane: state.lane, extra: { kinds: [], ...(state.capability ? { capability: state.capability } : {}) } })
     const prd = copyTemplate(dir, slug, 'prd.md')
     const feat = copyTemplate(dir, slug, 'acceptance.feature')
     const cap = state.capability ? `Capability: ${state.capability} (${specs}/${state.capability}/slices.md)\n` : ''
     fs.writeFileSync(path.join(dir, prd), fs.readFileSync(path.join(dir, prd), 'utf8').replace(/^(# PRD: .*\n)/, `$1\nChanges: ${feature}\n${cap}`))
     console.log(`Created ${slug} at Define, ${laneName(state)}, as a change request to ${feature}, whose state and approvals are untouched. Put ${feature}'s spec back to its approved text (git restore ${specs}/${feature}/prd.md ${specs}/${feature}/acceptance.feature) and write the change in ${prd} and ${feat}.`)
+    if (shapeOf(change) === 'light') console.log(shortPath(change))
   },
 
   amend() {

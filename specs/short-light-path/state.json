@@ -1,7 +1,7 @@
 {
   "feature": "short-light-path",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-qo69av",
   "createdAt": "2026-12-25T17:40:35.777Z",
   "stages": {
@@ -10,7 +10,11 @@
       "leftAt": "2026-12-25T17:41:10.147Z"
     },
     "4": {
-      "enteredAt": "2026-12-25T17:41:10.147Z"
+      "enteredAt": "2026-12-25T17:41:10.147Z",
+      "leftAt": "2026-12-25T17:53:37.056Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-25T17:53:37.056Z"
     }
   },
   "gates": {
@@ -21,12 +25,36 @@
       "approvedAt": "2026-12-25T17:41:10.137Z",
       "auto": true,
       "fingerprint": "c461866f5e98d2d3"
+    },
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T17:53:36.782Z",
+      "approvedAt": "2026-12-25T17:53:36.782Z",
+      "auto": true,
+      "fingerprint": "7419f6d71528cf2d"
     }
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-25T17:41:10.147Z",
+  "updatedAt": "2026-12-25T17:53:38.355Z",
   "revisions": {
     "1": 1
-  }
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 608,
+      "at": "2026-12-25T17:53:34.625Z",
+      "tree": "2c37d201c141eb23",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 608,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "9eb6f9048e62aef3550d8c9679b6776a1ecf4e36",
+  "sizeChecked": 35,
+  "lastPacketHead": "e6d3404",
+  "ledgerIds": []
 }
