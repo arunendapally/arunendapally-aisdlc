@@ -77,6 +77,7 @@ export function judgeProof(acs, run) {
     })
   }
   if (run.unstarted) return acs.map(ac => ({ ac, red: false, why: `the proof command did not start on the base code (${run.output.trim().split('\n').pop()}), so no test ran there` }))
+  if (run.unlisted) return acs.map(ac => ({ ac, red: false, why: 'the Cargo.toml there does not list this test file (autotests = false), so it did not run' }))
   if (notCollected.test(run.output)) return acs.map(ac => ({ ac, red: false, why: 'the runner collected no tests' }))
   // Red because a package is missing is not red because the code under test is missing.
   const pkg = run.output?.match(/Cannot find (?:module|package) '((?:@[\w.-]+\/)?[\w][\w.-]*)'|no required module provides package ([^\s;:]+)|(?:unlinked crate(?: or module)?|undeclared crate or module|can't find crate for|unresolved import) `(\w+)`/)?.slice(1).find(Boolean)
@@ -126,8 +127,10 @@ const runIn = (cwd, files, cfg, report, root = cwd) => {
   const unstarted = Boolean(r.status) && ([126, 127].includes(r.status) || /^'[^']+' is not recognized as an internal/m.test(output)) && !files.some(f => output.includes(`${f}: `))
   const goMod = path.join(cwd, 'go.mod')
   const module = isFile(goMod) ? fs.readFileSync(goMod, 'utf8').match(/^module\s+(\S+)/m)?.[1] : undefined
+  // A crate the base has, that does not run this file there. A crate the base lacks is the code under test.
+  const unlisted = /no test target named/.test(output) && files.every(f => isFile(path.join(cwd, f.replace(/(^|\/)tests\/.*/, '$1Cargo.toml'))))
   const crates = cfg.proofCommand.includes('{targets}') ? cratesOf(root) : undefined
-  return { status: r.status, output, unstarted, module, crates, cases: fs.existsSync(report) ? readJunit(fs.readFileSync(report, 'utf8')) : null }
+  return { status: r.status, output, unstarted, module, crates, unlisted, cases: fs.existsSync(report) ? readJunit(fs.readFileSync(report, 'utf8')) : null }
 }
 
 // The proof: the traced tests pass on this branch, and fail against the base commit's code in a
@@ -207,6 +210,7 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
       if (unproved.length) return { ok: false, problems: unproved.map(skipProblem) }
     }
     const green = runIn(dir, files, cfg, report)
+    if (green.unlisted) return { ok: false, problems: [`${files.join(', ')}: ${judgeProof(['x'], green)[0].why}`] }
     if (green.status !== 0) return { ok: false, problems: [`the traced tests do not pass on this branch, so there is no green run to prove: ${green.output.trim().split('\n').slice(-3).join(' ')}. If the gate passes these tests, the proof command itself may be broken: run it by hand with these files to see why (${files.join(' ')})`] }
     const none = cargo && judgeProof(['x'], { ...green, status: 1 })[0].why
     if (none) return { ok: false, problems: [`${files.join(', ')}: ${none}`] }
