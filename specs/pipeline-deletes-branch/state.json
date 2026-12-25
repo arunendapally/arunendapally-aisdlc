@@ -11,7 +11,7 @@
     },
     "5": {
       "enteredAt": "2026-12-25T03:24:11.216Z",
-      "leftAt": "2026-12-25T03:24:14.211Z"
+      "leftAt": "2026-12-25T03:32:16.857Z"
     }
   },
   "gates": {
@@ -26,17 +26,17 @@
     "5": {
       "status": "approved",
       "by": "checks: autonomy granted by the PR review",
-      "requestedAt": "2026-12-25T03:24:13.739Z",
-      "approvedAt": "2026-12-25T03:24:13.739Z",
+      "requestedAt": "2026-12-25T03:32:16.403Z",
+      "approvedAt": "2026-12-25T03:32:16.403Z",
       "auto": true,
-      "fingerprint": "da5ef3e8785b7d77"
+      "fingerprint": "ac389491fcbcac6a"
     }
   },
   "retries": {},
   "kinds": [
     "task"
   ],
-  "updatedAt": "2026-12-25T03:24:14.211Z",
+  "updatedAt": "2026-12-25T03:32:16.857Z",
   "gateRuns": {
     "4": {
       "ok": true,
@@ -45,21 +45,30 @@
       "tree": "a7f7ff8b83877ae2",
       "runs": 1,
       "runtime": "v22.24.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 562,
+      "at": "2026-12-25T03:32:13.167Z",
+      "tree": "6a5b19b970951429",
+      "runs": 1,
+      "runtime": "v22.24.0"
     }
   },
-  "baseline": 556,
+  "baseline": 562,
   "baselineRuntime": "v22.24.0",
   "proofBase": "94f98e6df50af3de21b665d82778d955d793b4c5",
-  "lastPacketHead": "93983ce",
+  "lastPacketHead": "6da792d",
   "ledgerIds": [
     "F1",
     "F2"
   ],
   "sizeChecked": 12,
   "riskTier": "high",
-  "reviewedSha": "93983ce8a63667b4e2231c838e642f7052e76a81",
+  "reviewedSha": "6da792d5b69ddfb71d49d4b2e147ac5ce2dc3f98",
   "reviewedFiles": [
     ".github/scripts/pipeline.mjs",
+    ".github/workflows/pipeline.yml",
     "changelog.d/pipeline-deletes-branch.md",
     "specs/pipeline-deletes-branch/review-packet.md",
     "specs/pipeline-deletes-branch/review.md",
@@ -69,8 +78,9 @@
   ],
   "reviewedHashes": {
     ".github/scripts/pipeline.mjs": "c5425f99d40c7709",
-    "changelog.d/pipeline-deletes-branch.md": "11fcfc86e0177f91",
+    ".github/workflows/pipeline.yml": "df0ee87f25385523",
+    "changelog.d/pipeline-deletes-branch.md": "2f52c0030e888ae6",
     "tests/release-pipeline.test.mjs": "38595a92dab6357a"
   },
-  "closedAt": "2026-12-25T03:24:14.211Z"
+  "closedAt": "2026-12-25T03:32:16.857Z"
 }
