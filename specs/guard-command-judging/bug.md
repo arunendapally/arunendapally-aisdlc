@@ -43,7 +43,7 @@ Repro: red on the base (5decc99), green here (sdlc proof guard-command-judging)
 Suite: 574 passed, 0 failed, 0 skipped (562 on 5decc99)
 Golden evals: 29 of 29
 Critic's own probes: all of them pass; 761 everyday commands compared with da365ed gave 103 fixed and no new false refusal
-Existing tests changed: none
+Existing tests changed: one, tests/loop.test.mjs:37. It looked for leftover proof folders in the shared temp folder, so it failed in CI when another test file was proving at that moment. It now looks only at its own; with the cleanup taken out it still fails. Nothing to do with the guard, but this PR could not go green without it.
 Removed, skipped or quarantined: none
 
 ## Pre-review
