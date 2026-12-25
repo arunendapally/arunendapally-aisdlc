@@ -162,7 +162,7 @@ Decided in [ADR-0004](adr/0004-gates-that-catch-real-failures.md), after the fee
 
 | Failure | What catches it |
 |---|---|
-| F1. A permission denial retried about thirty times | Every denial says it is a final answer. The pre-tool hook counts denials per session and guard (`denialCap`, 2), hands back on the second, and then holds the session to reading until a human types. The autopilot starts nothing after a denied or aborted turn, and never restarts itself on green. |
+| F1. A permission denial retried about thirty times | Every denial says it is a final answer. The pre-tool hook counts denials per session and guard (`denialCap`, 2), hands back on the second, and then holds the session to reading, and to telling the person, until a human types, from whichever folder. The autopilot starts nothing after a denied or aborted turn, and never restarts itself on green. |
 | F2. Context spent before the source of truth | The pre-tool hook refuses a full read of a large file and gives the sliced call. Brownfield and data facts need a `[governing]` fact pinned to implementation code. |
 | F3. A branch deploy erased by the next merge | Agents never merge or deploy to production; a preview deploy from an unpushed branch asks first, and a branch deploy is a preview, never a release. |
 

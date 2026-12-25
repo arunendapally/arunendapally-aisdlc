@@ -37,7 +37,7 @@
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-25T18:02:19.521Z",
+  "updatedAt": "2026-12-25T18:05:19.363Z",
   "revisions": {
     "1": 1
   },
@@ -71,5 +71,11 @@
     "F4",
     "F5",
     "F6"
-  ]
+  ],
+  "proof": {
+    "ok": false,
+    "problems": [
+      "the traced tests do not pass on this branch, so there is no green run to prove: # skipped 0 # todo 0 # duration_ms 16395.970439. If the gate passes these tests, the proof command itself may be broken: run it by hand with these files to see why (tests/short-light-path.test.mjs)"
+    ]
+  }
 }

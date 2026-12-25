@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
-import { DEFAULT_CONFIG, ENV_TEMPLATE, root, git, gitOk, loadConfig, isPaused, isProbe, matches, denied, relPath, readStdin, audit, runtimePath, SECRET } from '../lib.mjs'
+import { DEFAULT_CONFIG, ENV_TEMPLATE, root, git, gitOk, configFile, loadConfig, isPaused, isProbe, matches, denied, relPath, readStdin, audit, runtimePath, sessionRepos, SECRET } from '../lib.mjs'
 import { segments, commands } from '../segments.mjs'
 
 // What is allowed instead, per guard, so a refusal says where to go (issue #62, item 3).
@@ -37,10 +37,12 @@ const ti = input.tool_input ?? {}
 const session = input.session_id ?? 'default'
 
 // Denials per session and rule, reset by the user-prompt hook whenever a human types.
-const denialsFile = runtimePath(dir, 'denials.json')
-const readDenials = () => {
+// Above its repos a session counts in each of them, so a reply that arrives in the repo finds the hold (issue #155).
+const repos = sessionRepos(input.cwd)
+const denialsFiles = repos.map(d => runtimePath(d, 'denials.json'))
+const readDenials = f => {
   try {
-    return JSON.parse(fs.readFileSync(denialsFile, 'utf8'))
+    return JSON.parse(fs.readFileSync(f, 'utf8'))
   } catch {
     return {}
   }
@@ -69,14 +71,15 @@ const decide = (permissionDecision, reason, rule) => {
   const feature = () => !cfg.protectedBranches.includes(git('rev-parse --abbrev-ref HEAD', dir))
   if (permissionDecision === 'deny' && (rule === 'read-slices' || ((!counts || feature()) && !ALWAYS_COUNTED.includes(rule)))) text = `${text} ${ANSWER}`
   else if (permissionDecision === 'deny' && rule !== 'held') {
-    const all = readDenials()
-    const mine = all[session] ?? {}
-    mine[rule] = (mine[rule] ?? 0) + 1
-    all[session] = mine
-    fs.mkdirSync(path.dirname(denialsFile), { recursive: true })
-    fs.writeFileSync(denialsFile, JSON.stringify(all, null, 2) + '\n')
-    text = mine[rule] >= cfg.denialCap
-      ? `${text} Refused ${mine[rule]} times this session: hand back to the user now. Until they reply, only reading is allowed.`
+    const n = 1 + Math.max(...denialsFiles.map(f => readDenials(f)[session]?.[rule] ?? 0))
+    for (const f of denialsFiles) {
+      const all = readDenials(f)
+      all[session] = { ...all[session], [rule]: n }
+      fs.mkdirSync(path.dirname(f), { recursive: true })
+      fs.writeFileSync(f, JSON.stringify(all, null, 2) + '\n')
+    }
+    text = n >= cfg.denialCap
+      ? `${text} Refused ${n} times this session: hand back to the user now. Until they reply, only reading is allowed.`
       : `${text} ${ANSWER}`
   }
   console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision, permissionDecisionReason: `[ai-sdlc] ${text}` } }))
@@ -94,13 +97,15 @@ const runsPattern = (r, p) => {
 // Paused or held, a session reads only what is local: a URL or a search query can carry data out.
 const READ_ONLY = ['Read', 'Glob', 'Grep', 'ToolSearch', 'TodoWrite']
 if (cfg.configError && !READ_ONLY.includes(tool)) deny(cfg.configError, 'config-broken')
-if (isPaused(dir) && !READ_ONLY.includes(tool)) {
+if (!READ_ONLY.includes(tool) && [dir, ...repos].some(isPaused)) {
   deny('Agents are paused by a human (.ai-sdlc/PAUSED). Stop and wait for "sdlc resume".', 'paused')
 }
 // A session refused denialCap times by one rule is held: it hands back instead of trying another way.
-// The question tool stays open while held (#76): it is the one channel meant to reach the person.
-const held = Object.entries(readDenials()[session] ?? {}).find(([, n]) => n >= cfg.denialCap)
-if (held && !READ_ONLY.includes(tool) && tool !== 'AskUserQuestion') {
+// What reaches the person stays open while held: the question tool (#76), and in a Claude project the thread's own
+// message, card and checklist, or the person sees only silence (#155).
+const REACHES_PERSON = /^(AskUserQuestion|mcp__hearthbot__(post_message|request_decision|update_progress_checklist|react|no_reply_needed))$/
+const held = denialsFiles.flatMap(f => Object.entries(readDenials(f)[session] ?? {})).find(([, n]) => n >= cfg.denialCap)
+if (held && !READ_ONLY.includes(tool) && !REACHES_PERSON.test(tool)) {
   deny(`This session was refused ${held[1]} times by the "${held[0]}" guard and is waiting for the user. Tell them what you need, then stop.`, 'held')
 }
 
@@ -157,8 +162,8 @@ if (tool === 'Read' && ti.file_path && ti.limit === undefined && ti.offset === u
 }
 
 // The repo an action targets judges it (F-4 of the calculator run): a write into another repo, or a
-// command that starts by changing into one, uses that repo's branch and rules, not the session's.
-// Git is asked only when the target is outside the session's repo, since this runs on every tool call.
+// command that starts by changing into one, uses that repo's branch and rules, not the session's. A worktree
+// inside the session's repo (.claude/worktrees/<slug>) is judged by its own too.
 const WRITES = ['Write', 'Edit', 'MultiEdit', 'NotebookEdit']
 const outside = p => {
   const r = path.relative(dir, p)
@@ -176,12 +181,25 @@ const file = WRITES.includes(tool) ? path.resolve(dir, ti.file_path ?? ti.notebo
 if (file && /[\\/]\.git[\\/]ai-sdlc([\\/]|$)/i.test(file)) deny(`${file} is the plugin's own state (what people asked for, denials). Agents cannot write it.`, 'guardrail-file')
 // Claude's settings, in the home folder too: a loosened permission takes effect before any review.
 if (file && /[\\/]\.claude[\\/]settings[^\\/]*\.json$/i.test(file)) deny(`${file} is Claude's own settings. Agents cannot change their own limits.`, 'guardrail-file')
-if (file && outside(file)) {
-  const other = repoAt(path.dirname(file))
-  if (!other || !['.ai-sdlc', 'specs'].some(d => fs.existsSync(path.join(other, d)))) process.exit(0)
-  at = dir = other
-  cfg = loadConfig(dir)
-  if (isPaused(dir)) deny(`${dir} is paused by a human (.ai-sdlc/PAUSED). Stop and wait for "sdlc resume".`, 'paused')
+// Where the file is on disk: a folder on the way may be a link.
+const real = p => {
+  let there = p
+  while (!fs.existsSync(there) && path.dirname(there) !== there) there = path.dirname(there)
+  return path.join(fs.realpathSync(there), path.relative(there, p))
+}
+// Every repo a file is in answers for it: one made inside a guarded folder takes nothing from the one around it.
+const owners = []
+if (file) {
+  for (let o = repoAt(path.dirname(file)); o; o = path.dirname(o) !== o && repoAt(path.dirname(o))) {
+    if ([path.join(o, 'specs'), path.join(o, '.ai-sdlc'), configFile(o)].some(f => fs.existsSync(f))) owners.push(o)
+  }
+  if (outside(file)) {
+    if (!owners.length) process.exit(0)
+    at = dir = owners[0]
+    cfg = loadConfig(dir)
+  }
+  const paused = [dir, ...owners].find(isPaused)
+  if (paused) deny(`${paused} is paused by a human (.ai-sdlc/PAUSED). Stop and wait for "sdlc resume".`, 'paused')
 }
 const cd = (tool === 'Bash' || tool === 'PowerShell') && (ti.command ?? '').match(/^\s*(?:cd|Set-Location)\s+(?:-Path\s+)?(?:"([^"]+)"|'([^']+)'|([^\s;&|]+))\s*(?:&&|;)/i)
 if (cd) {
@@ -292,7 +310,8 @@ const whereIs = (t, base) => {
   if (process.platform === 'win32') p = p.replace(/^\/([a-z])(?=\/|$)/i, '$1:')
   else if (/^[A-Za-z]:[\\/]/.test(p)) return null
   else p = p.replace(/\\/g, '/')
-  return path.resolve(base, p)
+  // No base is known after a second cd, and on Windows an absolute path with no drive still needs one.
+  return path.resolve(base ?? '', p)
 }
 
 // PowerShell's own quoting, put the way the checks read it: a here-string (@' to '@, each on a line of its own) is
@@ -500,16 +519,20 @@ if (tool === 'Bash' || tool === 'PowerShell') {
 
 if (!WRITES.includes(tool)) process.exit(0)
 
-const rel = relPath(dir, file).toLowerCase()
 const content = [ti.content, ti.new_string, ...(ti.edits ?? []).map(e => e.new_string), ti.new_source].filter(Boolean).join('\n')
 
-if (rel.startsWith('..')) process.exit(0)
+const views = [[dir, cfg, file], [real(dir), cfg, real(file)], ...owners.map(o => [real(o), loadConfig(o), real(file)])]
+  .map(([d, c, f]) => [relPath(d, f).toLowerCase(), c]).filter(([r]) => !r.startsWith('..'))
+if (!views.length) process.exit(0)
+const [[rel]] = views
 // What a PR can undo is the PR's to judge (guard-permissions, ADR-0010): the order of artefacts, code before
 // Build, a bug's scope, a locked test, a skipped test, CI and high-risk paths. The last two are Claude Code
 // "ask" rules that sdlc init-repo writes; the proof's file hashes, the test floor and the review catch the rest.
-if (denied(rel, cfg) || matches(rel, [`${cfg.specsDir}/*/state.json`])) deny(`${rel} is a guardrail or secrets file. Agents cannot change their own limits.`, 'guardrail-file')
+for (const [r, c] of views) {
+  if (denied(r, c) || matches(r, [`${c.specsDir}/*/state.json`])) deny(`${r} is a guardrail or secrets file. Agents cannot change their own limits.`, 'guardrail-file')
+  const banned = matches(r, c.bannedTextPaths) && c.bannedText.find(t => content.includes(t))
+  if (banned) deny(`The new content of ${r} contains banned text "${banned}" (house style). Recast the sentence.`, 'house-style')
+}
 if (SECRET.test(content)) deny(`The new content of ${rel} looks like a secret. Use the secret store and reference it by name.`, 'secret')
-const banned = matches(rel, cfg.bannedTextPaths) && cfg.bannedText.find(t => content.includes(t))
-if (banned) deny(`The new content of ${rel} contains banned text "${banned}" (house style). Recast the sentence.`, 'house-style')
 if (/\b(it|describe|test)\.only\(/.test(content)) deny(`${rel}: a focused test (.only) silently skips the rest of the suite.`, 'focused-test')
 process.exit(0)

@@ -4,22 +4,24 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { STAGES, root, configFile, loadConfig, isPaused, isFrozen, listFeatures, stageSpec, readStdin, laneName } from '../lib.mjs'
+import { STAGES, sessionRepo, sessionRepos, configFile, loadConfig, isPaused, isFrozen, listFeatures, stageSpec, readStdin, laneName } from '../lib.mjs'
 import { check } from '../knowledge.mjs'
 
-const dir = root(readStdin().cwd)
+const { cwd } = readStdin()
+const dir = sessionRepo(cwd)
+const repos = [dir, ...sessionRepos(cwd)]
 // "sdlc" is on no PATH, so every session hunted for it (first-run-friction). Not a bin/ folder: claude.ai
 // does not install a plugin that has one.
 const command = `Where the docs say "sdlc ...", run: node "${path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'sdlc.mjs')}" ...`
-if (!fs.existsSync(configFile(dir))) {
+if (!repos.some(d => fs.existsSync(configFile(d)))) {
   console.log(`[ai-sdlc] The ai-sdlc plugin is on, but this repo is not set up yet: when the person asks for it, run "sdlc init-repo" on a new branch. ${command}`)
   process.exit(0)
 }
 const lines = ['[ai-sdlc] This repo uses the ai-sdlc checks kit. Work ends at a raised PR; who reviews and merges it is the org\'s process.', command]
 const { configError } = loadConfig(dir)
 if (configError) lines.push(`CONFIG BROKEN: ${configError}`)
-if (isPaused(dir)) lines.push('AGENTS ARE PAUSED by a human. Do not write or run anything until a human resumes them.')
-if (isFrozen(dir)) lines.push('The error budget is spent: no new full or light features (sdlc init is refused); bug, hotfix and reliability work comes first.')
+if (repos.some(isPaused)) lines.push('AGENTS ARE PAUSED by a human. Do not write or run anything until a human resumes them.')
+if (repos.some(isFrozen)) lines.push('The error budget is spent: no new full or light features (sdlc init is refused); bug, hotfix and reliability work comes first.')
 const open = listFeatures(dir).filter(s => !s.closedAt)
 for (const s of open) {
   const gate = s.gates[s.stage]?.status ?? 'not requested'
