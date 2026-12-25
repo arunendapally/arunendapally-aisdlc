@@ -11,7 +11,7 @@ import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
-import { STAGES, git, isFile, loadConfig, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc, stageSpec, shapeOf, LANES, toolEnv, copyGenerated } from './lib.mjs'
+import { STAGES, git, isFile, loadConfig, passingCount, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc, stageSpec, shapeOf, LANES, toolEnv, copyGenerated } from './lib.mjs'
 import { proveDotnet, judgeDotnet } from './dotnet.mjs'
 import { matrix } from './testmatrix.mjs'
 import { parseLedger } from './review.mjs'
@@ -48,6 +48,12 @@ export function readJunit(xml) {
   return cases
 }
 
+// The test cases of a run whose name holds this criterion.
+const casesOf = (run, ac) => {
+  const named = new RegExp(`\\b${ac.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i')
+  return run.cases.filter(c => named.test(c.name))
+}
+
 // Decide, per criterion, whether its tests were red against the base code. With a JUnit report,
 // a criterion is red when a testcase naming it failed or errored; "no testcase" means not collected.
 // Without a report, the whole run must fail and must not say that nothing was collected.
@@ -55,7 +61,7 @@ export function judgeProof(acs, run) {
   const notCollected = /no tests? (were )?(found|collected|ran|to run)|no test files found|collected 0 items|0 tests? (run|executed)/i
   if (run.cases) {
     return acs.map(ac => {
-      const mine = run.cases.filter(c => new RegExp(`\\b${ac}\\b`, 'i').test(c.name))
+      const mine = casesOf(run, ac)
       if (!mine.length) return { ac, red: false, why: 'no test naming it was collected' }
       return mine.some(c => c.red) ? { ac, red: true } : { ac, red: false, why: 'its tests passed against the base code, so they do not depend on this change' }
     })
@@ -66,8 +72,16 @@ export function judgeProof(acs, run) {
   const pkg = run.output?.match(/Cannot find (?:module|package) '((?:@[\w.-]+\/)?[\w][\w.-]*)'|no required module provides package ([^\s;:]+)/)?.slice(1).find(Boolean)
   // A new package of the repo's own Go module is the code under test, not a dependency.
   if (run.status !== 0 && pkg && !`${pkg}/`.startsWith(`${run.module}/`)) return acs.map(ac => ({ ac, red: false, why: `the base run failed on a missing package (${pkg}), not on the code under test` }))
-  return acs.map(ac => (run.status !== 0 ? { ac, red: true } : { ac, red: false, why: 'the run passed against the base code: the tests do not depend on this change, or the runner loads an installed copy of it (pip install -e; with a src/ layout, pytest\'s pythonpath = ["src"] avoids that)' }))
+  return acs.map(ac => (run.status !== 0 ? { ac, red: true } : { ac, red: false, why: 'the run passed against the base code: the tests do not depend on this change, or the runner loads an installed copy of it' }))
 }
+
+// The criteria whose every test was skipped on this branch: a skip is neither green here nor red there. Without a
+// per-test report only a run with nothing but skips can be told.
+const skippedHere = (acs, run) => {
+  if (run.cases) return acs.filter(ac => { const mine = casesOf(run, ac); return mine.length > 0 && mine.every(c => c.skipped) })
+  return passingCount(run.output) === 0 && /\bskipped:? +[1-9]|\b[1-9]\d* skipped\b/i.test(run.output) ? acs : []
+}
+const skipProblem = ac => `${ac}: its tests were skipped on this branch, so they prove nothing: give them what they need to run (a key, a service), or leave that level to its own run with proofSkipLevels`
 
 // The criteria this branch adds: those the base commit's acceptance.feature does not already have.
 const newCriteria = (dir, state, rows, base, cfg) => {
@@ -163,11 +177,16 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
   const perFile = !opts.files && !cfg.proofCommand.includes('{report}') && (files.length > 1 || go)
   try {
     if (perFile) {
-      const silent = files.filter(f => { const g = runIn(dir, [f], cfg, report); return g.status !== 0 || judgeProof(['x'], { ...g, status: 1 })[0].why })
+      const idle = []
+      const silent = files.filter(f => { const g = runIn(dir, [f], cfg, report); idle.push(...skippedHere([f], { ...g, cases: null })); return g.status !== 0 || judgeProof(['x'], { ...g, status: 1 })[0].why })
       if (silent.length) return { ok: false, problems: [`${silent.join(', ')} did not pass on this branch when run on its own with the proof command, so the runner may not collect it (for example an e2e file outside vitest's include): fix the command, or leave that level to its own run with proofSkipLevels`] }
+      const unproved = acs.filter(ac => testsOf(ac).every(f => idle.includes(f)))
+      if (unproved.length) return { ok: false, problems: unproved.map(skipProblem) }
     }
     const green = runIn(dir, files, cfg, report)
     if (green.status !== 0) return { ok: false, problems: [`the traced tests do not pass on this branch, so there is no green run to prove: ${green.output.trim().split('\n').slice(-3).join(' ')}. If the gate passes these tests, the proof command itself may be broken: run it by hand with these files to see why (${files.join(' ')})`] }
+    const idle = skippedHere(acs, opts.files ? { ...green, cases: null } : green)
+    if (idle.length) return { ok: false, problems: idle.map(skipProblem) }
     git(`worktree add --detach "${tree}" ${base}`, dir)
     if (!fs.existsSync(path.join(tree, '.git'))) return { ok: false, problems: [`could not create a worktree at the base commit ${base.slice(0, 7)}`] }
     // Installed dependencies are not in git: share them, or every test would fail for that reason alone.
