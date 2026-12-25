@@ -14,5 +14,20 @@
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-25T13:11:56.610Z"
+  "updatedAt": "2026-12-25T13:16:06.978Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 612,
+      "at": "2026-12-25T13:16:05.608Z",
+      "tree": "312835fc4deb9a04",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 612,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "9eb6f9048e62aef3550d8c9679b6776a1ecf4e36",
+  "lastPacketHead": "82787c1",
+  "ledgerIds": []
 }

@@ -6,7 +6,7 @@ _Requested by **Arun** · [project thread](https://claude.ai/code/project/chan_0
 Closes #155
 Closes #122
 
-Test: tests/hooks-find-the-repo.test.mjs, 10 tests, red on the base except the three that only keep what held before
+Test: tests/hooks-find-the-repo.test.mjs, 11 tests; those that show new behaviour are red on the base, the others keep what held before
 Steps: start a session in the folder above a clone, get a command refused twice inside the clone, reply from above
 Report: issue #155, and the Windows and worktree comments on #89
 
@@ -28,7 +28,7 @@ scripts/lib.mjs `sessionRepos`: above its clones a session works in the ai-sdlc 
 A held session may still post, ask and update its checklist in its own project thread, and nothing else.
 Repo-wide flags are read from the main checkout too. Above several repos a pause covers all, and a line meant for one records nothing and says so.
 scripts/hooks/stop.mjs fetches origin's main branch (10 s cap) before it says code has no open spec.
-From above, a file write is judged by the rules of the repo it lands in.
+A file write is judged by every repo around the file, so one from above, or into a worktree inside the repo, meets the same rules.
 
 ## Test results
 
@@ -38,10 +38,17 @@ Removed, skipped or quarantined: none
 
 ## Pre-review
 
-PREREVIEW
+Risk: high, because it changes the guard hook, the kill switch and where autonomy is read
+Open findings: 0
+Look here first: scripts/hooks/pre-tool.mjs:182 (every repo around a file must allow the write: is that the rule you want?), scripts/hooks/pre-tool.mjs:106 (a held session may post in its own project thread), scripts/lib.mjs:366 (one grant or pause covers every worktree of the repo)
+Lenses run: correctness, security and tests, by the pre-reviewer in three rounds. The last round's four findings were fixed after it, and its own probe script was run again on the fix
+Revert: git revert of the merge commit; no data to back out
+Checked mechanically: the reviewer's probes on the base and on this commit; lint clean; no new dependencies
+Could not check: see Not verified
 
 ## Not verified
 
+The store of refusals can still be damaged by mkdir, chmod or a second cd, as before this change.
 Windows: the null-base fix is read, not run.
 A real cloud thread: the tests build its folder layout.
 Above two repos, a hold is counted in both, so a reply that arrives inside only one leaves the other's count until the next reply from above.
