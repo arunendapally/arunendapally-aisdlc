@@ -3,16 +3,18 @@ _Requested by **Arun** · [project thread](https://claude.ai/code/project/chan_0
 
 ## Summary
 
-The pipeline deletes a branch after it merges it.
+The pipeline deletes a branch it merged and closes the issues the PR names.
 
 ## Change
 
 .github/scripts/pipeline.mjs: after a merge, delete the head branch if it is still at the merged commit and no open PR builds on it; a failed delete is logged and the next PR still goes
+.github/workflows/pipeline.yml: the workflow's token may write issues, so "Closes #n" in a PR it merges takes effect
 tests/release-pipeline.test.mjs: the stand-in GitHub now has a merged branch to delete, one with a newer commit and one with a PR on top
 
 ## Why
 
 The repository setting that deletes merged branches is on, but it did not act on the two merges the pipeline made: the branches of #146 and #147 are still there, while those of #144 and #145, merged by Arun, were deleted within two seconds. A thread that reuses its branch name for its next PR then has its push rejected, and agents may not force push.
+PR #147 said it closes #135, but #135 stayed open when the pipeline merged it; #133 closed when Arun merged its PR. GitHub's community forum reports the same for an app without the issues permission.
 
 ## Behaviour change
 
@@ -21,7 +23,7 @@ None for people who use the plugin: only this repo's own pipeline changes.
 ## Test results
 
 Repro: the merge test in tests/release-pipeline.test.mjs failed before the change and passes after it
-Suite: 556 passed, 0 failed, 0 skipped; 29 of 29 golden evals (sdlc gate pipeline-deletes-branch)
+Suite: 562 passed, 0 failed, 0 skipped; 29 of 29 golden evals (sdlc gate pipeline-deletes-branch)
 Removed, skipped or quarantined: none
 
 ## Pre-review
@@ -36,6 +38,8 @@ Could not check: a real delete on GitHub, and why the repository setting skipped
 
 ## Not verified
 
+That the issues permission is what was missing: seen only after the next merge that names an issue. #135 and any other issue already missed stay open.
+The pre-review did not cover the permission line, which was added after it.
 The delete has not run on GitHub, only against a stand-in API: the pipeline runs main's copy, so its first merge after this one is the real test.
 Why the setting did not act on the pipeline's merges [unconfirmed]; the likely cause is the workflow's own token.
 The branch of #147 stays until someone deletes it; this PR reuses the branch of #146.
