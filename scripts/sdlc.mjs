@@ -17,7 +17,7 @@ import { writePermissions } from './permissions.mjs'
 import { lint, requirementsFrom } from './gherkin.mjs'
 import { packet, packetText, parseLedger, ledgerProblems } from './review.mjs'
 import { boardProblems } from './design-review.mjs'
-import { sliceProblems, waiting } from './slices.mjs'
+import { roadmapOf, sliceProblems, waiting } from './slices.mjs'
 import { matrix, matrixText } from './testmatrix.mjs'
 import { trace, traceText, traceBack } from './trace.mjs'
 import { workTokens, tokensText } from './tokens.mjs'
@@ -454,6 +454,8 @@ const commands = {
     const slices = capability && `${loadConfig(dir).specsDir}/${capability}/slices.md`
     if (capability && !fs.existsSync(path.join(dir, slices))) fail(`No ${slices}: write the capability's outcome and slices there first (template: slices.md).`)
     // A slice is one agent's work, so one cut badly is sent back before anything is created (plan-slice-size).
+    const planned = !capability && roadmapOf(dir, feature)
+    if (planned) fail(`${feature} is a slice of ${planned}: start it with sdlc init ${feature} --capability ${planned}`)
     if (capability) {
       const text = fs.readFileSync(path.join(dir, slices), 'utf8')
       if (!slicesOf(text).some(s => s.slug === feature)) fail(`${feature} is not a slice in ${slices}: add its line there first.`)

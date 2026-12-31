@@ -73,3 +73,59 @@ test('plan-slice-size AC-6: status names badly cut slices placed now and not sta
   assert.match(out, /ROADMAP: save-list has no done-check/)
   assert.doesNotMatch(out, /ROADMAP: save-(share|api|tags)/)
 })
+
+// From the pre-review: what let an oversized slice through, or stopped a good one.
+const BIG = '// a line of code\n'.repeat(700)
+const withBig = (...lines) => {
+  const r = roadmap(...lines)
+  for (let i = 0; i < 12; i++) r.put(`src/big${i}.mjs`, BIG)
+  return r
+}
+
+test('plan-slice-size: a folder or pattern that matches nothing is named, and one is read however it is written', () => {
+  for (const files of ['`scr/`', '`/src/`', '`src/{big0,big1}.mjs`']) assert.match(refused(withBig(line('save-list', { files })), 'save-list'), /which matches nothing here/, files)
+  const all = Array.from({ length: 12 }, (_, i) => `src/big${i}.mjs`).join(', ')
+  for (const files of ['`src\\\\`', '`src/**/*.mjs`', `\`${all}\``]) assert.match(refused(withBig(line('save-list', { files })), 'save-list'), /needs about/, files)
+})
+
+test('plan-slice-size: a label inside the description is not the field, and a placeholder is not a value', () => {
+  const say = (r, words) => r.put('specs/lists/slices.md', fs.readFileSync(path.join(r.repo, 'specs/lists/slices.md'), 'utf8').replace('a shopper keeps items', words))
+  const big = withBig(line('save-list', { files: '`src/`' }))
+  say(big, 'a shopper uploads files: `pdf` only')
+  assert.match(refused(big, 'save-list'), /needs about/)
+  const good = roadmap(line('save-list'))
+  say(good, 'edit user profiles: name and photo')
+  assert.equal(good.start('save-list').status, 0)
+
+  const out = refused(roadmap(line('save-list', { files: '`<path>`', done: '`<command>` passes', live: 'flag <NAME>' })), 'save-list')
+  for (const gap of [/no done-check/, /names no files/, /how it goes live/]) assert.match(out, gap)
+  assert.match(refused(roadmap(line('save-list', { done: 'the list in `src/save.mjs` works' })), 'save-list'), /no done-check/)
+})
+
+test('plan-slice-size: a slice of a roadmap cannot skip the check by leaving out its capability', () => {
+  const r = roadmap(line('save-list', { done: '' }))
+  assert.match(r.sdlc('init', 'save-list').out, /save-list is a slice of lists: start it with sdlc init save-list --capability lists/)
+  assert.equal(r.created('save-list'), false)
+  assert.equal(r.sdlc('init', 'something-else').status, 0)
+})
+
+test('plan-slice-size: the estimate at its edges', () => {
+  // A huge file is read in parts and counts 10k; four of them make exactly the limit, which still fits.
+  const r = roadmap(line('save-list', { files: '`huge/`' }))
+  for (let i = 0; i < 4; i++) r.put(`huge/${i}.mjs`, BIG.repeat(20))
+  // An image is not read as text.
+  fs.writeFileSync(path.join(r.repo, 'huge/photo.png'), Buffer.alloc(200000))
+  assert.equal(r.start('save-list').status, 0)
+
+  // A limit that is not a number does not switch the check off.
+  const typo = withBig(line('save-list', { files: '`src/`' }))
+  typo.config({ sliceTokens: '100k' })
+  assert.match(refused(typo, 'save-list'), /limit is 100k/)
+})
+
+test('plan-slice-size: status leaves out a slice already started or dropped', () => {
+  const r = roadmap(line('save-list'), line('save-api', { done: '', status: 'started' }), line('save-tags', { done: '', status: 'dropped' }))
+  assert.equal(r.start('save-list').status, 0)
+  r.put('specs/lists/slices.md', fs.readFileSync(path.join(r.repo, 'specs/lists/slices.md'), 'utf8').replace(' Done when: `node --test tests/save-list.test.mjs` passes.', ''))
+  assert.doesNotMatch(r.sdlc('status').out, /ROADMAP/)
+})

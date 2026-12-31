@@ -25,7 +25,7 @@
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-31T07:45:45.157Z",
+  "updatedAt": "2026-12-31T07:46:04.055Z",
   "revisions": {
     "1": 1
   },
@@ -43,5 +43,13 @@
   "baselineRuntime": "v22.24.0",
   "proofBase": "40891e596b01d8cbf5dce19b08f47bb2dcd9d71e",
   "lastPacketHead": "8183e2c",
-  "ledgerIds": []
+  "ledgerIds": [],
+  "sizeChecked": 62,
+  "lastRefusal": {
+    "stage": 4,
+    "at": "2026-12-31T07:46:04.055Z",
+    "reasons": [
+      "the code is not what the full gate passed on: it changed since, or an older plugin version recorded the run. Run: sdlc gate plan-slice-size"
+    ]
+  }
 }
