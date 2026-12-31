@@ -14,9 +14,9 @@ Shoppers come back to items: 8% of saved items bought in 14 days (Priya).
 
 ## Slices
 
-- save-api: the contract. Horizon: now. Kind: enabler. Goes live: compatible. Depends on: none. Status: planned
-- save-list: a shopper saves an item. Horizon: now. Kind: slice. Goes live: flag SAVED. Depends on: save-api. Status: planned
-- save-share: a shopper shares the list. Horizon: later. Kind: slice. Goes live: after save-list, because the link opens the list. Depends on: save-list. Status: planned
+- save-api: the contract. Horizon: now. Kind: enabler. Goes live: compatible. Files: \`README.md\`. Done when: \`npm test -- save-api\` passes. Depends on: none. Status: planned
+- save-list: a shopper saves an item. Horizon: now. Kind: slice. Goes live: flag SAVED. Files: \`README.md\`. Done when: \`npm test -- save-list\` passes. Depends on: save-api. Status: planned
+- save-share: a shopper shares the list. Horizon: later. Kind: slice. Goes live: after save-list, because the link opens the list. Files: \`README.md\`. Done when: \`npm test -- save-share\` passes. Depends on: save-list. Status: planned
 `
 
 test('AC-1 a command that only reads is not refused as a person\'s action', () => {
@@ -138,7 +138,7 @@ test('AC-9 a slice whose dependency is not complete is not offered', () => {
 })
 
 test('AC-9 a dependency that was shipped counts, and one retired, dropped or unknown is named', () => {
-  const slices = deps => `## Slices\n\n- a: one. Horizon: now. Depends on: none. Status: ${deps}\n- b: two. Horizon: now. Depends on: a, ghost. Status: planned\n`
+  const slices = deps => `## Slices\n\n- a: one. Horizon: now. Files: \`README.md\`. Done when: \`npm test -- a\` passes. Goes live: compatible. Depends on: none. Status: ${deps}\n- b: two. Horizon: now. Files: \`README.md\`. Done when: \`npm test -- b\` passes. Goes live: compatible. Depends on: a, ghost. Status: planned\n`
   const r = makeRepo()
   r.put('specs/cap/slices.md', slices('shipped'))
   assert.match(r.sdlc('next', 'cap').out, /b waits for ghost \(not a slice in slices\.md\)/)

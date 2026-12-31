@@ -17,6 +17,7 @@ import { writePermissions } from './permissions.mjs'
 import { lint, requirementsFrom } from './gherkin.mjs'
 import { packet, packetText, parseLedger, ledgerProblems } from './review.mjs'
 import { boardProblems } from './design-review.mjs'
+import { roadmapOf, sliceProblems, waiting } from './slices.mjs'
 import { matrix, matrixText } from './testmatrix.mjs'
 import { trace, traceText, traceBack } from './trace.mjs'
 import { workTokens, tokensText } from './tokens.mjs'
@@ -452,6 +453,15 @@ const commands = {
     const capability = flag('capability')
     const slices = capability && `${loadConfig(dir).specsDir}/${capability}/slices.md`
     if (capability && !fs.existsSync(path.join(dir, slices))) fail(`No ${slices}: write the capability's outcome and slices there first (template: slices.md).`)
+    // A slice is one agent's work, so one cut badly is sent back before anything is created (plan-slice-size).
+    const planned = !capability && roadmapOf(dir, feature)
+    if (planned) fail(`${feature} is a slice of ${planned}: start it with sdlc init ${feature} --capability ${planned}`)
+    if (capability) {
+      const text = fs.readFileSync(path.join(dir, slices), 'utf8')
+      if (!slicesOf(text).some(s => s.slug === feature)) fail(`${feature} is not a slice in ${slices}: add its line there first.`)
+      const badCut = sliceProblems(dir, text, feature)
+      if (badCut.length) fail(`${feature} is not ready to start. Fix its line in ${slices}, then start it again:\n${badCut.map(p => `- ${p}`).join('\n')}`)
+    }
     const lane = rest.includes('--full') ? 'full' : 'light'
     // A capability's intent is given once (unattended-runs R7): a new slice starts with the words a person
     // gave another slice, marked as carried over. One carried over is never carried again.
@@ -1279,7 +1289,8 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
           console.log(`    ${slug}: ${enabler ? 'enabler, ' : ''}${where}${waits}`)
         }
       }
-      for (const p of roadmapProblems(text)) console.log(`  ROADMAP: ${p}`)
+      const badCuts = waiting(text, slug => features.some(f => f.feature === slug)).flatMap(slug => sliceProblems(dir, text, slug))
+      for (const p of [...roadmapProblems(text), ...badCuts]) console.log(`  ROADMAP: ${p}`)
     }
     if (!features.length) return console.log('No features in flight. Start one with sdlc worktree <lane> <slug>.')
     const overdue = [...new Set(features.map(s => s.worktree ?? dir))].flatMap(d => overdueGates(d))

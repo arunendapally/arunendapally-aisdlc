@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { makeRepo } from './helpers.mjs'
 
-const SLICES = '# Slices: checkout\n\n## Outcome\n\nShoppers pay in one step.\n\n## Slices\n\n- cart-save: the basket survives a reload. Depends on: none. Status: planned\n- pay-later: pay within 30 days. Depends on: cart-save. Status: planned\n'
+const SLICES = '# Slices: checkout\n\n## Outcome\n\nShoppers pay in one step.\n\n## Slices\n\n- cart-save: the basket survives a reload. Files: `README.md`. Done when: `npm test -- cart-save` passes. Goes live: compatible. Depends on: none. Status: planned\n- pay-later: pay within 30 days. Files: `README.md`. Done when: `npm test -- pay-later` passes. Goes live: compatible. Depends on: cart-save. Status: planned\n'
 
 test('a slice names its capability in its PRD, and the capability must exist', () => {
   const r = makeRepo()

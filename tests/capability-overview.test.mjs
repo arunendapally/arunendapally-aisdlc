@@ -8,7 +8,7 @@ import { makeRepo, READY_PRD, READY_FEATURE } from './helpers.mjs'
 import { decisionProblems } from '../scripts/lib.mjs'
 import { packet, packetText } from '../scripts/review.mjs'
 
-const SLICES = '# Slices: saved-items\n\n## Outcome\n\nShoppers keep items.\n\n## Slices\n\n- save-list: save an item. Depends on: none. Status: planned\n'
+const SLICES = '# Slices: saved-items\n\n## Outcome\n\nShoppers keep items.\n\n## Slices\n\n- save-list: save an item. Files: `README.md`. Done when: `npm test -- save-list` passes. Goes live: compatible. Depends on: none. Status: planned\n'
 const CONTEXT = '```mermaid\nC4Context\n  Person(shopper, "Shopper")\n  System(web, "web")\n```\n'
 const LOG = rows => `| Date | Decision | Agreed by | Source | Changes |\n|---|---|---|---|---|\n${rows.map(r => `| ${r} |`).join('\n')}\n`
 const OVERVIEW = ({ context = CONTEXT, systems = '', decisions = [] } = {}) =>

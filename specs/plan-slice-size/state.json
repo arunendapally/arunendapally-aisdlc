@@ -1,0 +1,153 @@
+{
+  "feature": "plan-slice-size",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-knhcg3",
+  "createdAt": "2026-12-31T07:33:26.067Z",
+  "stages": {
+    "1": {
+      "enteredAt": "2026-12-31T07:33:26.067Z",
+      "leftAt": "2026-12-31T07:33:40.687Z"
+    },
+    "4": {
+      "enteredAt": "2026-12-31T07:33:40.687Z",
+      "leftAt": "2026-12-31T07:56:38.683Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-31T07:56:38.683Z",
+      "leftAt": "2026-12-31T08:01:37.904Z"
+    }
+  },
+  "gates": {
+    "1": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T07:33:40.680Z",
+      "approvedAt": "2026-12-31T07:33:40.680Z",
+      "auto": true,
+      "fingerprint": "971c498396b96242"
+    },
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T07:56:38.478Z",
+      "approvedAt": "2026-12-31T07:56:38.478Z",
+      "auto": true,
+      "fingerprint": "75ed59128fa02496"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T08:01:37.501Z",
+      "approvedAt": "2026-12-31T08:01:37.501Z",
+      "auto": true,
+      "fingerprint": "75ed59128fa02496"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-31T08:01:37.904Z",
+  "revisions": {
+    "1": 1
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 699,
+      "at": "2026-12-31T07:56:36.859Z",
+      "tree": "e402ae51532cbf0a",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 699,
+      "at": "2026-12-31T08:01:33.773Z",
+      "tree": "e402ae51532cbf0a",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 699,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "40891e596b01d8cbf5dce19b08f47bb2dcd9d71e",
+  "lastPacketHead": "2bb771a",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8",
+    "F9"
+  ],
+  "sizeChecked": 62,
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "40891e5",
+    "files": {
+      "tests/plan-slice-size.test.mjs": "4277e632bb691cfb"
+    },
+    "acs": [
+      "AC-1",
+      "AC-2",
+      "AC-3",
+      "AC-4",
+      "AC-5",
+      "AC-6"
+    ],
+    "perTest": false,
+    "at": "2026-12-31T07:56:51.548Z"
+  },
+  "lock": {
+    "files": {
+      "tests/plan-slice-size.test.mjs": "4277e632bb691cfb"
+    },
+    "at": "2026-12-31T07:56:51.548Z"
+  },
+  "riskTier": "medium",
+  "reviewedSha": "2bb771aabd70e6b6b42f4094d8376593f830ef8e",
+  "reviewedFiles": [
+    "changelog.d/plan-slice-size.md",
+    "commands/plan.md",
+    "scripts/lib.mjs",
+    "scripts/sdlc.mjs",
+    "scripts/slices.mjs",
+    "skills/org-ai-sdlc/SKILL.md",
+    "skills/org-ai-sdlc/templates/slices.md",
+    "specs/plan-slice-size/acceptance.feature",
+    "specs/plan-slice-size/pr.md",
+    "specs/plan-slice-size/prd.md",
+    "specs/plan-slice-size/review-packet.md",
+    "specs/plan-slice-size/review.md",
+    "specs/plan-slice-size/state.json",
+    "specs/plan-slice-size/tasks.md",
+    "tests/capability-overview.test.mjs",
+    "tests/change-request.test.mjs",
+    "tests/plan-roadmap.test.mjs",
+    "tests/plan-slice-size.test.mjs",
+    "tests/ship-and-worktree.test.mjs",
+    "tests/slices.test.mjs",
+    "tests/unattended-runs.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/plan-slice-size.md": "28ac2727b0dfcfec",
+    "commands/plan.md": "a66a439d81b195f2",
+    "scripts/lib.mjs": "5fe0edd867441772",
+    "scripts/sdlc.mjs": "cbb59ab39463ba44",
+    "scripts/slices.mjs": "23caa1b44747c21c",
+    "skills/org-ai-sdlc/SKILL.md": "e6cebbf496c5fef4",
+    "skills/org-ai-sdlc/templates/slices.md": "fbcf36991a9d65f2",
+    "tests/capability-overview.test.mjs": "7b6aa9a414e39743",
+    "tests/change-request.test.mjs": "31c9633aa723cfd3",
+    "tests/plan-roadmap.test.mjs": "0a7966519c96ab0f",
+    "tests/plan-slice-size.test.mjs": "4277e632bb691cfb",
+    "tests/ship-and-worktree.test.mjs": "7466f1a067c4cb3c",
+    "tests/slices.test.mjs": "1c54545b338a7de5",
+    "tests/unattended-runs.test.mjs": "749fddaaa47190c0"
+  },
+  "closedAt": "2026-12-31T08:01:37.904Z"
+}

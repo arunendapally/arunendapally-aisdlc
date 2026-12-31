@@ -43,7 +43,7 @@ test('plan-roadmap AC-3: each slice says how it goes live on its own', () => {
 })
 
 test('plan-roadmap AC-4: going live after another slice needs a reason', () => {
-  const bare = slices([API, '- save-list: a list. Horizon: now. Kind: slice. Goes live: after save-api. Depends on: save-api. Status: planned'])
+  const bare = slices([API, '- save-list: a list. Horizon: now. Kind: slice. Goes live: after save-api. Files: `README.md`. Done when: `npm test -- save-list` passes. Depends on: save-api. Status: planned'])
   const [problem, ...others] = lib.roadmapProblems(bare)
   assert.match(problem, /save-list.*reason/)
   assert.deepEqual(others, [])

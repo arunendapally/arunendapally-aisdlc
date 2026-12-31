@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { makeRepo, READY_PRD, READY_FEATURE } from './helpers.mjs'
 
-const SLICES = '# Slices: saved-items\n\n## Outcome\n\nShoppers keep items.\n\n## Slices\n\n- save-list: save a list. Depends on: none. Status: started\n'
+const SLICES = '# Slices: saved-items\n\n## Outcome\n\nShoppers keep items.\n\n## Slices\n\n- save-list: save a list. Files: `README.md`. Done when: `npm test -- save-list` passes. Goes live: compatible. Depends on: none. Status: started\n'
 const OVERVIEW = '# Architecture overview: saved-items\n\n## System context\n\n```mermaid\nC4Context\n  Person(shopper, "Shopper")\n  System(web, "web")\n```\n\n## Systems under change\n\n| System / repo | Change type | Owner | Contract impact | Data impact | Deploy order |\n|---|---|---|---|---|---|\n\n## Decision log\n\n| Date | Decision | Agreed by | Source | Changes |\n|---|---|---|---|---|\n'
 
 // "save-list" in capability "saved-items", Define approved, then its PRD changed.
