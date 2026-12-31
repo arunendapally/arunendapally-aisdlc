@@ -1,0 +1,127 @@
+{
+  "feature": "first-run-friction",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-y73tgu",
+  "createdAt": "2026-12-25T12:37:59.559Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-25T12:37:59.559Z",
+      "leftAt": "2026-12-25T17:39:03.609Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-25T17:39:03.609Z",
+      "leftAt": "2026-12-25T17:39:07.122Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T17:39:03.360Z",
+      "approvedAt": "2026-12-25T17:39:03.360Z",
+      "auto": true,
+      "fingerprint": "28eb45878b7cd0f3"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T17:39:06.687Z",
+      "approvedAt": "2026-12-25T17:39:06.687Z",
+      "auto": true,
+      "fingerprint": "28eb45878b7cd0f3"
+    }
+  },
+  "retries": {},
+  "kinds": [
+    "bug"
+  ],
+  "updatedAt": "2026-12-25T17:39:07.122Z",
+  "lastPacketHead": "3b8922b",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8"
+  ],
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 619,
+      "at": "2026-12-25T17:39:01.658Z",
+      "tree": "b5ed9910bff163fc",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 619,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "8e521c8e522e1323e0dafce8fb84bebddd574d53",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "ce1923f",
+    "files": {
+      "tests/first-run-friction.test.mjs": "1c730d3f7235b7e3"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-25T13:08:31.997Z"
+  },
+  "lock": {
+    "files": {
+      "tests/first-run-friction.test.mjs": "1c730d3f7235b7e3"
+    },
+    "at": "2026-12-25T13:08:31.997Z"
+  },
+  "sizeChecked": 105,
+  "riskTier": "medium",
+  "reviewedSha": "3b8922bfcc5668340d2bdb54883bf73c6728f905",
+  "reviewedFiles": [
+    "README.md",
+    "changelog.d/first-run-friction.md",
+    "docs/getting-started.md",
+    "scripts/checks.mjs",
+    "scripts/hooks/session-start.mjs",
+    "scripts/hooks/stop.mjs",
+    "scripts/lib.mjs",
+    "scripts/loop.mjs",
+    "scripts/permissions.mjs",
+    "scripts/sdlc.mjs",
+    "skills/org-ai-sdlc/SKILL.md",
+    "specs/first-run-friction/bug.md",
+    "specs/first-run-friction/review-packet.md",
+    "specs/first-run-friction/review.md",
+    "specs/first-run-friction/state.json",
+    "templates/repo/.ai-sdlc/config.json",
+    "templates/repo/.claude/rules/ai-sdlc.md",
+    "tests/first-run-friction.test.mjs",
+    "tests/hooks.test.mjs",
+    "tests/lint-in-gates.test.mjs"
+  ],
+  "reviewedHashes": {
+    "README.md": "cf500343c5b17222",
+    "changelog.d/first-run-friction.md": "9c445215f4382a55",
+    "docs/getting-started.md": "a202d1b49779b367",
+    "scripts/checks.mjs": "5f9607c2250b2249",
+    "scripts/hooks/session-start.mjs": "720be163ff3c398e",
+    "scripts/hooks/stop.mjs": "957b8cc3605d5d1b",
+    "scripts/lib.mjs": "595df1552ce9f916",
+    "scripts/loop.mjs": "b8a99e77472a398d",
+    "scripts/permissions.mjs": "03f93848220c3b87",
+    "scripts/sdlc.mjs": "4ca61af5cad409f9",
+    "skills/org-ai-sdlc/SKILL.md": "7df2f2bf267ec4c4",
+    "templates/repo/.ai-sdlc/config.json": "116120c4eddbcf39",
+    "templates/repo/.claude/rules/ai-sdlc.md": "35bc2f7edd7f3fb0",
+    "tests/first-run-friction.test.mjs": "1c730d3f7235b7e3",
+    "tests/hooks.test.mjs": "e0f4c0a27cfa9494",
+    "tests/lint-in-gates.test.mjs": "04f0cf73a84da1f4"
+  },
+  "closedAt": "2026-12-25T17:39:07.122Z"
+}

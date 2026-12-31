@@ -31,8 +31,9 @@ export const LANES = {
   // The light lane has no design.md, so its design is "## Approach" in tasks.md (requirements, not solutions).
   // Its PRD requires only the Intent, Requirements and Out of scope (light-prd-weight): a Scrum story already
   // has its why and its criteria, so the other PRD sections, its Definition of done, assumption tags and
-  // non-functional lines warn instead of refusing. The full lane keeps them all.
-  light: { stages: [1, 4, 5], auto: [4, 5], headings: { 1: ['## Requirements', '## Out of scope'], 4: ['## Approach', '## Tasks'] }, advisory: [1] },
+  // non-functional lines warn instead of refusing. The full lane keeps them all. Its templates hold only that
+  // much too, and a task list is optional (short-light-path): a section in a template gets written.
+  light: { stages: [1, 4, 5], auto: [4, 5], headings: { 1: ['## Requirements', '## Out of scope'], 4: ['## Approach'] }, advisory: [1] },
   bug: {
     stages: [4, 5], auto: [4, 5], artefact: 'bug.md',
     headings: { 4: BUG_BUILD, 5: [...BUG_BUILD, ...SMALL_VERIFY] },
@@ -89,9 +90,13 @@ export const KINDS = {
 
 // Migrations that alter or drop what already exists: these are the hard-to-undo changes.
 const DESTRUCTIVE = /\b(DROP\s+(TABLE|COLUMN|INDEX|CONSTRAINT)|TRUNCATE|RENAME\s+(TABLE|COLUMN|TO)|ALTER\s+COLUMN|ALTER\s+TABLE\s+\S+\s+(DROP|RENAME|ALTER|MODIFY))\b|\b(dropTable|dropColumn|renameColumn|renameTable|alterColumn|remove_column|rename_column|drop_table)\b/i
+// A down migration is the backout the data kind asks for: it drops what its up migration added, so only the up counts.
+const DOWN = ['**/down/**', '**/*.down.sql', '**/down.sql']
+// "x_down.sql" is one only beside its up file: an up migration may be called scale_down.
+const isDown = (dir, f) => matches(f, DOWN) || (/[_-]down\.sql$/.test(f) && ['_up.sql', '-up.sql', '.sql'].some(up => isFile(path.join(dir, f.replace(/[_-]down\.sql$/, up)))))
 export function destructiveMigrations(dir, cfg = loadConfig(dir)) {
   return changedFiles(dir, cfg).map(f => f.file)
-    .filter(f => matches(f, ['**/migrations/**', '**/*.sql', '**/schema.prisma']) && isFile(path.join(dir, f)) && DESTRUCTIVE.test(fs.readFileSync(path.join(dir, f), 'utf8')))
+    .filter(f => !isDown(dir, f) && matches(f, ['**/migrations/**', '**/*.sql', '**/schema.prisma']) && isFile(path.join(dir, f)) && DESTRUCTIVE.test(fs.readFileSync(path.join(dir, f), 'utf8')))
 }
 
 // The artefact, sections and owner of a stage, as the feature's lane and kinds define them.
@@ -146,7 +151,8 @@ const REAL = '(?!.*\\s--dry-run(=(client|server|true))?(\\s|$))'
 
 export const DEFAULT_CONFIG = {
   specsDir: 'specs',
-  bannedText: ['\u2014'],
+  // A repo's own house style: words or characters agents may not write. Ours is not a customer's.
+  bannedText: [],
   protectedBranches: ['main', 'master'],
   // The branch a new piece of work gets (branch-convention): {slug} is its name, {ticket} the tracker id
   // from --ticket or --issue, dropped with its separator when there is none. A repo sets its own.
@@ -155,7 +161,7 @@ export const DEFAULT_CONFIG = {
   askPaths: ['.github/workflows/**', '.github/CODEOWNERS', 'CODEOWNERS', '.claude/agents/**', '.claude/hooks/**', '.mcp.json'],
   highRiskPaths: ['**/auth/**', '**/payments/**', '**/migrations/**', 'infra/**', 'terraform/**'],
   deployPatterns: ['vercel\\b.*(--prod|--target[= ]production|\\bpromote\\b|\\balias\\b)', 'terraform\\s+apply', 'netlify\\s+deploy\\b.*--prod', 'fly(ctl)?\\s+deploy\\b',
-    'firebase(-tools)?(@\\S+)?\\s+deploy\\b', 'wrangler\\s+(deploy|publish)\\b', '(npm|pnpm|yarn)\\s+(run\\s+)?deploy\\b', `kubectl\\s+(apply|delete|rollout(?!\\s+(status|history)\\b))${REAL}`, `helm\\s+(install|upgrade)${REAL}`, `npm\\s+publish${REAL}`,
+    'firebase(-tools)?(@\\S+)?\\s+deploy\\b', 'wrangler\\s+(deploy|publish)\\b', '(npm|pnpm|yarn)\\s+(run\\s+)?deploy\\b', `kubectl\\s+(apply|delete|rollout(?!\\s+(status|history)\\b))${REAL}`, `helm\\s+(install|upgrade)${REAL}`, `(npm|pnpm|cargo|poetry|uv|hatch|flit)\\s+publish${REAL}`, `yarn\\s+(npm\\s+)?publish${REAL}`, 'twine\\s+upload\\b', 'gem\\s+push\\b', 'dotnet\\s+nuget\\s+push\\b',
     'gh\\s+pr\\s+merge', 'gh\\s+release\\s+create', 'gh\\s+(ruleset|secret|repo\\s+edit)\\b', ...GH_API_WRITES, 'git\\s+config\\b.*\\balias\\.',
     // A person's verbs are refused when a command runs them, never when a message, a file or git names them
     // (guard-permissions): each pattern starts where a command starts.
@@ -219,7 +225,7 @@ export const DEFAULT_CONFIG = {
   prLineExcludes: ['specs/**', 'docs/**', '**/*.md', '**/package-lock.json', '**/yarn.lock', '**/pnpm-lock.yaml', '**/*.lock', '**/*.snap',
     '**/*.test.*', '**/*.spec.*',
     // End-to-end tests: exactly what the test matrix treats as e2e (testmatrix.mjs DEFAULT_LEVELS).
-    'e2e/**', 'tests/e2e/**', 'test/e2e/**', 'playwright/**', '**/*.e2e.*', '**/*.e2e-spec.*', '**/*_test.go', '**/test_*.py', '**/*Tests.cs', '**/*Test.cs', '**/*Test.java', '**/*Test.kt',
+    'e2e/**', 'tests/e2e/**', 'test/e2e/**', 'playwright/**', '**/*.e2e.*', '**/*.e2e-spec.*', '**/*_test.go', '**/test_*.py', '**/*Tests.cs', '**/*Test.cs', '**/*Test.java', '**/*Test.kt', '**/tests/**/*.rs',
     '**/*.sln', '**/*.csproj', '**/tsconfig*.json', '**/launchSettings.json', '**/appsettings*.json', '**/.gitignore', '.ai-sdlc/**', '.claude/settings.json'],
   // Hours a human gate may wait before it is overdue and escalated, by lane.
   reviewSlaHours: { full: 24, light: 8, bug: 8, task: 8, hotfix: 1 },
@@ -237,7 +243,7 @@ export const DEFAULT_CONFIG = {
   // Days after a hotfix ships by which its postmortem must exist.
   postmortemDays: 2,
   // The test proof (ADR-0002): runs the traced test files against the base branch's code, where they
-  // must fail. {files} becomes the quoted test files; {report}, if used, a JUnit XML path to write.
+  // must fail. {files} becomes the quoted test files; for Go, {packages} their folders and {tests} their test names; {report}, if used, a JUnit XML path to write.
   proofCommand: '',
   // Days after release by which the outcome metric is read, unless the PRD names a "Read on:" date. Only the
   // lanes listed here open an outcome follow-up (agile change 2 turned it on for light); 0 turns a lane off.
@@ -260,6 +266,29 @@ export function root(cwd = process.cwd()) {
   } catch {
     return cwd
   }
+}
+
+// The repos a session works in (issue #155). A cloud thread starts in the folder that holds its clones, which is
+// no repo itself: then it is the ai-sdlc repos one level down. None found, the folder itself.
+export function sessionRepos(cwd = process.cwd()) {
+  if (gitOk('rev-parse --show-toplevel', cwd)) return [root(cwd)]
+  try {
+    const below = fs.readdirSync(cwd, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => path.join(cwd, e.name))
+      // Git is asked only about a linked worktree, whose config may be the main one's: this runs on every tool call.
+      .filter(d => fs.existsSync(path.join(d, '.ai-sdlc', 'config.json')) ? fs.existsSync(path.join(d, '.git')) : isFile(path.join(d, '.git')) && fs.existsSync(configFile(d)))
+    // A repo and its linked worktrees side by side are one repo.
+    const repos = [...new Map(below.map(d => [runtimePath(d, ''), mainWorktree(d) ?? d])).values()]
+    return repos.length ? repos : [cwd]
+  } catch {
+    return [cwd]
+  }
+}
+
+// The one of them that holds a feature, else the only one, else the folder the session stands in.
+export function sessionRepo(cwd, feature) {
+  const all = sessionRepos(cwd)
+  const holds = d => /^[a-z0-9][a-z0-9-]*$/.test(feature ?? '') && Boolean(readState(featureDir(d, feature), feature))
+  return all.length === 1 ? all[0] : all.find(holds) ?? cwd
 }
 
 // Git runs with no shell: args split on spaces, a "double-quoted" part kept whole, so nothing in an
@@ -290,7 +319,9 @@ const mainCache = new Map()
 export function mainWorktree(dir) {
   if (!mainCache.has(dir)) {
     const common = git('rev-parse --path-format=absolute --git-common-dir', dir)
-    mainCache.set(dir, common ? path.dirname(common) : null)
+    // The parent of the shared git folder, when that is a checkout: a submodule's and a bare repo's is not one.
+    const main = common && path.dirname(common)
+    mainCache.set(dir, main && fs.existsSync(path.join(main, '.git')) ? main : null)
   }
   return mainCache.get(dir)
 }
@@ -330,8 +361,16 @@ export function loadConfig(dir) {
   return cfg
 }
 
+// What a person set for the whole repo (PAUSED, BUDGET_FROZEN, AUTONOMY) is never committed, so it holds in every
+// worktree from the main one (issue #89). A flag set in a worktree itself, by an older version, still counts there.
+export const flagFiles = (dir, name) => [...new Set([mainWorktree(dir) ?? dir, dir])].map(d => path.join(d, '.ai-sdlc', name))
+const flagFile = (dir, name) => flagFiles(dir, name).find(f => fs.existsSync(f))
+export function clearFlag(dir, name) {
+  for (const d of [dir, mainWorktree(dir) ?? dir, ...worktrees(dir).map(t => t.where)]) fs.rmSync(path.join(d, '.ai-sdlc', name), { force: true })
+}
+
 export function isPaused(dir) {
-  return fs.existsSync(path.join(dir, '.ai-sdlc', 'PAUSED'))
+  return Boolean(flagFile(dir, 'PAUSED'))
 }
 
 export function statePath(dir, feature, cfg = loadConfig(dir)) {
@@ -581,7 +620,9 @@ export function codeTree(dir, cfg = loadConfig(dir)) {
 
 // The passing tests of a gate run. A monorepo prints one summary per package, in any order, so every line that
 // reads like the last one is added up (B-8), its numbers, a "web:test:" prefix and what was skipped or failed aside.
+// Two kinds of runner in one gate (vitest, then pytest) are added up too (issue #139), by the shape of their summary.
 // A count of files, suites or snapshots, or a test's own name, is left out. A repo's own testCountPattern keeps its last match.
+const SUMMARY = /^(tests?passed|passed|pass|passing|PassedFailedPassed|testresultokpassed)$/i // vitest and jest, pytest, node, mocha, dotnet, cargo
 export function passingCount(out, pattern = DEFAULT_CONFIG.testCountPattern) {
   const found = [...out.matchAll(new RegExp(pattern, 'gi'))].map(m => ({
     n: Number(m[1] ?? m[2]),
@@ -589,7 +630,8 @@ export function passingCount(out, pattern = DEFAULT_CONFIG.testCountPattern) {
   }))
   if (pattern !== DEFAULT_CONFIG.testCountPattern) return found.at(-1)?.n ?? 0
   const runs = found.filter(f => !f.line.startsWith('Snapshots'))
-  return runs.filter(f => f.line === runs.at(-1).line).reduce((sum, f) => sum + f.n, 0)
+  // go test prints no total, so each passing test and subtest counts.
+  return runs.filter(f => f.line === runs.at(-1).line || SUMMARY.test(f.line)).reduce((sum, f) => sum + f.n, (out.match(/^\s*--- PASS: /gm) ?? []).length)
 }
 
 export function changedLines(dir, cfg = loadConfig(dir)) {
@@ -616,7 +658,7 @@ export function scaffoldFiles() {
 
 // A kit file exactly as the plugin ships it is the plugin's code, not the change under review; edited, it counts.
 const kitText = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n')
-function unmodifiedKit(dir, file) {
+export function unmodifiedKit(dir, file) {
   return scaffoldFiles().has(file) && fs.existsSync(path.join(dir, file)) && kitText(path.join(dir, file)) === kitText(path.join(KIT, file))
 }
 
@@ -694,11 +736,17 @@ export const decisionProblems = text => decisionsOf(text).flatMap(d => {
   return gaps.length ? [`decision log row "${d.date} ${d.decision}" has no ${gaps.join(' and no ')}: name the person who agreed it ("unconfirmed" until they confirm) and quote or link the exchange`] : []
 })
 
+// The light lane's own short template where there is one (short-light-path), else the full one.
+export function templateFor(state, name) {
+  const short = path.join(TEMPLATES, 'light', name)
+  return state?.lane === 'light' && shapeOf(state) !== 'hotfix' && fs.existsSync(short) ? short : path.join(TEMPLATES, name)
+}
+
 // Copy an artefact template into the feature folder; returns its repo-relative path.
 export function copyTemplate(dir, feature, name) {
   const to = path.join(dir, loadConfig(dir).specsDir, feature, name)
   fs.mkdirSync(path.dirname(to), { recursive: true })
-  if (!fs.existsSync(to)) fs.copyFileSync(path.join(TEMPLATES, name), to)
+  if (!fs.existsSync(to)) fs.copyFileSync(templateFor(readState(dir, feature), name), to)
   return path.relative(dir, to).split(path.sep).join('/')
 }
 
@@ -737,7 +785,7 @@ export function createFeature(dir, { feature, lane = 'full', stage, branch, extr
 export const PR_REVIEW = { by: 'the PR review', at: '', reason: 'no person gates in this repo (ADR-0010): the PR review is where a person decides', byDefault: true }
 export function autonomy(dir) {
   try {
-    return JSON.parse(fs.readFileSync(path.join(dir, '.ai-sdlc', 'AUTONOMY'), 'utf8'))
+    return JSON.parse(fs.readFileSync(flagFile(dir, 'AUTONOMY'), 'utf8'))
   } catch {
     const cfg = loadConfig(dir)
     // The repo kit's config lists every stage with no one in it: only a named person keeps a gate.
@@ -768,7 +816,7 @@ export function branchAutoBlock(dir, state, cfg, risky = null) {
 }
 
 export function isFrozen(dir) {
-  return fs.existsSync(path.join(dir, '.ai-sdlc', 'BUDGET_FROZEN'))
+  return Boolean(flagFile(dir, 'BUDGET_FROZEN'))
 }
 
 // The trust ledger: per "lane:stage", the run of clean human approvals and whether a human
@@ -912,6 +960,30 @@ export function audit(dir, entry) {
   fs.appendFileSync(file, JSON.stringify({ at: new Date().toISOString(), ...entry }) + '\n')
 }
 
+// The checks run with the project's own virtual environment first on the PATH, as they do for the person who
+// made it: an agent's shell has not activated it, and a worktree has none of its own. An active one wins.
+// In a worktree (cwd), a package installed with "pip install -e" is the main checkout's, so the tests would run
+// that code: the folder under test comes first on Python's path.
+export function toolEnv(dir, from = process.env, cwd = dir) {
+  const env = { ...from }
+  const python = ['pyproject.toml', 'setup.py', 'setup.cfg'].some(f => fs.existsSync(path.join(cwd, f)))
+  if (python && path.resolve(cwd) !== mainWorktree(cwd)) env.PYTHONPATH = [path.join(cwd, 'src'), cwd, env.PYTHONPATH].filter(Boolean).join(path.delimiter)
+  if (env.VIRTUAL_ENV) return env
+  const bin = [dir, mainWorktree(dir)].filter(Boolean)
+    .flatMap(d => ['.venv', 'venv'].map(v => path.join(d, v, process.platform === 'win32' ? 'Scripts' : 'bin'))).find(b => fs.existsSync(b))
+  const key = Object.keys(env).find(k => k.toUpperCase() === 'PATH') ?? 'PATH'
+  return bin ? { ...env, [key]: `${bin}${path.delimiter}${env[key] ?? ''}` } : env
+}
+
+// Python files a build wrote and git ignores (hatch-vcs's _version.py): a new worktree lacks them, so its first
+// import fails for that reason alone. --directory keeps an ignored folder, such as .venv, as one entry.
+export function copyGenerated(from, to) {
+  for (const f of git('ls-files -o -i --exclude-standard --directory', from).split('\n').filter(f => f.endsWith('.py'))) {
+    if (!fs.existsSync(path.join(to, path.dirname(f))) || fs.existsSync(path.join(to, f))) continue
+    fs.copyFileSync(path.join(from, f), path.join(to, f))
+  }
+}
+
 export const isDotnet = dir => fs.readdirSync(dir).some(f => /\.(slnx?|csproj)$/.test(f))
 
 // The gate and proof checks a repo already has, from a fixed table, never from an agent's choice
@@ -929,7 +1001,8 @@ export function detectChecks(dir) {
   const tests = pkg?.scripts?.test && !/no test specified/.test(pkg.scripts.test)
   return pkg ? { gateCommand: pkg.scripts?.gate ? 'npm run gate' : tests ? 'npm test' : '', proofCommand: deps.vitest ? 'npx vitest run {files}' : deps.jest ? 'npx jest {files}' : /node\s+--test/.test(pkg.scripts?.test ?? '') ? 'node --test {files}' : '' }
     : has('pyproject.toml') || has('requirements.txt') ? { gateCommand: 'pytest', proofCommand: 'pytest {files}', runtimeCommand: 'python --version' }
-    : has('go.mod') ? { gateCommand: 'go test ./...', proofCommand: '', runtimeCommand: 'go version' }
+    : has('go.mod') ? { gateCommand: 'go test -v ./...', proofCommand: 'go test {packages} -run {tests}', runtimeCommand: 'go version' }
+    : has('Cargo.toml') ? { gateCommand: 'cargo test --workspace', proofCommand: 'cargo test {targets}', runtimeCommand: 'cargo --version' }
     : isDotnet(dir) ? { gateCommand: 'dotnet test', proofCommand: 'dotnet test {project} --filter {classes} --logger trx --results-directory {report}', runtimeCommand: 'dotnet --version' } : null
 }
 

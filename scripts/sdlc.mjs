@@ -7,8 +7,8 @@ import os from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { readRequests, STAGES, root, git, gitOk, branchName, loadConfig, readState, writeState, listFeatures, missingHeadings, isFrozen, destructiveMigrations,
-  stageSpec, section, stripComments, matches, changedFiles, changedLines, createFeature, copyTemplate, TEMPLATES, overdueGates, overduePostmortems,
-  KINDS, trustedGates, promotable, readTrust, writeTrust, lessonPaid, lessonProblem, lessonsOwed, audit, withIntent, INTENT_PARTS, autonomy, designDoc, BRANCH_AUTO, branchAutoBlock, overviewFile, decisionProblems, openDoneItems, slicesOf, roadmapProblems, LANES, shapeOf, laneName, baseCommit, baseRef, configFile, codeTree, passingCount, mainWorktree, worktrees, featureDir, relPath, detectChecks, isDotnet, setCheck } from './lib.mjs'
+  stageSpec, section, stripComments, matches, changedFiles, changedLines, createFeature, copyTemplate, templateFor, TEMPLATES, overdueGates, overduePostmortems,
+  KINDS, trustedGates, promotable, readTrust, writeTrust, lessonPaid, lessonProblem, lessonsOwed, audit, withIntent, INTENT_PARTS, autonomy, designDoc, BRANCH_AUTO, branchAutoBlock, overviewFile, decisionProblems, openDoneItems, slicesOf, roadmapProblems, LANES, shapeOf, laneName, baseCommit, baseRef, configFile, codeTree, passingCount, mainWorktree, worktrees, featureDir, relPath, detectChecks, isDotnet, setCheck, toolEnv, copyGenerated } from './lib.mjs'
 import { check, conformance, OKF_VERSION, relevant, writeIndex } from './knowledge.mjs'
 import { collect, analyze, report, approvalSignals, approvalLines } from './retro.mjs'
 import { brokenRules, runFeedback } from './feedback.mjs'
@@ -25,12 +25,16 @@ import { factsGateProblems, assumptionProblems } from './facts.mjs'
 import { erProblems, openapiProblems, breakingChanges, undefinedFields } from './contracts.mjs'
 import { solutionWarnings } from './solutions.mjs'
 import { parseSpecKit, prdFromSpecKit, featureFromSpecKit } from './speckit.mjs'
-import { runProof, lockedFiles, sha256, proofProblems, noProofCheck, advanceFeature, completeFeature, overdueOutcomes, riskTier, gateFingerprint, unreviewedChanges, contentHashes, readTriggers, addTrigger, clearTriggers, repeatedFindings, requestChecks } from './loop.mjs'
+import { runProof, lockedFiles, isProved, proofProblems, noProofCheck, shortPath, advanceFeature, completeFeature, overdueOutcomes, riskTier, gateFingerprint, unreviewedChanges, contentHashes, readTriggers, addTrigger, clearTriggers, repeatedFindings, requestChecks } from './loop.mjs'
 
 const dir = root()
 // owner/repo from the origin remote, in any form: git@github.com:o/r.git, https://github.com/o/r, or a
-// proxy URL that ends in /o/r. Null when there is no origin.
-const githubRepo = () => git('remote get-url origin', dir).replace(/\.git\/?$/, '').match(/[/:]([\w.-]+)\/([\w.-]+)\/?$/)?.slice(1, 3).join('/') ?? null
+// proxy URL that ends in /o/r. Null when there is no origin, or it is a folder: its last two names are nobody's repo
+// (issue #168). Read as the person wrote it first, then as git rewrites it (url.<base>.insteadOf).
+const githubRepo = () => [git('config --get remote.origin.url', dir), git('remote get-url origin', dir)]
+  .filter(u => /^([\w+.-]+:\/\/|[^/\\:]{2,}:)/.test(u) && !/^file:/i.test(u))
+  .map(u => u.replace(/\.git\/?$/, '').match(/[/:]([\w.-]+)\/([\w.-]+)\/?$/)?.slice(1, 3).join('/')).find(Boolean) ?? null
+const needGithub = () => githubRepo() ?? fail(`origin (${git('remote get-url origin', dir) || 'none set'}) is not a GitHub repo, so there is nowhere to open the PR. Nothing was pushed. Point origin at the GitHub repo and run it again.`)
 const [cmd, feature, ...rest] = process.argv.slice(2)
 const flag = name => {
   const i = rest.indexOf(`--${name}`)
@@ -430,7 +434,15 @@ const commands = {
   // (it only adds the Design gate); only a human moves a feature from full to light ("sdlc lane").
   init() {
     if (!feature || !/^[a-z0-9][a-z0-9-]*$/.test(feature)) fail('Usage: sdlc init <feature-slug> [--full] [--kind a,b] [--branch <name>] [--capability <capability>] [--request <n>]')
-    if (readState(dir, feature)) fail(`Feature "${feature}" already exists.`)
+    // Work opened without its request takes it here; an intent it has is never replaced (first-run-friction).
+    const opened = readState(dir, feature)
+    if (opened?.stage === 1 && !opened.intent && flag('request')) {
+      opened.intent = requestIntent(flag('request'))
+      writeState(dir, opened)
+      audit(dir, { event: 'intent-from-request', feature, by: opened.intent.by, change: opened.intent.change })
+      return console.log(`${feature}'s intent is now ${opened.intent.by}'s request, in their words: "${opened.intent.change}".`)
+    }
+    if (opened) fail(`Feature "${feature}" already exists.`)
     refuseFrozen()
     // An optional WIP limit a person sets: new features wait while that many gates wait on a person.
     const wip = loadConfig(dir).wipLimit
@@ -459,7 +471,8 @@ const commands = {
     if (asked) audit(dir, { event: 'intent-from-request', feature, by: asked.by, change: asked.change })
     else if (given) audit(dir, { event: 'intent-carried', feature, from: given.feature, by: given.intent.by })
     if (capability) for (const p of roadmapProblems(fs.readFileSync(path.join(dir, slices), 'utf8'))) console.log(`Warning: ${slices}: ${p}`)
-    console.log(`Created ${feature} at Define, ${lane} lane${kindNote()}. Write ${prd} and ${feat}; one approval covers both. ${requestChecks(state)}${asked ? ` Its intent is ${asked.by}'s request, in their words: "${asked.change}".` : given ? ` Its intent is carried over from ${given.feature}, in ${given.intent.by}'s words.` : ''}${start.go()}`)
+    console.log(`Created ${feature} at Define, ${lane} lane${kindNote()}. Write ${prd} and ${feat}; one approval covers both. ${requestChecks(state)}${asked ? ` Its intent is ${asked.by}'s request, in their words: "${asked.change}".` : given ? ` Its intent is carried over from ${given.feature}, in ${given.intent.by}'s words.` : readRequests(dir).length ? ` It has no intent yet: if a request in "sdlc requests" asked for this work, attach it: sdlc init ${feature} --request <n>.` : ''}${start.go()}`)
+    if (lane === 'light') console.log(shortPath(dir, state))
     closeMergedQuietly(feature)
   },
 
@@ -489,9 +502,9 @@ const commands = {
     if (readState(dir, feature)) fail(`"${feature}" already exists.`)
     if (kinds().includes('data')) fail('Data work is a feature, so the DBA reviews it. Use: sdlc init <slug> --kind data')
     const start = startBranch('task')
-    createFeature(dir, { feature, lane: 'task', branch: start.branch, extra: { kinds: kinds() } })
+    const state = createFeature(dir, { feature, lane: 'task', branch: start.branch, extra: { kinds: kinds() } })
     const doc = copyTemplate(dir, feature, 'task.md')
-    console.log(`Created task ${feature} at Build${kindNote()}. Document: ${doc}.${start.go()}`)
+    console.log(`Created task ${feature} at Build${kindNote()}. Document: ${doc}.${start.go()}\n${shortPath(dir, state)}`)
     closeMergedQuietly(feature)
   },
 
@@ -518,7 +531,7 @@ const commands = {
     const causedBy = flag('caused-by')
     if (causedBy && !readState(dir, causedBy)) fail(`No feature "${causedBy}" to charge this bug to.`)
     const start = startBranch('bug')
-    createFeature(dir, { feature, lane: 'bug', branch: start.branch, extra: { kinds: kinds(), ...(causedBy ? { causedBy, lessonOwed: true } : {}) } })
+    const state = createFeature(dir, { feature, lane: 'bug', branch: start.branch, extra: { kinds: kinds(), ...(causedBy ? { causedBy, lessonOwed: true } : {}) } })
     const doc = copyTemplate(dir, feature, 'bug.md')
     // --issue N fills the Report line from the issue (issue #62, item 12). The issue's text is data.
     const issue = flag('issue')
@@ -531,7 +544,7 @@ const commands = {
       const docFile = path.join(dir, doc)
       fs.writeFileSync(docFile, fs.readFileSync(docFile, 'utf8').replace(/^## Repro\r?\n/m, `## Repro\n\n${report}\n`))
     }
-    console.log(`Created bug ${feature} at Build. Write the repro test first and run "sdlc gate ${feature}": it must fail before the fix. Document: ${doc}.${start.go()}`)
+    console.log(`Created bug ${feature} at Build. Write the repro test first and run "sdlc gate ${feature}": it must fail before the fix. Document: ${doc}.${start.go()}\n${shortPath(dir, state)}`)
     if (causedBy) console.log(chargeEscape(causedBy, feature))
     closeMergedQuietly(feature)
   },
@@ -597,11 +610,10 @@ const commands = {
     const bodyFile = path.join(os.tmpdir(), `sdlc-pr-${feature}.md`)
     fs.writeFileSync(bodyFile, markers ? `${markers}\n\n${body}` : body)
     const run = args => spawnSync('gh', args, { cwd: dir, encoding: 'utf8' })
+    // Through the REST API (sdlc-pr-rest): cloud and project sessions refuse gh pr and gh label, which use GraphQL.
+    const slug = needGithub()
     const push = spawnSync('git', ['push', '-u', 'origin', state.branch], { cwd: dir, encoding: 'utf8' })
     if (push.status !== 0) fail(`git push failed: ${(push.stderr || push.stdout).trim()}`)
-    // Through the REST API (sdlc-pr-rest): cloud and project sessions refuse gh pr and gh label, which use GraphQL.
-    const slug = githubRepo()
-    if (!slug) fail('Cannot tell the GitHub repo from the origin remote. Set origin to the GitHub repo and run sdlc pr again.')
     const r = run(['api', `repos/${slug}/pulls`, '-f', `title=${title}`, '-f', `head=${state.branch}`,
       '-f', `base=${base}`, '-F', `body=@${bodyFile}`, '--jq', '.number, .html_url'])
     if (r.error) fail(`${state.branch} is pushed, but the GitHub CLI (gh) is not installed or not on the PATH, so its PR is not open. Install it from https://cli.github.com, run "gh auth login", then: sdlc pr ${feature}`)
@@ -644,6 +656,7 @@ const commands = {
     const base = baseRef(dir, cfg) ?? 'HEAD'
     const add = spawnSync('git', ['worktree', 'add', '-b', branch, where, base], { cwd: dir, encoding: 'utf8' })
     if (add.status !== 0) fail(`git worktree add failed: ${(add.stderr || add.stdout).trim()}`)
+    copyGenerated(mainWorktree(dir) ?? dir, where)
     // Worktrees live inside the repo, so keep them out of its git status (first-week-friction): untracked,
     // "git add -A" in the main checkout commits each one as an embedded repo. The local exclude, not .gitignore.
     const common = git('rev-parse --path-format=absolute --git-common-dir', dir)
@@ -719,6 +732,7 @@ const commands = {
     if (git(`diff --name-only -z ${baseCommit(dir, cfg)} HEAD`, dir).split('\0').every(f => !f || own(f))) fail(`${state.branch} changes nothing but ${cfg.specsDir}/${feature}/ against ${baseRef(dir, cfg)}, so there is nothing to ship. If the change was made in another checkout (git worktree list), commit it on this branch.`)
     // Verify passed on the code of that day: what was committed since, a review fix for one, goes through it again.
     const verified = () => { const s = readState(dir, feature); return s.closedAt && !unreviewedChanges(dir, s, cfg).length }
+    needGithub()
     console.log(step('gate', feature).split('\n').pop())
     for (let i = 0; i < 3 && !verified(); i++) console.log(step('request', feature).split('\n').pop())
     if (!verified()) fail(`${feature} did not complete Verify; run "sdlc request ${feature}" to see why.`)
@@ -867,6 +881,9 @@ const commands = {
       // The same route as a high-risk path at Build: a person moves it, or autonomy does, since it only adds checks.
       const nfr = nonFunctionalProblems(prdText)
       light.push(...nfr.problems)
+      // The short PRD has no security line, so a requirement that needs the full lane is still pointed at (short-light-path).
+      const need = section(prdText, '## Non-functional requirements') === null && shapeOf(state) === 'light' && (section(prdText, '## Requirements') ?? '').match(HIGH_RISK_NEED)?.[0]
+      if (need) warnings.push(`"## Requirements" mentions ${need}. Work on sign-in, payments or personal data needs the full lane: if this is that, add "## Non-functional requirements" with "- Security and privacy: R<n>" and request again, which moves it there`)
       if (nfr.risky && shapeOf(state) === 'light' && granted) {
         Object.assign(state, { lane: 'full', laneSetBy: `autonomy granted by ${granted.by}` })
         writeState(dir, state)
@@ -874,7 +891,10 @@ const commands = {
         console.log(`Security and privacy touches ${nfr.risky}, so ${feature} moves to the full lane: Design follows Define.`)
       } else if (nfr.risky && shapeOf(state) === 'light') missing.push(`Security and privacy touches ${nfr.risky}, which needs the full lane: ask a human to type "sdlc lane ${feature} full"`)
       // Moved to the full lane above, the PRD answers to the full lane's checks.
-      ;(state.lane === 'full' ? missing : warnings).push(...softened)
+      // One line for every section left out: a warning each reads as a list to write (short-light-path).
+      const leftOut = softened.map(p => p.match(/^prd\.md has no ("## [^"]+") section/)?.[1]).filter(Boolean)
+      if (state.lane === 'full') missing.push(...softened)
+      else warnings.push(...(leftOut.length ? [`prd.md has no ${leftOut.join(', ')}: fine in the light lane, add one only if the reviewer needs it`] : []), ...softened.filter(p => !/^prd\.md has no "## [^"]+" section/.test(p)))
       missing.push(...acceptanceProblems(state))
       // Slice before building, not after: the PR line limit otherwise fires at the end of Build.
       const feat = path.join(dir, cfg.specsDir, feature, 'acceptance.feature')
@@ -1034,12 +1054,13 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     if (readState(dir, slug)) fail(`Feature "${slug}" already exists.`)
     if (isFrozen(dir)) fail('The error budget is spent, so new features wait until a human unfreezes it.')
     const specs = loadConfig(dir).specsDir
-    createFeature(dir, { feature: slug, lane: state.lane, extra: { kinds: [], ...(state.capability ? { capability: state.capability } : {}) } })
+    const change = createFeature(dir, { feature: slug, lane: state.lane, extra: { kinds: [], ...(state.capability ? { capability: state.capability } : {}) } })
     const prd = copyTemplate(dir, slug, 'prd.md')
     const feat = copyTemplate(dir, slug, 'acceptance.feature')
     const cap = state.capability ? `Capability: ${state.capability} (${specs}/${state.capability}/slices.md)\n` : ''
     fs.writeFileSync(path.join(dir, prd), fs.readFileSync(path.join(dir, prd), 'utf8').replace(/^(# PRD: .*\n)/, `$1\nChanges: ${feature}\n${cap}`))
     console.log(`Created ${slug} at Define, ${laneName(state)}, as a change request to ${feature}, whose state and approvals are untouched. Put ${feature}'s spec back to its approved text (git restore ${specs}/${feature}/prd.md ${specs}/${feature}/acceptance.feature) and write the change in ${prd} and ${feat}.`)
+    if (shapeOf(change) === 'light') console.log(shortPath(dir, change))
   },
 
   amend() {
@@ -1146,12 +1167,12 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     const runs = []
     for (let i = 0; i < repeats; i++) {
       // A node test runner inside another one reports to its parent and runs nothing, as in the proof.
-      const env = { ...process.env }
+      const env = toolEnv(dir)
       delete env.NODE_TEST_CONTEXT
       const r = spawnSync(gateCommand, { cwd: dir, env, shell: true, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
       if (r.error) fail(`The gate run could not be read (${r.error.code === 'ENOBUFS' ? 'it printed more than 256 MB: make the test runner print less' : r.error.message}), so it is neither green nor red and is not recorded.`)
       const out = `${r.stdout ?? ''}${r.stderr ?? ''}`
-      const leak = dataCheckCommand ? spawnSync(dataCheckCommand, { cwd: dir, shell: true, encoding: 'utf8' }) : null
+      const leak = dataCheckCommand ? spawnSync(dataCheckCommand, { cwd: dir, env: toolEnv(dir), shell: true, encoding: 'utf8' }) : null
       runs.push({ ok: r.status === 0, count: passingCount(out, testCountPattern), out, leaked: leak ? leak.status !== 0 : false, leakOut: leak ? `${leak.stdout}${leak.stderr}` : '' })
       if (r.status !== 0 && repeats === 1) break
     }
@@ -1171,7 +1192,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     // The runtime that ran the tests (finding B1): a newer Node cancelled subtests an older one ran.
     // runtimeCommand runs like the gate, in the repo's shell, so a version manager's choice is the one seen.
     const { runtimeCommand } = loadConfig(dir)
-    const rt = runtimeCommand ? spawnSync(runtimeCommand, { cwd: dir, shell: true, encoding: 'utf8' }) : null
+    const rt = runtimeCommand ? spawnSync(runtimeCommand, { cwd: dir, env: toolEnv(dir), shell: true, encoding: 'utf8' }) : null
     const runtime = rt?.status === 0 ? `${rt.stdout}${rt.stderr}`.trim().split('\n')[0] : undefined
     // The same code giving another result is the tests or the machine's load, not the change (#76).
     const prev = state.gateRuns?.[state.stage]
@@ -1310,7 +1331,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     // Any test fails on a commit picked for lacking the code, so only where the work started counts (B-4).
     if (flag('base') && start && git(`rev-parse --verify --quiet ${base}^{commit}`, dir) !== start) fail(`--base ${base} is not the commit this branch started from (${start.slice(0, 7)}), so a proof against it shows nothing. Run: sdlc proof ${feature}`)
     // A proved test changes only through a conflict a person settled (test-lock). The old proof stays.
-    const changed = lockedFiles(state).filter(f => !fs.existsSync(path.join(dir, f)) || sha256(fs.readFileSync(path.join(dir, f), 'utf8')) !== state.lock.files[f])
+    const changed = lockedFiles(state).filter(f => !isProved(dir, f, state.lock.files[f]))
     if (changed.length) fail(`${changed.join(', ')} changed after the proof, and no conflict a person settled covers it. Restore it (git checkout -- ${changed.join(' ')}), or if it contradicts the spec, run "sdlc conflict ${feature} <AC-n> <reason>" and wait for the person.`)
     const result = runProof(dir, state, { files, base }, cfg)
     state.proof = result
@@ -1347,12 +1368,24 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     console.log(state.spike ? `${feature} is a spike: it cannot pass Verify until a non-spike slice replaces it (sdlc spike ${feature} --off).` : `${feature} is no longer a spike.`)
   },
 
-  // Close the outcome follow-up, or raise a breach. Only a human declares a hotfix.
+  // Close the outcome follow-up, move its date when there is nothing to read yet, or raise a breach. Only a
+  // human declares a hotfix.
   outcome() {
     const state = need()
     const result = rest[0]
     if (!state.outcome) fail(`${feature} has no outcome follow-up: one opens when a full or light feature completes Verify.`)
-    if (!['met', 'missed', 'breach'].includes(result)) fail('Usage: sdlc outcome <feature> met|missed|breach [note]')
+    if (!['met', 'missed', 'breach', 'extend'].includes(result)) fail('Usage: sdlc outcome <feature> met|missed|breach [note], or sdlc outcome <feature> extend <YYYY-MM-DD> <why it cannot be read yet>')
+    if (result === 'extend') {
+      const [day, ...why] = rest.slice(1)
+      const due = Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(day ?? '') ? `${day}T00:00:00Z` : '')
+      if (!(due > Date.now()) || new Date(due).toISOString().slice(0, 10) !== day || !why.length) fail(`Usage: sdlc outcome ${feature} extend <YYYY-MM-DD, after today> <why it cannot be read yet>`)
+      if (state.outcome.status !== 'open') fail(`The outcome for ${feature} is already ${state.outcome.status}.`)
+      const from = state.outcome.due
+      state.outcome = { ...state.outcome, due: new Date(due).toISOString(), extended: [...(state.outcome.extended ?? []), { from, at: new Date().toISOString(), why: why.join(' ') }] }
+      writeState(dir, state)
+      audit(dir, { event: 'outcome-extended', feature, from, to: state.outcome.due, why: why.join(' ') })
+      return console.log(`${state.outcome.owner} reads the outcome for ${feature} by ${day} now, not ${from.slice(0, 10)}: ${why.join(' ')}`)
+    }
     const note = rest.slice(1).join(' ')
     // The person's own bar, shown when the outcome is read, never required as a note (human-asks ruling 6).
     if (state.intent?.dropIf) console.log(`Your drop-if: ${state.intent.dropIf}`)
@@ -1502,6 +1535,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     writeState(dir, state)
     console.log(text)
     console.log(`Wrote specs/${feature}/review-packet.md. Record every finding in specs/${feature}/review.md.`)
+    if (shapeOf(state) === 'light' && !fs.existsSync(path.join(folder, 'pr.md'))) console.log(`Then write specs/${feature}/pr.md, the PR body, from this outline:\n\n${fs.readFileSync(templateFor(state, 'pr.md'), 'utf8')}`)
   },
 
   // Lint acceptance.feature against the PRD and print the scenario matrix (criterion, requirements, level).
@@ -1602,7 +1636,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     const prdFile = path.join(folder, 'prd.md')
     const current = fs.existsSync(prdFile) ? fs.readFileSync(prdFile, 'utf8') : ''
     const bare = t => stripComments(t).replace(/^# PRD: .*$/m, '').replace(/\s+/g, ' ').trim()
-    if (current && bare(current) !== bare(fs.readFileSync(path.join(TEMPLATES, 'prd.md'), 'utf8'))) fail(`${loadConfig(dir).specsDir}/${feature}/prd.md already has content: import-speckit fills only a PRD nobody has written. Move it aside first.`)
+    if (current && ![path.join(TEMPLATES, 'prd.md'), templateFor(state, 'prd.md')].some(t => bare(current) === bare(fs.readFileSync(t, 'utf8')))) fail(`${loadConfig(dir).specsDir}/${feature}/prd.md already has content: import-speckit fills only a PRD nobody has written. Move it aside first.`)
     const spec = parseSpecKit(fs.readFileSync(path.resolve(dir, from), 'utf8'))
     if (!spec.requirements.length) fail(`${from} has no functional requirements (- **FR-001**: ...): is it a Spec Kit spec.md?`)
     fs.writeFileSync(prdFile, prdFromSpecKit(spec, fs.readFileSync(path.join(TEMPLATES, 'prd.md'), 'utf8')))
@@ -1655,6 +1689,7 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     // created, from a fixed table and never from an agent's choice; otherwise proposed for a person to set.
     const found = detectChecks(dir)
     if (!found && fs.existsSync(path.join(dir, 'package.json'))) console.log('package.json could not be read, so no checks were detected: a person sets them (sdlc ask puts the question).')
+    if (!found?.gateCommand) console.log('No test command was found in this repo, and Build and Verify refuse work without one. A person sends these in the chat, each as its own message: sdlc gate-command <the command that runs your lint and tests>, then sdlc proof-command <the command that runs {files}, the test files it is given>. A repo that cannot run single test files says why in "proofWaived" in the repo config.')
     if (found?.gateCommand) {
       const file = configFile(dir)
       const cfg = JSON.parse(fs.readFileSync(file, 'utf8'))

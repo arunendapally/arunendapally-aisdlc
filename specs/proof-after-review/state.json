@@ -1,0 +1,82 @@
+{
+  "feature": "proof-after-review",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-1w8nz6",
+  "createdAt": "2026-12-25T12:57:11.692Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-25T12:57:11.692Z",
+      "leftAt": "2026-12-25T13:05:10.664Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-25T13:05:10.664Z",
+      "leftAt": "2026-12-25T13:05:13.053Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T13:05:10.442Z",
+      "approvedAt": "2026-12-25T13:05:10.442Z",
+      "auto": true,
+      "fingerprint": "a951579fc289a3a6"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-25T13:05:12.655Z",
+      "approvedAt": "2026-12-25T13:05:12.655Z",
+      "auto": true,
+      "fingerprint": "a951579fc289a3a6"
+    }
+  },
+  "retries": {},
+  "kinds": [
+    "task"
+  ],
+  "updatedAt": "2026-12-25T13:05:13.053Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 602,
+      "at": "2026-12-25T13:05:09.152Z",
+      "tree": "a95261c7b8566973",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 602,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "ce1923f87e68c1e2821ae3f6aaa980aa51bd42c8",
+  "lastPacketHead": "d122f91",
+  "ledgerIds": [],
+  "sizeChecked": 0,
+  "riskTier": "low",
+  "reviewedSha": "d122f91307eff604e2c7c2a5e675596b964f8842",
+  "reviewedFiles": [
+    "changelog.d/proof-after-review.md",
+    "commands/verify.md",
+    "docs/org-ai-sdlc-process.md",
+    "skills/org-ai-sdlc/SKILL.md",
+    "specs/lint-in-gates/state.json",
+    "specs/proof-after-review/review-packet.md",
+    "specs/proof-after-review/review.md",
+    "specs/proof-after-review/state.json",
+    "specs/proof-after-review/task.md",
+    "standards/agent-contract.md",
+    "templates/repo/.claude/rules/ai-sdlc.md",
+    "templates/repo/standards/agent-contract.md"
+  ],
+  "reviewedHashes": {
+    "changelog.d/proof-after-review.md": "f69e96f777e1c608",
+    "commands/verify.md": "ec18604c3b0a89d4",
+    "docs/org-ai-sdlc-process.md": "380db0517551981c",
+    "skills/org-ai-sdlc/SKILL.md": "011244ea15d5d7c0",
+    "standards/agent-contract.md": "d81b10abb09e7a18",
+    "templates/repo/.claude/rules/ai-sdlc.md": "7aec01b707379fe1",
+    "templates/repo/standards/agent-contract.md": "d81b10abb09e7a18"
+  },
+  "closedAt": "2026-12-25T13:05:13.053Z"
+}

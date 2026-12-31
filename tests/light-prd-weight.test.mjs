@@ -22,8 +22,7 @@ test('AC-1, AC-2: a light PRD with only Intent, Requirements and Out of scope pa
   const { status, out } = define(`${INTENT}${REQS}${SCOPE}`)
   assert.equal(status, 0, out)
   assert.match(out, /Define passed on checks/)
-  assert.match(out, /WARNING: prd.md has no "## Problem" section/)
-  assert.match(out, /WARNING: prd.md has no "## Outcome metric" section/)
+  assert.match(out, /WARNING: prd.md has no "## Problem", .*"## Outcome metric"/)
 })
 
 test('AC-4: a light PRD still needs its Requirements and Out of scope', () => {

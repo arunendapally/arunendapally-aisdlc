@@ -261,7 +261,7 @@ test('the review packet counts .NET and Java tests as tests, with the patterns t
     assert.doesNotMatch(out, new RegExp(`${f}\` \\|[^\\n]*no changed test mentions it`), `${f} is a test, not untested code`)
   }
   assert.doesNotMatch(out, /CalculatorEngine\.cs` \|[^\n]*no changed test mentions it/, 'CalculatorEngineTests.cs names it')
-  assert.match(out, /- 8 code lines for/, 'test lines are not code lines')
+  assert.match(out, /- 8 code lines\b/, 'test lines are not code lines')
 })
 
 test('a manifest is a dependency change only when a dependency is added or changed', () => {

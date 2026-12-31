@@ -11,12 +11,23 @@ import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
-import { STAGES, git, isFile, loadConfig, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc, stageSpec, shapeOf, LANES } from './lib.mjs'
+import { fileURLToPath } from 'node:url'
+import { STAGES, git, isFile, loadConfig, passingCount, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc, stageSpec, shapeOf, LANES, toolEnv, copyGenerated } from './lib.mjs'
 import { proveDotnet, judgeDotnet } from './dotnet.mjs'
+import { RUST_TEST, cargoTargets, crateMissing, cratesOf, helperCrates, shareDevDependencies, unbuiltWhy } from './rust.mjs'
 import { matrix } from './testmatrix.mjs'
 import { parseLedger } from './review.mjs'
 
 export const sha256 = text => crypto.createHash('sha256').update(text).digest('hex').slice(0, 16)
+
+// A proved test, whatever line endings a checkout wrote (core.autocrlf). The last two match a hash taken before
+// endings were left out of it.
+const lf = text => text.replace(/\r\n/g, '\n')
+export const isProved = (dir, f, hash) => {
+  if (!fs.existsSync(path.join(dir, f))) return false
+  const text = fs.readFileSync(path.join(dir, f), 'utf8')
+  return [lf(text), text, lf(text).replaceAll('\n', '\r\n')].some(t => sha256(t) === hash)
+}
 
 const mergeBase = (dir, cfg) => baseCommit(dir, cfg)
 
@@ -48,25 +59,42 @@ export function readJunit(xml) {
   return cases
 }
 
+// The test cases of a run whose name holds this criterion.
+const casesOf = (run, ac) => {
+  const named = new RegExp(`\\b${ac.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i')
+  return run.cases.filter(c => named.test(c.name))
+}
+
 // Decide, per criterion, whether its tests were red against the base code. With a JUnit report,
 // a criterion is red when a testcase naming it failed or errored; "no testcase" means not collected.
 // Without a report, the whole run must fail and must not say that nothing was collected.
 export function judgeProof(acs, run) {
-  const notCollected = /no tests? (were )?(found|collected|ran)|no test files found|collected 0 items|0 tests? (run|executed)/i
+  const notCollected = /(?<!^running [1-9][^]*)^running 0 tests$(?![^]*^running [1-9])|no tests? (were )?(found|collected|ran|to run)|no test files found|collected 0 items|0 tests? (run|executed)/im
   if (run.cases) {
     return acs.map(ac => {
-      const mine = run.cases.filter(c => new RegExp(`\\b${ac}\\b`, 'i').test(c.name))
+      const mine = casesOf(run, ac)
       if (!mine.length) return { ac, red: false, why: 'no test naming it was collected' }
       return mine.some(c => c.red) ? { ac, red: true } : { ac, red: false, why: 'its tests passed against the base code, so they do not depend on this change' }
     })
   }
   if (run.unstarted) return acs.map(ac => ({ ac, red: false, why: `the proof command did not start on the base code (${run.output.trim().split('\n').pop()}), so no test ran there` }))
+  if (run.stopped) return acs.map(ac => ({ ac, red: false, why: 'the base run was stopped before it ended, so it shows nothing' }))
+  if (run.unbuilt) return acs.map(ac => ({ ac, red: false, why: `the base code did not get as far as this test, so its failure shows nothing (${run.unbuilt})` }))
   if (notCollected.test(run.output)) return acs.map(ac => ({ ac, red: false, why: 'the runner collected no tests' }))
   // Red because a package is missing is not red because the code under test is missing.
-  const pkg = run.output?.match(/Cannot find (?:module|package) '((?:@[\w.-]+\/)?[\w][\w.-]*)'/)?.[1]
-  if (run.status !== 0 && pkg) return acs.map(ac => ({ ac, red: false, why: `the base run failed on a missing package (${pkg}), not on the code under test` }))
-  return acs.map(ac => (run.status !== 0 ? { ac, red: true } : { ac, red: false, why: 'the run passed against the base code: the tests do not depend on this change, or the runner loads an installed copy of it (pip install -e; with a src/ layout, pytest\'s pythonpath = ["src"] avoids that)' }))
+  const pkg = run.output?.match(/Cannot find (?:module|package) '((?:@[\w.-]+\/)?[\w][\w.-]*)'|no required module provides package ([^\s;:]+)|(?:unlinked crate(?: or module)?|undeclared crate or module|can't find crate for|unresolved import) `(\w+)`/)?.slice(1).find(Boolean)
+  // A new package of the repo's own Go module, or the test's own crate, is the code under test, not a dependency.
+  if (run.status !== 0 && pkg && !run.crates?.includes(pkg) && !`${pkg}/`.startsWith(`${run.module}/`)) return acs.map(ac => ({ ac, red: false, why: `the base run failed on a missing package (${pkg}), not on the code under test${run.crates ? `. If ${pkg} is a crate of this repo, put the test in its own tests/ folder` : ''}` }))
+  return acs.map(ac => (run.status !== 0 ? { ac, red: true } : { ac, red: false, why: 'the run passed against the base code: the tests do not depend on this change, or the runner loads an installed copy of it' }))
 }
+
+// The criteria whose every test was skipped on this branch: a skip is neither green here nor red there. Without a
+// per-test report only a run with nothing but skips can be told.
+const skippedHere = (acs, run) => {
+  if (run.cases) return acs.filter(ac => { const mine = casesOf(run, ac); return mine.length > 0 && mine.every(c => c.skipped) })
+  return passingCount(run.output) === 0 && /\bskipped:? +[1-9]|\b[1-9]\d* (skipped|ignored)\b/i.test(run.output) ? acs : []
+}
+const skipProblem = ac => `${ac}: its tests were skipped on this branch, so they prove nothing: give them what they need to run (a key, a service), or leave that level to its own run with proofSkipLevels`
 
 // The criteria this branch adds: those the base commit's acceptance.feature does not already have.
 const newCriteria = (dir, state, rows, base, cfg) => {
@@ -74,18 +102,33 @@ const newCriteria = (dir, state, rows, base, cfg) => {
   return rows.filter(r => !new RegExp(`\\b${r.ac}\\b`).test(before))
 }
 
+// What "go test" takes instead of files: the packages they sit in, and the tests they hold.
+const goPackages = files => [...new Set(files.map(f => `"./${path.posix.dirname(f)}"`))].join(' ')
+const goTestsIn = (cwd, f) => [...fs.readFileSync(path.join(cwd, f), 'utf8').matchAll(/^func ((?:Test|Example|Fuzz)\w*)\(/gm)].map(m => m[1])
+const goTests = (cwd, files) => `"^(${files.flatMap(f => goTestsIn(cwd, f)).join('|') || 'none'})$"`
+
 // Run the proof command in a folder; with {report} it also reads the JUnit report the runner wrote.
-const runIn = (cwd, files, cfg, report) => {
+const runIn = (cwd, files, cfg, report, root = cwd) => {
   fs.rmSync(report, { force: true })
   const command = cfg.proofCommand.replaceAll('{files}', files.map(f => `"${f}"`).join(' ')).replaceAll('{report}', `"${report}"`)
+    .replaceAll('{packages}', () => goPackages(files)).replaceAll('{tests}', () => goTests(cwd, files)).replaceAll('{targets}', () => cargoTargets(root, files))
   // A node test runner inside another one reports to its parent and exits 0, so the proof runs alone.
-  const env = { ...process.env }
+  const env = toolEnv(root, process.env, cwd)
   delete env.NODE_TEST_CONTEXT
+  const cargo = cfg.proofCommand.includes('{targets}')
+  // In a build folder both share, cargo takes the base's build for the branch's.
+  if (cargo && cwd !== root) env.CARGO_TARGET_DIR = path.join(cwd, 'target')
   const r = spawnSync(command, { cwd, env, shell: true, encoding: 'utf8', timeout: 600000, maxBuffer: 256 * 1024 * 1024 })
   const output = `${r.stdout ?? ''}${r.stderr ?? ''}`
   // The shell found no command to run (126, 127, or cmd.exe's words), unless a test that is itself a script says so.
   const unstarted = Boolean(r.status) && ([126, 127].includes(r.status) || /^'[^']+' is not recognized as an internal/m.test(output)) && !files.some(f => output.includes(`${f}: `))
-  return { status: r.status, output, unstarted, cases: fs.existsSync(report) ? readJunit(fs.readFileSync(report, 'utf8')) : null }
+  const goMod = path.join(cwd, 'go.mod')
+  const module = isFile(goMod) ? fs.readFileSync(goMod, 'utf8').match(/^module\s+(\S+)/m)?.[1] : undefined
+  const crates = cargo ? cratesOf(root, files) : undefined
+  // Killed by the time limit or for its output, not by a crash of its own.
+  const stopped = Boolean(r.error)
+  const unbuilt = cargo && r.status ? unbuiltWhy(cwd, files, output) : undefined
+  return { status: r.status, output, stopped, unstarted, module, crates, unbuilt, cases: fs.existsSync(report) ? readJunit(fs.readFileSync(report, 'utf8')) : null }
 }
 
 // The proof: the traced tests pass on this branch, and fail against the base commit's code in a
@@ -118,7 +161,7 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
   const testsOf = ac => (opts.files ? files : traced.rows.find(r => r.ac === ac).tests.map(t => t.replace(/ \(\w+\)$/, '')))
   const finish = (verdicts, perTest) => {
     const problems = verdicts.filter(v => !v.red).map(v => `${v.ac}: ${v.why}`)
-    const hashes = Object.fromEntries(files.map(f => [f, sha256(fs.readFileSync(path.join(dir, f), 'utf8'))]))
+    const hashes = Object.fromEntries(files.map(f => [f, sha256(lf(fs.readFileSync(path.join(dir, f), 'utf8')))]))
     // A base with no code (finding F-9): every test fails there for want of the code, which proves less.
     const listed = git(`ls-tree -r --name-only ${base}`, dir).split('\n').filter(Boolean)
     // What "sdlc init-repo" writes is not product code either (finding V2).
@@ -135,6 +178,9 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
       return mine.find(v => v.red) ?? mine[0]
     }), !opts.files && Object.values(runs).every(r => r.base.cases.length))
   }
+  const cargo = cfg.proofCommand.includes('{targets}')
+  const inline = cargo ? files.filter(f => !RUST_TEST.test(f)) : []
+  if (inline.length) return { ok: false, problems: [`${inline.join(', ')} is no file of its own under tests/, and the proof runs only those: a test inside the code it tests cannot be run against the base's code. Put the test that shows the change in tests/`] }
   const tree = fs.mkdtempSync(path.join(os.tmpdir(), 'sdlc-proof-'))
   const report = path.join(os.tmpdir(), `sdlc-proof-${process.pid}.xml`)
   // Every installed node_modules, at the root and in subfolders such as web/ or packages/x/.
@@ -151,14 +197,23 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
   // Without a per-test report, one run over every file credits each criterion with any file's failure,
   // even a file the runner never collected (#76): then each file runs on its own, and a criterion is
   // credited only with its own files.
-  const perFile = !opts.files && !cfg.proofCommand.includes('{report}') && files.length > 1
+  const go = cfg.proofCommand.includes('{packages}')
+  const perFile = !opts.files && !cfg.proofCommand.includes('{report}') && (files.length > 1 || go || cargo)
   try {
     if (perFile) {
-      const silent = files.filter(f => { const g = runIn(dir, [f], cfg, report); return g.status !== 0 || judgeProof(['x'], { ...g, status: 1 })[0].why })
+      const idle = []
+      const silent = files.filter(f => { const g = runIn(dir, [f], cfg, report); idle.push(...skippedHere([f], { ...g, cases: null })); return g.status !== 0 || judgeProof(['x'], { ...g, status: 1 })[0].why })
       if (silent.length) return { ok: false, problems: [`${silent.join(', ')} did not pass on this branch when run on its own with the proof command, so the runner may not collect it (for example an e2e file outside vitest's include): fix the command, or leave that level to its own run with proofSkipLevels`] }
+      const unproved = acs.filter(ac => testsOf(ac).every(f => idle.includes(f)))
+      if (unproved.length) return { ok: false, problems: unproved.map(skipProblem) }
     }
     const green = runIn(dir, files, cfg, report)
+    if (green.unbuilt) return { ok: false, problems: [`cargo did not run ${files.join(', ')} on this branch: ${green.unbuilt}`] }
     if (green.status !== 0) return { ok: false, problems: [`the traced tests do not pass on this branch, so there is no green run to prove: ${green.output.trim().split('\n').slice(-3).join(' ')}. If the gate passes these tests, the proof command itself may be broken: run it by hand with these files to see why (${files.join(' ')})`] }
+    const none = cargo && judgeProof(['x'], { ...green, status: 1 })[0].why
+    if (none) return { ok: false, problems: [`${files.join(', ')}: ${none}`] }
+    const idle = skippedHere(acs, opts.files ? { ...green, cases: null } : green)
+    if (idle.length) return { ok: false, problems: idle.map(skipProblem) }
     git(`worktree add --detach "${tree}" ${base}`, dir)
     if (!fs.existsSync(path.join(tree, '.git'))) return { ok: false, problems: [`could not create a worktree at the base commit ${base.slice(0, 7)}`] }
     // Installed dependencies are not in git: share them, or every test would fail for that reason alone.
@@ -169,12 +224,30 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
       fs.symlinkSync(path.join(dir, m), shared, 'junction')
       linked.push(shared)
     }
-    for (const f of [...named.filter(t => !fs.existsSync(path.join(tree, t))), ...files]) {
+    copyGenerated(dir, tree)
+    const place = f => {
+      if (cargo && crateMissing(tree, f)) return
       fs.mkdirSync(path.dirname(path.join(tree, f)), { recursive: true })
       fs.copyFileSync(path.join(dir, f), path.join(tree, f))
     }
-    const red = perFile ? null : runIn(tree, files, cfg, report)
-    const own = perFile && Object.fromEntries(files.map(f => [f, runIn(tree, [f], cfg, report)]))
+    // One Go file that does not compile turns its whole package red, so each traced file goes in without the
+    // others, and with the branch's helper files (no tests of their own), whose absence would turn it red too.
+    const alone = go && perFile
+    const testCrates = cargo ? helperCrates(dir, files) : []
+    const isHelper = f => (go ? /_test\.go$/.test(f) && !goTestsIn(dir, f).length : cargo && (/(^|\/)tests\//.test(f) || testCrates.some(c => f.startsWith(`${c}/`))))
+    const helpers = changedFiles(dir, cfg).map(c => c.file).filter(f => !files.includes(f) && isFile(path.join(dir, f)) && isHelper(f))
+    for (const f of [...named.filter(t => !fs.existsSync(path.join(tree, t))), ...helpers, ...(alone ? [] : files)]) place(f)
+    if (cargo) shareDevDependencies(dir, tree)
+    const runAlone = f => {
+      const was = isFile(path.join(tree, f)) ? fs.readFileSync(path.join(tree, f)) : null
+      place(f)
+      const result = runIn(tree, [f], cfg, report, dir)
+      if (was) fs.writeFileSync(path.join(tree, f), was)
+      else fs.rmSync(path.join(tree, f))
+      return result
+    }
+    const red = perFile ? null : runIn(tree, files, cfg, report, dir)
+    const own = perFile && Object.fromEntries(files.map(f => [f, alone ? runAlone(f) : runIn(tree, [f], cfg, report, dir)]))
     const verdicts = perFile
       ? acs.map(ac => {
         const mine = testsOf(ac).filter(f => own[f]).map(f => judgeProof([ac], own[f])[0])
@@ -226,7 +299,7 @@ export function proofProblems(dir, state, artefactText, cfg = loadConfig(dir)) {
   if (!p.ok) return { problems: [`the test proof failed: ${p.problems.join('; ')}`], warning: null }
   // With --files one failing file vouches for all of them (#76), which is for a lane with no criteria.
   if (p.acs?.includes('the repro')) return { problems: [`the test proof ran with --files, which proves no criterion: run sdlc proof ${state.feature}`], warning: null }
-  const changed = Object.entries(p.files).filter(([f, h]) => !fs.existsSync(path.join(dir, f)) || sha256(fs.readFileSync(path.join(dir, f), 'utf8')) !== h).map(([f]) => f)
+  const changed = Object.entries(p.files).filter(([f, h]) => !isProved(dir, f, h)).map(([f]) => f)
   const problems = changed.map(f => `${f} changed after the proof; a test may not change between red and green: run sdlc proof ${state.feature} again`)
   // The files the proof was meant to run: proofSkipLevels left out, as in runProof.
   const { files } = provable(dir, state.feature, cfg)
@@ -358,7 +431,7 @@ export function gateFingerprint(dir, state, stage, cfg = loadConfig(dir)) {
 
 // What Verify reviewed, file by file, so Release can tell reviewed code from code added later.
 export const contentHashes = (dir, files) => Object.fromEntries(files.filter(f => fs.existsSync(path.join(dir, f)) && fs.statSync(path.join(dir, f)).isFile())
-  .map(f => [f, sha256(fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r\n/g, '\n'))]))
+  .map(f => [f, sha256(lf(fs.readFileSync(path.join(dir, f), 'utf8')))]))
 
 // Code that changed after Verify reviewed it never reached a reviewer (ADR-0005). A file committed
 // later with the content the review saw is not new.
@@ -368,6 +441,43 @@ export function unreviewedChanges(dir, state, cfg = loadConfig(dir)) {
   return git(`diff --name-only ${state.reviewedSha} HEAD`, dir).split('\n')
     .filter(f => f && !f.startsWith(`${cfg.specsDir}/`) && !f.startsWith('.ai-sdlc/'))
     .filter(f => !(f in reviewed) || contentHashes(dir, [f])[f] !== reviewed[f])
+}
+
+// Every step of a small feature, said once at the start (short-light-path): an agent that has to find the next
+// step reads five command files and ten templates first.
+// A bug or a task has its own steps (short-bug-task-path); a hotfix has none here, since a person declares it.
+export function shortPath(dir, state) {
+  const { feature } = state
+  const shape = shapeOf(state)
+  const added = (state.kinds ?? []).filter(k => k !== shape)
+  const cli = path.join(path.dirname(fileURLToPath(import.meta.url)), 'sdlc.mjs')
+  const enough = added.length ? `This work is also ${added.join(' and ')}: that adds sections or documents, and each request names the ones missing.` : 'It is enough on its own: open a command file or a standard only when a step is unclear or refused.'
+  const review = `sdlc review ${feature}. Under 30 code lines and no high-risk path, review the diff yourself against standards/code-review-checklist.md; otherwise the pre-reviewer agent does. Fix what it finds and commit.`
+  const ship = `sdlc ship ${feature}, which runs the gate, pushes and raises the PR. Then read the PR's file list: every file you changed is in it`
+  const changelog = fs.existsSync(path.join(dir, 'CHANGELOG.md')) ? ` Add changelog.d/${feature}.md (or what the repo's own rules say).` : ''
+  // With no proofCommand the red gate run before the fix is the proof, and "sdlc proof" refuses.
+  const proof = loadConfig(dir).proofCommand ? `sdlc proof ${feature} --files <the test file> (it must fail on the old code), ` : ''
+  const steps = {
+    light: [
+      `Write prd.md and acceptance.feature, short, then: sdlc request ${feature}. If it waits for a person: sdlc ask ${feature}.`,
+      `sdlc gate ${feature} records the baseline. Write tasks.md: "## Approach", ten lines at most. Write a test per criterion, named after it (AC-1 ...), in a file that names ${feature}, and see it fail; then the code.${changelog} Commit, then: sdlc gate ${feature} and sdlc request ${feature}.`,
+      review,
+      `Write pr.md (the review prints its outline), then: sdlc proof ${feature} (the new tests must fail on the old code) and ${ship}.`,
+    ],
+    bug: [
+      `Write the test that reproduces it, then: sdlc gate ${feature}. It must fail: that run records the repro.`,
+      `Make the smallest fix. Fill bug.md down to "## Fix", short.${changelog} Commit, then: sdlc gate ${feature}, ${proof}sdlc request ${feature}.`,
+      `${review}${proof ? ' If the test changed, prove it again.' : ''}`,
+      `Fill the rest of bug.md, then: ${ship}.`,
+    ],
+    task: [
+      `sdlc gate ${feature} records the baseline.`,
+      `Make the change. See any new test fail without the change. Fill task.md down to "## Behaviour change", short.${changelog} Commit, then: sdlc gate ${feature} and sdlc request ${feature}.`,
+      review,
+      `Fill the rest of task.md, then: ${ship}.`,
+    ],
+  }[shape]
+  return `The whole path to a raised PR (sdlc is: node "${cli}"). ${enough}\n${steps.map((s, n) => `${n + 1}. ${s}`).join('\n')}`
 }
 
 // What the stage's request will check, said when the stage starts rather than found at the request (#76).

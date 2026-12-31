@@ -183,7 +183,7 @@ test('outcome: the PRD can name its own read date; the light lane opens one too 
 
 test('agile change 2: the PRD names the objective its outcome metric serves', () => {
   const r = makeRepo()
-  r.sdlc('init', 'demo')
+  r.sdlc('init', 'demo', '--full')
   const prd = fs.readFileSync(path.join(r.repo, 'specs', 'demo', 'prd.md'), 'utf8')
   assert.match(prd.split('## Outcome metric')[1].split('\n## ')[0], /\nObjective: /)
 })

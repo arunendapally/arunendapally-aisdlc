@@ -20,7 +20,7 @@ export function permissionRules(cfg) {
     'Bash(git push --force:*)', 'Bash(git push -f:*)', 'Bash(git push --force-with-lease:*)',
     // Exact forms, so a branch whose name only starts with "main" is never refused.
     ...cfg.protectedBranches.flatMap(b => [`Bash(git push origin ${b})`, `Bash(git push -u origin ${b})`, `Bash(git push origin HEAD:${b})`]),
-    'Bash(gh pr merge:*)', 'Bash(gh release create:*)', 'Bash(npm publish:*)', 'Bash(terraform apply:*)',
+    'Bash(gh pr merge:*)', 'Bash(gh release create:*)', ...['npm publish', 'pnpm publish', 'yarn publish', 'yarn npm publish', 'cargo publish', 'poetry publish', 'uv publish', 'hatch publish', 'flit publish', 'twine upload', 'gem push', 'dotnet nuget push'].map(c => `Bash(${c}:*)`), 'Bash(terraform apply:*)',
     'Bash(kubectl apply:*)', 'Bash(kubectl delete:*)', 'Bash(helm install:*)', 'Bash(helm upgrade:*)',
   ]
   const ask = [...new Set([

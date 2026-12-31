@@ -6,12 +6,12 @@
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { STAGES, root, readState, readStdin, featureDir, detectChecks } from '../lib.mjs'
+import { STAGES, sessionRepo, readState, readStdin, featureDir, detectChecks } from '../lib.mjs'
 
 const input = readStdin()
 if (input.tool_name !== 'AskUserQuestion' || input.agent_id) process.exit(0)
-const dir = root(input.cwd)
 const questions = input.tool_input?.questions ?? []
+const dir = sessionRepo(input.cwd, questions.map(q => q.question?.match(/\[(?:gate|intent|conflict) ([a-z0-9-]+)[^\]]*\]$/)?.[1]).find(Boolean))
 
 // The answers: in the tool input once the person has answered, or in the tool's result text.
 const answers = { ...(input.tool_input?.answers ?? {}), ...(input.tool_response?.answers ?? {}) }

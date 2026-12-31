@@ -1,0 +1,13 @@
+# Review: short-light-path
+
+<!-- One row per finding; no rows is a valid ledger. Never delete or renumber a row, and never type a pipe inside a cell.
+     Reviewed at e6d3404; line numbers are of that commit. -->
+
+| ID | Severity | Location | Checklist | Finding | Status | Source |
+|---|---|---|---|---|---|---|
+| F1 | major | scripts/sdlc.mjs:421 | 2 | The printed path says it is enough on its own, but step 2 leaves out that the test file must name the feature slug (commands/build.md step 2 says it). Followed literally in a scratch repo, Build passes, then proof fails with "no test traces the new criteria yet" and ship is refused with "AC-1 has no test". Adding the slug to the test file makes both pass. Say "in a file that names <slug>" in step 2, and assert it in AC-2's test. | fixed: HEAD | pre-review |
+| F2 | major | scripts/sdlc.mjs:887 | 27 | The Define check that sends sign-in, payment and personal-data work to the full lane reads only "## Non-functional requirements". The short PRD template no longer has that section, and the one warning now calls leaving it out "fine in the light lane". A PRD with "A user can sign in with a password" and only the three sections passes Define in the light lane; with the section filled it moves to full. Only the path globs at Build are left, and they miss a file such as src/login.ts. When the section is absent, match HIGH_RISK_NEED against the Requirements and warn, with a test for both sides. | fixed: HEAD | pre-review |
+| F3 | minor | scripts/lib.mjs:703 | 3 | templateFor tests state.lane, which is also "light" for a bug, task or hotfix, so their review.md now starts from the short template. The PRD says the bug and task documents are unchanged. Use shapeOf(state), as the review command does, and test that a bug keeps the full ledger template. | fixed: HEAD | pre-review |
+| F4 | minor | scripts/sdlc.mjs:419 | 2 | With --kind data, brownfield or perf the same path is printed as "enough on its own", but the gates also need facts.md or db-design.md, and perf needs "## Benchmark after", which the short PR outline does not show. Name the kind's documents in the path, or drop the "enough" claim when there are kinds. | fixed: HEAD | pre-review |
+| F5 | minor | scripts/sdlc.mjs:1052 | 2 | R2 says whoever starts a small feature is told the whole path. A light "sdlc cr" does not print it, and neither does a feature created by a typed "sdlc intent" (scripts/hooks/user-prompt.mjs:119). Print it there, or narrow R2 to init and worktree. | fixed: HEAD | pre-review |
+| F6 | nit | tests/short-light-path.test.mjs:42 | 1 | The changelog says "sdlc worktree light" prints the path, but only init is tested. It does print today (checked by hand). | fixed: HEAD | lens:tests |

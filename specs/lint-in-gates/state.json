@@ -14,7 +14,8 @@
       "leftAt": "2026-12-25T09:02:32.362Z"
     },
     "5": {
-      "enteredAt": "2026-12-25T09:02:32.362Z"
+      "enteredAt": "2026-12-25T09:02:32.362Z",
+      "leftAt": "2026-12-25T10:54:23Z"
     }
   },
   "gates": {
@@ -37,7 +38,7 @@
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-25T09:26:53.543Z",
+  "updatedAt": "2026-12-25T12:57:12.746Z",
   "revisions": {
     "1": 1
   },
@@ -98,5 +99,33 @@
       ],
       "at": "2026-12-25T09:26:53.539Z"
     }
+  },
+  "merged": {
+    "pr": 161,
+    "url": "https://github.com/arunendapally/arunendapally-aisdlc/pull/161",
+    "mergedAt": "2026-12-25T10:54:23Z",
+    "mergedBy": "github-actions[bot]",
+    "base": "main",
+    "mergeSha": "8e521c8e522e1323e0dafce8fb84bebddd574d53",
+    "headSha": "510171743c3340a3e15557328b66253ff288c067",
+    "checks": [
+      "CodeQL: success",
+      "secrets: success",
+      "dependencies: success",
+      "tests-and-golden-evals: success",
+      "pr-body: success",
+      "pr-size: success",
+      "Analyze (actions): success",
+      "Analyze (javascript-typescript): success"
+    ]
+  },
+  "closedBy": "merge of PR #161 by github-actions[bot]",
+  "closedAt": "2026-12-25T10:54:23Z",
+  "outcome": {
+    "metric": "analyzer findings that reach the review of a .NET autonomy run",
+    "owner": "Arun",
+    "due": "2027-01-31T00:00:00.000Z",
+    "status": "open",
+    "openedAt": "2026-12-25T12:57:12.746Z"
   }
 }
