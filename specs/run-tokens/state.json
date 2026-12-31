@@ -1,7 +1,7 @@
 {
   "feature": "run-tokens",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-958zvi",
   "createdAt": "2026-12-25T12:46:24.702Z",
   "stages": {
@@ -10,7 +10,11 @@
       "leftAt": "2026-12-31T06:48:51.410Z"
     },
     "4": {
-      "enteredAt": "2026-12-31T06:48:51.410Z"
+      "enteredAt": "2026-12-31T06:48:51.410Z",
+      "leftAt": "2026-12-31T07:00:55.841Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-31T07:00:55.841Z"
     }
   },
   "gates": {
@@ -21,11 +25,19 @@
       "approvedAt": "2026-12-31T06:48:51.404Z",
       "auto": true,
       "fingerprint": "2ae424bcaa63d3f3"
+    },
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T07:00:55.611Z",
+      "approvedAt": "2026-12-31T07:00:55.611Z",
+      "auto": true,
+      "fingerprint": "6db7a9263ee1466d"
     }
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-31T06:56:23.241Z",
+  "updatedAt": "2026-12-31T07:00:59.356Z",
   "revisions": {
     "1": 2
   },
@@ -40,14 +52,14 @@
     },
     "4": {
       "ok": true,
-      "count": 685,
-      "at": "2026-12-31T06:55:14.628Z",
-      "tree": "ed7623acbf11323a",
+      "count": 687,
+      "at": "2026-12-31T07:00:53.824Z",
+      "tree": "303f3cccd91ec548",
       "runs": 1,
       "runtime": "v22.24.0"
     }
   },
-  "baseline": 685,
+  "baseline": 687,
   "baselineRuntime": "v22.24.0",
   "proofBase": "8e521c8e522e1323e0dafce8fb84bebddd574d53",
   "proof": {
@@ -74,7 +86,7 @@
     },
     "at": "2026-12-31T06:56:23.209Z"
   },
-  "lastPacketHead": "6ac9721",
+  "lastPacketHead": "0a588b3",
   "ledgerIds": [
     "F1",
     "F2",
@@ -98,11 +110,12 @@
     }
   },
   "sizeChecked": 80,
+  "riskTier": "medium",
   "lastRefusal": {
-    "stage": 4,
-    "at": "2026-12-31T06:55:16.241Z",
+    "stage": 5,
+    "at": "2026-12-31T07:00:59.356Z",
     "reasons": [
-      "the conflict on AC-4 waits for a person: run sdlc ask run-tokens and put its question"
+      "a proved test for AC-4 was changed and the PR review decides it: add \"Conflict AC-4: <what changed and why>\" to pr.md"
     ]
   }
 }

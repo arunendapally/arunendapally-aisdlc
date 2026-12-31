@@ -9,12 +9,13 @@ The count was widened during testing: counting only from the opening of the work
 
 ## Test results
 
-Suite: 685 passed, 0 failed, and the golden evals, on current main (sdlc gate run-tokens)
+Suite: 687 passed, 0 failed, and the golden evals, on current main (sdlc gate run-tokens)
 Real runs: on six plugin runs the total equals Claude Code's own usage report exactly, by hand
 Proof: AC-1 to AC-4 fail on the base and pass here (sdlc proof run-tokens)
 New tests: tests/run-tokens.test.mjs (5, one or more per criterion), tests/run-tokens-review.test.mjs (3, from the review)
 Coverage: no coverage tool in this repo
-Removed, skipped or quarantined: none. Test conflict on AC-4: the setup of tests/run-tokens.test.mjs changed after the proof had locked it, because ship on main now refuses an origin that is not on GitHub. Arun chose "Change the test" on a decision card (2026-12-31); what it checks is the same.
+Removed, skipped or quarantined: none
+Conflict AC-4: the test for shipping set up a local folder as origin and now uses the shared GitHub stand-in, because ship on main refuses an origin that is not on GitHub. What it checks is the same. Arun chose "Change the test" on a decision card (2026-12-31).
 
 ## Pre-review
 
