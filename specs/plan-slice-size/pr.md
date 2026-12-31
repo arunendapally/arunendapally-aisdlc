@@ -14,8 +14,8 @@ On a throwaway repo: a slice over 14 big files is refused ("needs about 200k tok
 
 ## Test results
 
-Suite: SUITE passed, 0 failed, and the golden evals (sdlc gate plan-slice-size)
-Proof: PROOF
+Suite: 699 passed, 0 failed, and the golden evals (sdlc gate plan-slice-size)
+Proof: AC-1 to AC-6 fail on the base and pass here (sdlc proof plan-slice-size)
 Changed tests: the roadmap lines in six older test files gained the two new fields; what those tests check is the same
 
 ## Pre-review

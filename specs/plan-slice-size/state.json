@@ -1,7 +1,7 @@
 {
   "feature": "plan-slice-size",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-knhcg3",
   "createdAt": "2026-12-31T07:33:26.067Z",
   "stages": {
@@ -10,7 +10,11 @@
       "leftAt": "2026-12-31T07:33:40.687Z"
     },
     "4": {
-      "enteredAt": "2026-12-31T07:33:40.687Z"
+      "enteredAt": "2026-12-31T07:33:40.687Z",
+      "leftAt": "2026-12-31T07:56:38.683Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-31T07:56:38.683Z"
     }
   },
   "gates": {
@@ -21,35 +25,70 @@
       "approvedAt": "2026-12-31T07:33:40.680Z",
       "auto": true,
       "fingerprint": "971c498396b96242"
+    },
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T07:56:38.478Z",
+      "approvedAt": "2026-12-31T07:56:38.478Z",
+      "auto": true,
+      "fingerprint": "75ed59128fa02496"
     }
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-31T07:46:04.055Z",
+  "updatedAt": "2026-12-31T07:56:51.567Z",
   "revisions": {
     "1": 1
   },
   "gateRuns": {
     "4": {
       "ok": true,
-      "count": 695,
-      "at": "2026-12-31T07:45:41.154Z",
-      "tree": "7a44d56404d750c9",
+      "count": 699,
+      "at": "2026-12-31T07:56:36.859Z",
+      "tree": "e402ae51532cbf0a",
       "runs": 1,
       "runtime": "v22.24.0"
     }
   },
-  "baseline": 695,
+  "baseline": 699,
   "baselineRuntime": "v22.24.0",
   "proofBase": "40891e596b01d8cbf5dce19b08f47bb2dcd9d71e",
-  "lastPacketHead": "8183e2c",
-  "ledgerIds": [],
+  "lastPacketHead": "6e65198",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8",
+    "F9"
+  ],
   "sizeChecked": 62,
-  "lastRefusal": {
-    "stage": 4,
-    "at": "2026-12-31T07:46:04.055Z",
-    "reasons": [
-      "the code is not what the full gate passed on: it changed since, or an older plugin version recorded the run. Run: sdlc gate plan-slice-size"
-    ]
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "40891e5",
+    "files": {
+      "tests/plan-slice-size.test.mjs": "4277e632bb691cfb"
+    },
+    "acs": [
+      "AC-1",
+      "AC-2",
+      "AC-3",
+      "AC-4",
+      "AC-5",
+      "AC-6"
+    ],
+    "perTest": false,
+    "at": "2026-12-31T07:56:51.548Z"
+  },
+  "lock": {
+    "files": {
+      "tests/plan-slice-size.test.mjs": "4277e632bb691cfb"
+    },
+    "at": "2026-12-31T07:56:51.548Z"
   }
 }
