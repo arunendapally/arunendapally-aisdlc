@@ -26,6 +26,9 @@ export const rules = {
     selector: ":matches(ExpressionStatement, CallExpression[callee.property.name='forEach'] > ArrowFunctionExpression) > CallExpression[callee.object.name='t'][callee.property.name='test']",
     message: 'Await this subtest, or it is cancelled when its parent test ends.',
   }],
+  // The plugin runs from a plain checkout, with no npm install: a package import works here and crashes every
+  // hook for its users. Only the tests and this file may use one.
+  'no-restricted-imports': ['error', { patterns: [{ regex: '^(?!node:|\\.)', message: 'No runtime dependencies: use node: modules or a file in this repo.' }] }],
   // Off: taste, not bugs.
   'no-regex-spaces': 'off',
   'no-control-regex': 'off',
@@ -36,4 +39,5 @@ export default [
   { ignores: ['**/fixtures/**', '.claude/worktrees/**'] },
   js.configs.recommended,
   { languageOptions: { globals: globals.node }, linterOptions: { reportUnusedDisableDirectives: 'error' }, rules },
+  { files: ['tests/**', 'eslint.config.mjs'], rules: { 'no-restricted-imports': 'off' } },
 ]

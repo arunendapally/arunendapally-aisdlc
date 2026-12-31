@@ -1,36 +1,48 @@
-<!-- The task's one document and its PR body. Aim for 150 words: say each thing once, and leave out a line that would only say "none".
-     If a user could notice the change, stop: it is a bug or a feature. -->
+<!-- claude-projects-attribution: {"github_login":"arunendapally"} -->
+_Requested by **Arun** · [project thread](https://claude.ai/code/project/chan_018U8BMGZVhUC3ZYj9nvZjyB?thread=cmsg_018U8BMGZVhUC3ZYj9nvZjyBRkoDVrrUJgDP5kny4VtRxV)_
 
 ## Summary
 
-<!-- What changed, in one sentence. -->
+Three rules of this repo that were only sentences are now checks in `npm test`, and the rules file loses the lines that checks already hold.
 
 ## Change
 
-<!-- Only what the summary does not say: each choice the request left open, and what was left alone. -->
+- House style: a test finds banned text in every file. The write hook sees only the Write and Edit tools, so a shell command got past it, and `standards/traps.md` named a test that did not exist.
+- Changelog: a change to the plugin needs a `changelog.d/` entry, and only a release edits `CHANGELOG.md`.
+- No runtime dependencies: lint rule `no-restricted-imports`, for everything but tests.
+- `.claude/rules/ai-sdlc.md`: 16 lines to 15. Out went the em dash rule, what a release PR carries (`tests/release-pipeline.test.mjs` checks it) and what to do when main moves (the pipeline's comment says it).
 
 ## Why
 
-<!-- One line: what it prevents or unblocks, with its link. -->
+Rules written as prose drift: 5 of the last 50 PRs changed the plugin with no changelog entry (98, 105, 116, 156, 157).
 
 ## Behaviour change
 
-<!-- None, because <evidence>. -->
+None, because no file the plugin runs or copies into a repo changed.
 
 ## Test results
 
-<!-- Example:
-Suite: 140 passed (baseline 138); the 2 new tests fail without the change -->
+SUITE
+
+Each check was broken in this repo, seen failing, then fixed and seen passing:
+
+- An em dash written by a shell command into `docs/`: "Banned text (house style...). Recast each sentence."
+- `scripts/trace.mjs` changed with no entry: "scripts/trace.mjs is part of the plugin... Add changelog.d/<slug>.md."
+- `import 'eslint'` in `scripts/trace.mjs`: "No runtime dependencies: use node: modules or a file in this repo."
 
 ## Pre-review
 
-<!-- Keep each prefix as written: the gate reads them. Risk is medium for any code. Example:
 Risk: medium
 Open findings: 0
-Look here first: src/config.ts:4 (should a bad value stop the start?)
-Lenses run: correctness, tests
-Revert: git revert of the merge; no data to back out -->
+Look here first: tests/repo-rules.test.mjs:42 (is every folder in this list one whose changes users should hear of?)
+Lenses run: correctness, tests, simplicity
+Revert: git revert of the merge; no data to back out
 
 ## Not verified
 
-<!-- What nobody checked, one line each, or: None, because <reason>. -->
+- Windows.
+- A dynamic `import('pkg')` is not caught; no script has one.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01D7nWp6fVTFuH93KCoWVMqo
