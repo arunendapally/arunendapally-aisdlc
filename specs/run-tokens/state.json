@@ -14,7 +14,8 @@
       "leftAt": "2026-12-31T07:00:55.841Z"
     },
     "5": {
-      "enteredAt": "2026-12-31T07:00:55.841Z"
+      "enteredAt": "2026-12-31T07:00:55.841Z",
+      "leftAt": "2026-12-31T07:05:37.334Z"
     }
   },
   "gates": {
@@ -33,11 +34,19 @@
       "approvedAt": "2026-12-31T07:00:55.611Z",
       "auto": true,
       "fingerprint": "6db7a9263ee1466d"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T07:05:36.889Z",
+      "approvedAt": "2026-12-31T07:05:36.889Z",
+      "auto": true,
+      "fingerprint": "6db7a9263ee1466d"
     }
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-31T07:00:59.356Z",
+  "updatedAt": "2026-12-31T07:05:37.335Z",
   "revisions": {
     "1": 2
   },
@@ -54,6 +63,14 @@
       "ok": true,
       "count": 687,
       "at": "2026-12-31T07:00:53.824Z",
+      "tree": "303f3cccd91ec548",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 687,
+      "at": "2026-12-31T07:05:33.034Z",
       "tree": "303f3cccd91ec548",
       "runs": 1,
       "runtime": "v22.24.0"
@@ -86,7 +103,7 @@
     },
     "at": "2026-12-31T06:56:23.209Z"
   },
-  "lastPacketHead": "0a588b3",
+  "lastPacketHead": "c8092b1",
   "ledgerIds": [
     "F1",
     "F2",
@@ -111,11 +128,31 @@
   },
   "sizeChecked": 80,
   "riskTier": "medium",
-  "lastRefusal": {
-    "stage": 5,
-    "at": "2026-12-31T07:00:59.356Z",
-    "reasons": [
-      "a proved test for AC-4 was changed and the PR review decides it: add \"Conflict AC-4: <what changed and why>\" to pr.md"
-    ]
-  }
+  "reviewedSha": "c8092b1e1c35cb154be9f9bd34b9e2529b612eea",
+  "reviewedFiles": [
+    "changelog.d/run-tokens.md",
+    "docs/enterprise-adoption.md",
+    "docs/getting-started.md",
+    "scripts/sdlc.mjs",
+    "scripts/tokens.mjs",
+    "specs/run-tokens/acceptance.feature",
+    "specs/run-tokens/pr.md",
+    "specs/run-tokens/prd.md",
+    "specs/run-tokens/review-packet.md",
+    "specs/run-tokens/review.md",
+    "specs/run-tokens/state.json",
+    "specs/run-tokens/tasks.md",
+    "tests/run-tokens-review.test.mjs",
+    "tests/run-tokens.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/run-tokens.md": "00e2d87adfd9421a",
+    "docs/enterprise-adoption.md": "ddbacd521d580dc6",
+    "docs/getting-started.md": "cf9b92de655f3662",
+    "scripts/sdlc.mjs": "0f60315b182811e8",
+    "scripts/tokens.mjs": "44541aa34c736244",
+    "tests/run-tokens-review.test.mjs": "a18e22e8a3127cd8",
+    "tests/run-tokens.test.mjs": "e3d01ecb2ff36bd7"
+  },
+  "closedAt": "2026-12-31T07:05:37.334Z"
 }
