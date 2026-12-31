@@ -10,7 +10,7 @@ Three rules of this repo that were only sentences are now checks in `npm test`, 
 - House style: a test finds banned text in every file. The write hook sees only the Write and Edit tools, so a shell command got past it, and `standards/traps.md` named a test that did not exist.
 - Changelog: a change to the plugin needs a `changelog.d/` entry, and only a release edits `CHANGELOG.md`.
 - No runtime dependencies: lint rule `no-restricted-imports`, for everything but tests.
-- `.claude/rules/ai-sdlc.md`: 16 lines to 15. Out went the em dash rule, what a release PR carries (`tests/release-pipeline.test.mjs` checks it) and what to do when main moves (the pipeline's comment says it).
+- `.claude/rules/ai-sdlc.md`: 16 lines to 13. Out went what a check or the pipeline already says (the em dash rule, what a release PR carries, what to do when main moves) and what Arun's own CLAUDE.md already holds (short answers, say what you did not verify). The copy `init-repo` gives other repos keeps those two, because their people do not have that file.
 
 ## Why
 
@@ -22,7 +22,7 @@ None, because no file the plugin runs or copies into a repo changed.
 
 ## Test results
 
-Suite: 682 passed (baseline 677), golden evals 29 of 29, lint clean
+Suite: 684 passed (677 before; 5 are new here, 2 came with main), golden evals 29 of 29, lint clean
 
 Each check was broken in this repo, seen failing, then fixed and seen passing:
 
@@ -41,6 +41,7 @@ Revert: git revert of the merge; no data to back out
 ## Not verified
 
 - Windows.
+- Cloud sessions do not load Arun's own CLAUDE.md, so there the two removed lines come only from the project's instructions.
 - A dynamic `import('pkg')` is not caught; no script has one.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
