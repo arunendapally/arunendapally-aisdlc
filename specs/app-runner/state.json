@@ -1,0 +1,32 @@
+{
+  "feature": "app-runner",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-hfcnb4",
+  "createdAt": "2026-12-31T07:41:35.404Z",
+  "stages": {
+    "1": {
+      "enteredAt": "2026-12-31T07:41:35.404Z",
+      "leftAt": "2026-12-31T07:41:36.250Z"
+    },
+    "4": {
+      "enteredAt": "2026-12-31T07:41:36.250Z"
+    }
+  },
+  "gates": {
+    "1": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T07:41:36.242Z",
+      "approvedAt": "2026-12-31T07:41:36.242Z",
+      "auto": true,
+      "fingerprint": "dd96c805ea2f3e5f"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-31T07:41:36.250Z",
+  "revisions": {
+    "1": 1
+  }
+}
