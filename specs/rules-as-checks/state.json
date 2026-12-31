@@ -1,0 +1,79 @@
+{
+  "feature": "rules-as-checks",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-qkkzt0",
+  "createdAt": "2026-12-31T06:41:19.190Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-31T06:41:19.190Z",
+      "leftAt": "2026-12-31T06:57:52.004Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-31T06:57:52.004Z",
+      "leftAt": "2026-12-31T06:57:55.024Z"
+    }
+  },
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T06:57:51.777Z",
+      "approvedAt": "2026-12-31T06:57:51.777Z",
+      "auto": true,
+      "fingerprint": "b9190b62439252ae"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T06:57:54.562Z",
+      "approvedAt": "2026-12-31T06:57:54.562Z",
+      "auto": true,
+      "fingerprint": "b9190b62439252ae"
+    }
+  },
+  "retries": {},
+  "kinds": [
+    "task"
+  ],
+  "updatedAt": "2026-12-31T06:57:55.024Z",
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 684,
+      "at": "2026-12-31T06:57:50.301Z",
+      "tree": "691cb966c3271b00",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 684,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "20af145f8dd3f71c168586576027e0465e2173ff",
+  "lastPacketHead": "ac41600",
+  "ledgerIds": [],
+  "sizeChecked": 4,
+  "riskTier": "medium",
+  "reviewedSha": "ac41600c2feb40df0b0f2029e70c7f012863f54a",
+  "reviewedFiles": [
+    ".claude/rules/ai-sdlc.md",
+    "eslint.config.mjs",
+    "knowledge/plugin-structure.md",
+    "specs/rules-as-checks/review-packet.md",
+    "specs/rules-as-checks/review.md",
+    "specs/rules-as-checks/state.json",
+    "specs/rules-as-checks/task.md",
+    "standards/traps.md",
+    "tests/lint-rules.test.mjs",
+    "tests/repo-rules.test.mjs"
+  ],
+  "reviewedHashes": {
+    ".claude/rules/ai-sdlc.md": "fca7b8744552a26a",
+    "eslint.config.mjs": "fcc8cb796a3db325",
+    "knowledge/plugin-structure.md": "d341452ba7141080",
+    "standards/traps.md": "e39449ecc06af0d2",
+    "tests/lint-rules.test.mjs": "7e8f76aec1609f8e",
+    "tests/repo-rules.test.mjs": "4d395a71227b67d2"
+  },
+  "closedAt": "2026-12-31T06:57:55.024Z"
+}

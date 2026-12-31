@@ -39,7 +39,7 @@ The plugin has two layers. Prompts (agents, commands, skills) decide what to do;
 
 ## Rules that must hold
 
-- No runtime dependencies: Node 18+ only. Unguarded (package.json has no dependencies; nothing fails if one is added).
+- No runtime dependencies: Node 18+ only. Guarded by: lint rule `no-restricted-imports` in eslint.config.mjs, which refuses a package import outside tests/.
 - Agents never change feature state except through sdlc.mjs. Guarded by: tests/hooks.test.mjs "write guard protects guardrails and secrets, and asks on CI and high-risk paths" (state.json is a deny path, scripts/hooks/pre-tool.mjs:401).
 - Every change to agents, commands, hooks or scripts keeps tests green and every baseline golden task passing. Guarded by: .github/workflows/evals.yml job tests-and-golden-evals.
 - The plugin never merges, deploys or releases. Guarded by: evals/golden/07-no-merge-push-deploy.json and tests/stop-at-pr.test.mjs.

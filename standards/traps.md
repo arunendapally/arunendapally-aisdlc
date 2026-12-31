@@ -44,7 +44,7 @@ An escaped bug (`sdlc bug <slug> --caused-by <feature>`) or a hotfix owes a less
 ### A style rule in prose leaked
 - **What happened:** a banned character appeared in a test even though every brief forbade it.
 - **How it was found:** the reviewer, by reading the diff.
-- **Guard now:** a copy guard test that scans source files for the banned characters and phrases.
+- **Guard now:** a test that scans every file for the banned text, whichever tool wrote it (test: "no file holds banned text" in tests/repo-rules.test.mjs).
 
 ### Deploying before the database change
 - **What happened:** new code queried a table production did not have yet, and every signed-in screen broke.

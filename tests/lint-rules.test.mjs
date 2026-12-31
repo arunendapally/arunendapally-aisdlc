@@ -15,6 +15,7 @@ const BAD = {
   'no-new-func': "export const f = new Function('return 1')",
   'no-var': 'export var a = 1',
   'no-unused-vars': 'const a = 1',
+  'no-restricted-imports': "import 'chalk'",
   'no-restricted-syntax': "export const f = async t => { t.test('x', () => {}) }",
 }
 const eslint = new ESLint({ cwd: fileURLToPath(new URL('..', import.meta.url)) })
@@ -32,6 +33,7 @@ test('a subtest started in a forEach is caught too', async () => {
 test('the allowed forms pass', async () => {
   assert.deepEqual(await caught("export const f = async (t, a) => { await t.test('x', () => {}); return a == null }"), [])
   assert.deepEqual(await caught('export const f = ({ key, ...rest }) => rest'), [])
+  assert.deepEqual(await caught("import 'node:fs'\nimport './lib.mjs'\nimport '../evals/agents.mjs'"), [])
 })
 
 test('npm test lints first, so a finding stops the build before the tests', () => {
