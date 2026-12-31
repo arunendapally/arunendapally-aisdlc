@@ -1,0 +1,1 @@
+- **A runner that uses an app as a user would** (app-runner). `scripts/journey-runner.mjs` starts an app, takes a user's steps in a browser or over HTTP, reports console, network and step errors, and stops the app again. It never touches a deployed app. `sdlc run` uses it (run-like-a-user). Tests in `tests/app-runner.test.mjs`.
