@@ -1,0 +1,45 @@
+{
+  "feature": "plan-slice-size",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-knhcg3",
+  "createdAt": "2026-12-31T07:33:26.067Z",
+  "stages": {
+    "1": {
+      "enteredAt": "2026-12-31T07:33:26.067Z",
+      "leftAt": "2026-12-31T07:33:40.687Z"
+    },
+    "4": {
+      "enteredAt": "2026-12-31T07:33:40.687Z"
+    }
+  },
+  "gates": {
+    "1": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T07:33:40.680Z",
+      "approvedAt": "2026-12-31T07:33:40.680Z",
+      "auto": true,
+      "fingerprint": "971c498396b96242"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-31T07:37:56.523Z",
+  "revisions": {
+    "1": 1
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 687,
+      "at": "2026-12-31T07:37:56.327Z",
+      "tree": "303f3cccd91ec548",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 687,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "40891e596b01d8cbf5dce19b08f47bb2dcd9d71e"
+}

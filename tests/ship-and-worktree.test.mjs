@@ -191,7 +191,7 @@ test('ship says the GitHub CLI is missing, in words', () => {
 const CART = { 'specs/cart/state.json': JSON.stringify({ feature: 'cart', lane: 'light', stage: 5, branch: 'feature/cart', stages: { 5: {} }, gates: { 1: { status: 'approved' } }, retries: {}, kinds: [], closedAt: '2026-01-02T00:00:00Z' }) }
 
 test('sdlc worktree passes on what the start command takes', () => {
-  const r = shop({ files: { ...CART, 'specs/lists/slices.md': '# lists\n\n## Outcome\n\nx\n\n## Slices\n\n- save: Save. Horizon: now. Goes live: compatible. Depends on: none. Status: open\n' } })
+  const r = shop({ files: { ...CART, 'specs/lists/slices.md': '# lists\n\n## Outcome\n\nx\n\n## Slices\n\n- save: Save. Horizon: now. Goes live: compatible. Files: `README.md`. Done when: `npm test -- save` passes. Depends on: none. Status: open\n' } })
   r.put('.git/ai-sdlc/person-requests.json', JSON.stringify([{ text: 'save an item for later', by: 'Test Human', at: '2026-12-01T00:00:00Z' }]))
   r.sdlc('worktree', 'light', 'b', '--kind', 'bug', '--caused-by', 'cart')
   const b = r.wt('b').state('b')
