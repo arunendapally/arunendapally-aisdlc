@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { makeRepo, plugin } from './helpers.mjs'
+import { githubOrigin, makeRepo, plugin } from './helpers.mjs'
 
 const CLI = path.join(plugin, 'scripts', 'sdlc.mjs')
 const made = []
@@ -103,6 +103,7 @@ test('AC-4 raising the pull request shows the tokens', () => {
   commit(seed)
   git(base, 'clone', '-q', '--bare', seed, bare)
   git(base, 'clone', '-q', bare, dir)
+  githubOrigin((...x) => git(dir, ...x), bare)
   git(dir, 'config', 'user.name', 'T')
   git(dir, 'config', 'user.email', 't@example.com')
   const home = records({ 's1.jsonl': [] })
