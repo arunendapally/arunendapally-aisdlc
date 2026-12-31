@@ -1,0 +1,132 @@
+{
+  "feature": "app-runner",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-hfcnb4",
+  "createdAt": "2026-12-31T07:41:35.404Z",
+  "stages": {
+    "1": {
+      "enteredAt": "2026-12-31T07:41:35.404Z",
+      "leftAt": "2026-12-31T07:41:36.250Z"
+    },
+    "4": {
+      "enteredAt": "2026-12-31T07:41:36.250Z",
+      "leftAt": "2026-12-31T07:46:45.953Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-31T07:46:45.953Z",
+      "leftAt": "2026-12-31T07:56:58.306Z"
+    }
+  },
+  "gates": {
+    "1": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T07:41:36.242Z",
+      "approvedAt": "2026-12-31T07:41:36.242Z",
+      "auto": true,
+      "fingerprint": "dd96c805ea2f3e5f"
+    },
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T07:46:45.710Z",
+      "approvedAt": "2026-12-31T07:46:45.710Z",
+      "auto": true,
+      "fingerprint": "f1fbbb40054a7696"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T07:56:57.886Z",
+      "approvedAt": "2026-12-31T07:56:57.886Z",
+      "auto": true,
+      "fingerprint": "844784891a1ce6bc"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-31T07:56:58.306Z",
+  "revisions": {
+    "1": 1
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 707,
+      "at": "2026-12-31T07:46:43.675Z",
+      "tree": "dcb482de286b5129",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 712,
+      "at": "2026-12-31T07:56:53.314Z",
+      "tree": "7d29193c9b011f22",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 712,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "40891e596b01d8cbf5dce19b08f47bb2dcd9d71e",
+  "sizeChecked": 162,
+  "lastPacketHead": "4e7d39c",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F5",
+    "F13",
+    "F6",
+    "F7",
+    "F8",
+    "F16",
+    "F17",
+    "F18",
+    "F19",
+    "F20"
+  ],
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "40891e5",
+    "files": {
+      "tests/app-runner.test.mjs": "16ec2bdd97ab45b5"
+    },
+    "acs": [
+      "AC-1",
+      "AC-2",
+      "AC-3"
+    ],
+    "perTest": false,
+    "at": "2026-12-31T07:52:05.741Z"
+  },
+  "lock": {
+    "files": {
+      "tests/app-runner.test.mjs": "16ec2bdd97ab45b5"
+    },
+    "at": "2026-12-31T07:52:05.741Z"
+  },
+  "riskTier": "medium",
+  "reviewedSha": "4e7d39c9c6999b127e6fb7138c2f20eea738270f",
+  "reviewedFiles": [
+    "changelog.d/app-runner.md",
+    "scripts/journey-runner.mjs",
+    "specs/app-runner/acceptance.feature",
+    "specs/app-runner/pr.md",
+    "specs/app-runner/prd.md",
+    "specs/app-runner/review-packet.md",
+    "specs/app-runner/review.md",
+    "specs/app-runner/state.json",
+    "specs/app-runner/tasks.md",
+    "tests/app-runner.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/app-runner.md": "ae1b60abff89e862",
+    "scripts/journey-runner.mjs": "09898abe7fb70e16",
+    "tests/app-runner.test.mjs": "16ec2bdd97ab45b5"
+  },
+  "closedAt": "2026-12-31T07:56:58.306Z"
+}
