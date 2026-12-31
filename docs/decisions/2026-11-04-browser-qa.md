@@ -25,6 +25,8 @@ Options weighed:
   - Might win: the checks live with the code, run in CI and keep guarding after release.
   - Might lose: each product sets up Playwright (or Cypress) once.
 
+*Added to on 2026-12-31: `2026-12-31-run-like-a-user.md` runs the app during Build, with the Playwright the product or the machine has.*
+
 ## Consequences
 
 - Good: the run's two crashes are now guarded by a committed test, and the gate counts it like any other.

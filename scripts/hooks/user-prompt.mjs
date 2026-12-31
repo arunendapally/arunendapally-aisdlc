@@ -3,7 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { STAGES, git, loadConfig, readState, writeState, missingHeadings, isFrozen, createFeature, copyTemplate,
-  readTrust, writeTrust, promotable, readStdin, audit, lessonPaid, overduePostmortems, parseIntent, INTENT_PARTS, runtimePath, clearFlag, flagFiles, sessionRepos, sessionRepo, featureDir, setCheck, shapeOf, laneName, fromPerson, personMessage, recordRequests } from '../lib.mjs'
+  readTrust, writeTrust, promotable, readStdin, audit, lessonPaid, overduePostmortems, parseIntent, INTENT_PARTS, runtimePath, clearFlag, flagFiles, sessionRepos, sessionRepo, featureDir, setCheck, shapeOf, laneName, fromPerson, personMessage, recordRequests, configFile } from '../lib.mjs'
 import { advanceFeature, gateFingerprint, shortPath } from '../loop.mjs'
 
 const input = readStdin()
@@ -33,6 +33,12 @@ const say = msg => {
 // One repo that cannot be written never stops the others, or a pause after it.
 const each = fn => { for (const repo of repos) try { fn(repo) } catch { /* the next one */ } }
 const notSet = (name, on) => repos.filter(repo => flagFiles(repo, name).some(f => fs.existsSync(f)) !== on)
+// Five red runs of the app wait for the same thing (run-like-a-user).
+each(repo => {
+  if (!text.trim() || !fromPerson(text) || !fs.existsSync(configFile(repo))) return
+  fs.mkdirSync(path.dirname(runtimePath(repo, 'person-replied')), { recursive: true })
+  fs.writeFileSync(runtimePath(repo, 'person-replied'), new Date().toISOString())
+})
 each(repo => {
   const denialsFile = runtimePath(repo, 'denials.json')
   if (!fs.existsSync(denialsFile) || !fromPerson(text)) return

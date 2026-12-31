@@ -24,6 +24,7 @@ import { workTokens, tokensText } from './tokens.mjs'
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 import { factsGateProblems, assumptionProblems } from './facts.mjs'
 import { erProblems, openapiProblems, breakingChanges, undefinedFields } from './contracts.mjs'
+import { runJourney, runProblems } from './journey.mjs'
 import { solutionWarnings } from './solutions.mjs'
 import { parseSpecKit, prdFromSpecKit, featureFromSpecKit } from './speckit.mjs'
 import { runProof, lockedFiles, isProved, proofProblems, noProofCheck, shortPath, advanceFeature, completeFeature, overdueOutcomes, riskTier, gateFingerprint, unreviewedChanges, contentHashes, readTriggers, addTrigger, clearTriggers, repeatedFindings, requestChecks } from './loop.mjs'
@@ -869,6 +870,9 @@ const commands = {
       if (spans) missing.push(`${spans}, which needs the full lane: ask a human to type "sdlc lane ${feature} full"`)
     }
     if ([4, 5].includes(state.stage)) {
+      const app = runProblems(dir, state, cfg)
+      missing.push(...app.problems)
+      warnings.push(...app.warnings)
       // A green Build run on the same code counts at Verify: only specs or state changed in between.
       const prior = state.gateRuns?.[4]
       const run = state.gateRuns?.[state.stage] ?? (state.stage === 5 && prior?.ok && prior.tree && prior.tree === codeTree(dir, cfg) ? prior : undefined)
@@ -1247,6 +1251,17 @@ Ask the owner: run "sdlc ask ${feature}" and put its question to them with the q
     const fresh = state.stage === 4 && !hadGreen && count === 0 ? ' Nothing passes yet, which is expected in a new repo: the baseline is 0. Write the first test, see it fail, then the code.' : ''
     if (!ok) fail(`${verdict}${fresh}`)
     console.log(verdict)
+  },
+
+  // Run the app like a user (run-like-a-user): "sdlc run <feature> [--fix <what changed>] [--skip <why>]".
+  run() {
+    const state = need()
+    onBranch(state)
+    if (![4, 5].includes(state.stage)) fail(`${feature} is at ${STAGES[state.stage].name}: the app is run in Build and Verify.`)
+    if (['fix', 'skip'].some(f => rest.includes(`--${f}`) && !flag(f)?.trim())) fail('Say it in words: --fix "<what you changed>" or --skip "<why it cannot run here>".')
+    const { ok, text } = runJourney(dir, state, { fix: flag('fix'), skip: flag('skip') })
+    if (!ok) fail(text)
+    console.log(text)
   },
 
   // Count a failed attempt at a goal; past the cap the agent must escalate, never loosen the goal.
@@ -1760,13 +1775,14 @@ const SHORT_HELP = `The commands you need:
   sdlc worktree <light|full> <slug> [--kind bug|task]   start work on its own branch
   sdlc status                                         where every piece of work stands
   sdlc gate <slug>                                    run the tests and checks
+  sdlc run <slug>                                     start the app and use it as a user would
   sdlc request <slug>                                 pass the stage's gate; it moves the work on
   sdlc ship <slug>                                    after the pre-review: gate, Build, Verify and the PR in one go
   sdlc cleanup                                        remove worktrees whose PR is merged
   sdlc merged [slug]                                  close work whose PR merged with its checks green
   sdlc feedback [slug] [--note <text>]                file a run's friction on the plugin's issues (ship and merged do it)
 Every command: sdlc help all`
-const FULL_HELP = `Usage: sdlc <init|bug|task|kind|request|cr|amend|advance|gate|tests|trace|proof|conflict|spike|review|gherkin|api|packets|tickets|retry|status|outcome|trust|metrics|retro|incident|knowledge|init-repo|pr|merged|worktree|cleanup|ship|changelog|next|assess|feedback> [feature] [...]\nA person, in their own terminal: sdlc <${[...HUMAN_VERBS, 'gate-command', 'proof-command'].join('|')}> ...`
+const FULL_HELP = `Usage: sdlc <init|bug|task|kind|request|cr|amend|advance|gate|run|tests|trace|proof|conflict|spike|review|gherkin|api|packets|tickets|retry|status|outcome|trust|metrics|retro|incident|knowledge|init-repo|pr|merged|worktree|cleanup|ship|changelog|next|assess|feedback> [feature] [...]\nA person, in their own terminal: sdlc <${[...HUMAN_VERBS, 'gate-command', 'proof-command'].join('|')}> ...`
 if (cmd === 'help') {
   console.log(feature === 'all' ? FULL_HELP : SHORT_HELP)
   process.exit(0)

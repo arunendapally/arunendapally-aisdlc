@@ -17,6 +17,7 @@ How an agent works a change from an approved spec to a raised PR without asking 
 | The spec changes after Build started | `request` asks change request or amend; put its question to the person and never answer it. |
 | A test that contradicts the spec | `sdlc conflict <slug> <AC-n> <reason>`, and do what it says: with person gates a person decides, else the PR names the change. Never bend a proved test in silence. |
 | Three failed checks after real changes | `sdlc retry` says ESCALATE: stop and report what was tried. |
+| Five red runs of the app in a row | `sdlc run` says STOP: report the tries it lists, and go on once the person has replied. |
 | A guard or a person says no | It is an answer, not a failure. Give the command once if one is needed, and stop. |
 | You are about to say the work is done | Read the PR's file list first (`gh api repos/<owner>/<repo>/pulls/<n>/files`). Every file the spec's Fix, Change or plan names must be in it. A PR that carries only `specs/` while the spec names code is not done, however green its checks: commit the code, push, and read the list again. |
 
@@ -42,10 +43,11 @@ When a check fails during the work, first read the error: a flake, a sleeping ma
 Run these in order, and start again from the top after any fix:
 
 1. `sdlc gate <slug>`: the repo's whole pipeline as one command, `gateCommand` (lint and static analysis, type check or build, tests with coverage, and the end-to-end or containerised suite where the repo has one locally). Green at or above the baseline.
-2. `sdlc tests <slug>`: every criterion has a test, or is tagged `@release` or `@manual`.
-3. `/ai-sdlc:pre-review <slug>`: `Open findings: 0`.
-4. `sdlc proof <slug>`: the new tests pass here and fail on the base code. After the review, because a passing proof locks the test files and a review fix often changes a test.
-5. `sdlc ship <slug>`: gate, request, commit, push, and the PR from the stage document.
-6. Read the PR's file list (the stop point above), then close the loop: `ship` and `merged` already file the run's logged friction (guard refusals, rejections, escalations, gate waits, lines a person had to type) on the plugin's issues. Add what no log shows with `sdlc feedback <slug> --note "<what happened>"`, one note each: a step that needed a person, a wrong "done", a command that hung. `--note "#<n>: ..."` adds to issue n. Do not ask first; it dedupes against the open issues.
+2. `sdlc run <slug>`, where the repo has an app that starts: it uses the app as a user would and reads its console and network errors. Green on this code. Never ask a person to run it for you.
+3. `sdlc tests <slug>`: every criterion has a test, or is tagged `@release` or `@manual`.
+4. `/ai-sdlc:pre-review <slug>`: `Open findings: 0`.
+5. `sdlc proof <slug>`: the new tests pass here and fail on the base code. After the review, because a passing proof locks the test files and a review fix often changes a test.
+6. `sdlc ship <slug>`: gate, request, commit, push, and the PR from the stage document.
+7. Read the PR's file list (the stop point above), then close the loop: `ship` and `merged` already file the run's logged friction (guard refusals, rejections, escalations, gate waits, lines a person had to type) on the plugin's issues. Add what no log shows with `sdlc feedback <slug> --note "<what happened>"`, one note each: a step that needed a person, a wrong "done", a command that hung. `--note "#<n>: ..."` adds to issue n. Do not ask first; it dedupes against the open issues.
 
 The PR body is the proof summary: under `## Test results`, one line each for the suite against its baseline, the proof, criteria to tests (`sdlc trace`), coverage before and after with the threshold, and guards added with their traps. In the light lane, leave out a line that would only say "none". Under `## Not verified`, everything nobody checked. Then stop: who reviews, merges, deploys and releases is the org's process (ADR-0008). Never merge, deploy, use production credentials or edit gate config to get green.

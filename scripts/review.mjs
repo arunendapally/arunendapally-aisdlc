@@ -7,6 +7,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { STAGES, git, isFile, loadConfig, matches, changedFiles, designDoc, overviewFile, decisionsOf, baseCommit, baseRef, runtimePath, laneName } from './lib.mjs'
+import { runSection } from './journey.mjs'
 import { matrix, levels, levelOf } from './testmatrix.mjs'
 
 // A test file is one the test matrix gives a level, or anything in a test folder (helpers, fixtures).
@@ -164,7 +165,7 @@ export function packet(dir, state) {
     .map(l => { try { return JSON.parse(l) } catch { return {} } })
     .filter(e => e.feature === state.feature && ['auto', 'spec-drift', 'plan-drift'].includes(e.event))
 
-  return { unconfirmed, feature: state.feature, lane: laneName(state), baseRef: baseRef(dir, cfg), base: base ? base.slice(0, 7) : null, head: git('rev-parse --short HEAD', dir), files: rows, autoGates, code: code.length, tests: tests.length, deletedTests, untested, lenses, newDeps, oversized, codeLines, criteria, last, sinceLast }
+  return { unconfirmed, run: state.run, feature: state.feature, lane: laneName(state), baseRef: baseRef(dir, cfg), base: base ? base.slice(0, 7) : null, head: git('rev-parse --short HEAD', dir), files: rows, autoGates, code: code.length, tests: tests.length, deletedTests, untested, lenses, newDeps, oversized, codeLines, criteria, last, sinceLast }
 }
 
 export function packetText(p) {
@@ -192,6 +193,7 @@ export function packetText(p) {
       ...p.autoGates.map(e => (e.event === 'auto' ? `- ${STAGES[e.stage]?.name ?? `Gate ${e.stage}`}: passed on checks, ${e.at}${e.revision ? ` (v${e.revision})` : ''}` : `- ${e.event}: ${e.at}`)),
       '',
     ] : []),
+    ...(p.run ? [runSection(p.run)] : []),
     '## Look here first',
     '',
     ...(p.files.filter(f => f.signals.length).slice(0, 5).map(f => `- \`${f.file}\` (${f.lines} lines): ${f.signals.join('; ')}`)),

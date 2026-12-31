@@ -10,7 +10,7 @@ Verify for `$ARGUMENTS`, in this session.
 **Processing:** the full gate, the review packet and pre-review, every finding settled, then the test proof.
 **Output:** `pr.md` and a raised PR, passed on checks; who approves and merges it is the org's rule.
 
-1. Run the full gate: `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" gate $ARGUMENTS`. It fails below the baseline.
+1. Run the full gate: `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" gate $ARGUMENTS`. It fails below the baseline. When the code changed since the app was last run, a review fix for one, run it like a user again: `node "${CLAUDE_PLUGIN_ROOT}/scripts/sdlc.mjs" run $ARGUMENTS`. The request refuses a run made on older code.
 2. Keep the PR small: `sdlc request` refuses over the lane's line limit (specs, docs and lock files not counted). Split a large feature into one PR per slice.
 3. Write `specs/$ARGUMENTS/pr.md` from the template (its `## Test results` is the proof summary in `standards/agent-contract.md`: suite, proof, criteria, coverage, guards added; fill the proof line after step 5; in the light lane aim for 200 words, say each thing once and leave out a line that would only say "none"), then run `/ai-sdlc:pre-review $ARGUMENTS` so `## Pre-review` names the risk, has no open findings and points the human at where to look.
 4. Only when the pre-review says `Risk: high`: you write `## QA verdict` (exploratory pass, accessibility checks on changed screens), and the `safe-ai-sdlc-expert` lists scan findings a human must accept.
