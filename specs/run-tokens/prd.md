@@ -10,6 +10,11 @@
 
 The plugin runs on a developer's Claude subscription, and developers drop spec-driven tools over the quota they use. Today nobody can see what one piece of work cost. In a comparison on 2026-12-25 three small tasks, each done twice, cost about 2.7 times as much with the plugin as without it (Claude Code's own list-price figure), and that had to be measured by hand.
 
+## Changes since v1
+
+- Whole turns count (A2, R3, AC-2). Version 1 counted only from the moment the work was opened until Verify completed, and on three real runs that missed 27% to 50% of the new input. Arun chose to amend the spec for it (2026-12-31).
+- A turn shared by two pieces of work is out of scope, and says so.
+
 ## Users and jobs
 
 - Developer on a subscription: when a piece of work ends, I want to see what it used, so I can judge whether the process was worth it.

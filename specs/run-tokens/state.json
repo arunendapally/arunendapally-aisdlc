@@ -1,26 +1,44 @@
 {
   "feature": "run-tokens",
   "lane": "light",
-  "stage": 1,
+  "stage": 4,
   "branch": "claude/project-thread-958zvi",
   "createdAt": "2026-12-25T12:46:24.702Z",
   "stages": {
     "1": {
-      "enteredAt": "2026-12-31T06:41:08.566Z"
+      "enteredAt": "2026-12-31T06:41:08.566Z",
+      "leftAt": "2026-12-31T06:48:51.410Z"
     },
     "4": {
-      "enteredAt": "2026-12-25T12:47:05.022Z",
-      "leftAt": "2026-12-31T06:41:08.566Z"
+      "enteredAt": "2026-12-31T06:48:51.410Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "1": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T06:48:51.404Z",
+      "approvedAt": "2026-12-31T06:48:51.404Z",
+      "auto": true,
+      "fingerprint": "2ae424bcaa63d3f3"
+    }
+  },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-31T06:41:08.883Z",
+  "updatedAt": "2026-12-31T06:48:58.880Z",
   "revisions": {
-    "1": 1
+    "1": 2
   },
-  "gateRuns": {},
+  "gateRuns": {
+    "1": {
+      "ok": false,
+      "count": 684,
+      "at": "2026-12-31T06:44:48.067Z",
+      "tree": "bae613b9fca2ceee",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
   "baseline": 605,
   "baselineRuntime": "v22.24.0",
   "proofBase": "8e521c8e522e1323e0dafce8fb84bebddd574d53",
@@ -50,11 +68,14 @@
   },
   "lastPacketHead": "0629628",
   "ledgerIds": [],
-  "lastRefusal": {
-    "stage": 1,
-    "at": "2026-12-31T06:41:08.883Z",
-    "reasons": [
-      "prd.md was approved as v1: add \"## Changes since v1\" saying what changed and why (the change request), so v2 can be approved"
-    ]
+  "conflicts": {
+    "AC-4": {
+      "status": "open",
+      "reason": "the test sets up a local folder as origin; since PR 169 or later, ship refuses an origin that is not on GitHub, so the setup must use the shared GitHub stand-in; what it checks stays the same",
+      "files": [
+        "tests/run-tokens.test.mjs"
+      ],
+      "at": "2026-12-31T06:48:58.879Z"
+    }
   }
 }
