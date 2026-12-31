@@ -1,0 +1,158 @@
+{
+  "feature": "run-tokens",
+  "lane": "light",
+  "stage": 5,
+  "branch": "claude/project-thread-958zvi",
+  "createdAt": "2026-12-25T12:46:24.702Z",
+  "stages": {
+    "1": {
+      "enteredAt": "2026-12-31T06:41:08.566Z",
+      "leftAt": "2026-12-31T06:48:51.410Z"
+    },
+    "4": {
+      "enteredAt": "2026-12-31T06:48:51.410Z",
+      "leftAt": "2026-12-31T07:00:55.841Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-31T07:00:55.841Z",
+      "leftAt": "2026-12-31T07:05:37.334Z"
+    }
+  },
+  "gates": {
+    "1": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T06:48:51.404Z",
+      "approvedAt": "2026-12-31T06:48:51.404Z",
+      "auto": true,
+      "fingerprint": "2ae424bcaa63d3f3"
+    },
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T07:00:55.611Z",
+      "approvedAt": "2026-12-31T07:00:55.611Z",
+      "auto": true,
+      "fingerprint": "6db7a9263ee1466d"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T07:05:36.889Z",
+      "approvedAt": "2026-12-31T07:05:36.889Z",
+      "auto": true,
+      "fingerprint": "6db7a9263ee1466d"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-31T07:05:37.335Z",
+  "revisions": {
+    "1": 2
+  },
+  "gateRuns": {
+    "1": {
+      "ok": false,
+      "count": 684,
+      "at": "2026-12-31T06:44:48.067Z",
+      "tree": "bae613b9fca2ceee",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    },
+    "4": {
+      "ok": true,
+      "count": 687,
+      "at": "2026-12-31T07:00:53.824Z",
+      "tree": "303f3cccd91ec548",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 687,
+      "at": "2026-12-31T07:05:33.034Z",
+      "tree": "303f3cccd91ec548",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 687,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "8e521c8e522e1323e0dafce8fb84bebddd574d53",
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "fa638c8",
+    "files": {
+      "tests/run-tokens-review.test.mjs": "a18e22e8a3127cd8",
+      "tests/run-tokens.test.mjs": "e3d01ecb2ff36bd7"
+    },
+    "acs": [
+      "AC-1",
+      "AC-2",
+      "AC-3",
+      "AC-4"
+    ],
+    "perTest": false,
+    "at": "2026-12-31T06:56:23.209Z"
+  },
+  "lock": {
+    "files": {
+      "tests/run-tokens-review.test.mjs": "a18e22e8a3127cd8",
+      "tests/run-tokens.test.mjs": "e3d01ecb2ff36bd7"
+    },
+    "at": "2026-12-31T06:56:23.209Z"
+  },
+  "lastPacketHead": "c8092b1",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7"
+  ],
+  "conflicts": {
+    "AC-4": {
+      "status": "settled",
+      "reason": "the test set up a local folder as origin; ship on main refuses an origin that is not on GitHub, so its setup uses the shared GitHub stand-in; Arun chose Change the test on a decision card",
+      "files": [
+        "tests/run-tokens.test.mjs"
+      ],
+      "at": "2026-12-31T06:55:59.398Z",
+      "decision": "change",
+      "by": "the PR review",
+      "settledAt": "2026-12-31T06:55:59.398Z"
+    }
+  },
+  "sizeChecked": 80,
+  "riskTier": "medium",
+  "reviewedSha": "c8092b1e1c35cb154be9f9bd34b9e2529b612eea",
+  "reviewedFiles": [
+    "changelog.d/run-tokens.md",
+    "docs/enterprise-adoption.md",
+    "docs/getting-started.md",
+    "scripts/sdlc.mjs",
+    "scripts/tokens.mjs",
+    "specs/run-tokens/acceptance.feature",
+    "specs/run-tokens/pr.md",
+    "specs/run-tokens/prd.md",
+    "specs/run-tokens/review-packet.md",
+    "specs/run-tokens/review.md",
+    "specs/run-tokens/state.json",
+    "specs/run-tokens/tasks.md",
+    "tests/run-tokens-review.test.mjs",
+    "tests/run-tokens.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/run-tokens.md": "00e2d87adfd9421a",
+    "docs/enterprise-adoption.md": "ddbacd521d580dc6",
+    "docs/getting-started.md": "cf9b92de655f3662",
+    "scripts/sdlc.mjs": "0f60315b182811e8",
+    "scripts/tokens.mjs": "44541aa34c736244",
+    "tests/run-tokens-review.test.mjs": "a18e22e8a3127cd8",
+    "tests/run-tokens.test.mjs": "e3d01ecb2ff36bd7"
+  },
+  "closedAt": "2026-12-31T07:05:37.334Z"
+}
