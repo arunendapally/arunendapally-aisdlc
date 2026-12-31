@@ -1,25 +1,47 @@
 {
   "feature": "conflict-in-pr",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-1w8nz6",
   "createdAt": "2026-12-25T18:45:19.242Z",
   "stages": {
     "4": {
-      "enteredAt": "2026-12-25T18:45:19.242Z"
+      "enteredAt": "2026-12-25T18:45:19.242Z",
+      "leftAt": "2026-12-31T06:50:21.913Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-31T06:50:21.913Z",
+      "leftAt": "2026-12-31T06:50:24.753Z"
     }
   },
-  "gates": {},
+  "gates": {
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T06:50:21.683Z",
+      "approvedAt": "2026-12-31T06:50:21.683Z",
+      "auto": true,
+      "fingerprint": "153f5ef1e8b0d274"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T06:50:24.359Z",
+      "approvedAt": "2026-12-31T06:50:24.359Z",
+      "auto": true,
+      "fingerprint": "153f5ef1e8b0d274"
+    }
+  },
   "retries": {},
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-31T06:45:55.465Z",
+  "updatedAt": "2026-12-31T06:50:24.753Z",
   "gateRuns": {
     "4": {
       "ok": true,
       "count": 679,
-      "at": "2026-12-31T06:45:41.519Z",
+      "at": "2026-12-31T06:50:20.047Z",
       "tree": "b27ab5cea58f9e88",
       "runs": 1,
       "runtime": "v22.24.0"
@@ -28,7 +50,7 @@
   "baseline": 679,
   "baselineRuntime": "v22.24.0",
   "proofBase": "20af145f8dd3f71c168586576027e0465e2173ff",
-  "lastPacketHead": "4296971",
+  "lastPacketHead": "9848764",
   "ledgerIds": [],
   "proof": {
     "ok": true,
@@ -48,5 +70,31 @@
       "tests/conflict-in-pr.test.mjs": "04f44b846e5a5bac"
     },
     "at": "2026-12-31T06:45:55.443Z"
-  }
+  },
+  "sizeChecked": 11,
+  "riskTier": "medium",
+  "reviewedSha": "984876479b3d6be9ecc2348ab6050c025886aa0e",
+  "reviewedFiles": [
+    "changelog.d/conflict-in-pr.md",
+    "commands/build.md",
+    "scripts/loop.mjs",
+    "scripts/sdlc.mjs",
+    "skills/org-ai-sdlc/SKILL.md",
+    "specs/conflict-in-pr/bug.md",
+    "specs/conflict-in-pr/review-packet.md",
+    "specs/conflict-in-pr/review.md",
+    "specs/conflict-in-pr/state.json",
+    "standards/agent-contract.md",
+    "tests/conflict-in-pr.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/conflict-in-pr.md": "a7314eae26011514",
+    "commands/build.md": "b79d775ccc8b3c37",
+    "scripts/loop.mjs": "762faecea4ededb0",
+    "scripts/sdlc.mjs": "26571dc0a8c08e18",
+    "skills/org-ai-sdlc/SKILL.md": "b8f64d41aa91ccd5",
+    "standards/agent-contract.md": "004df1d85b68a175",
+    "tests/conflict-in-pr.test.mjs": "04f44b846e5a5bac"
+  },
+  "closedAt": "2026-12-31T06:50:24.753Z"
 }
