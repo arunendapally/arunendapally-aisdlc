@@ -1,0 +1,18 @@
+{
+  "feature": "rules-as-checks",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-qkkzt0",
+  "createdAt": "2026-12-31T06:41:19.190Z",
+  "stages": {
+    "4": {
+      "enteredAt": "2026-12-31T06:41:19.190Z"
+    }
+  },
+  "gates": {},
+  "retries": {},
+  "kinds": [
+    "task"
+  ],
+  "updatedAt": "2026-12-31T06:41:19.193Z"
+}
