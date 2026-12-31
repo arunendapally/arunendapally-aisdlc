@@ -11,10 +11,10 @@ The count was widened during testing: counting only from the opening of the work
 
 Suite: 685 passed, 0 failed, and the golden evals, on current main (sdlc gate run-tokens)
 Real runs: on six plugin runs the total equals Claude Code's own usage report exactly, by hand
-Proof: all 8 new tests fail on the base and pass here, run by hand (see Not verified)
+Proof: AC-1 to AC-4 fail on the base and pass here (sdlc proof run-tokens)
 New tests: tests/run-tokens.test.mjs (5, one or more per criterion), tests/run-tokens-review.test.mjs (3, from the review)
 Coverage: no coverage tool in this repo
-Removed, skipped or quarantined: none. The setup of the AC-4 test changed after the proof had locked it, because ship on main now refuses an origin that is not on GitHub. Arun chose "Change the test" on a decision card (2026-12-31); what it checks is the same.
+Removed, skipped or quarantined: none. Test conflict on AC-4: the setup of tests/run-tokens.test.mjs changed after the proof had locked it, because ship on main now refuses an origin that is not on GitHub. Arun chose "Change the test" on a decision card (2026-12-31); what it checks is the same.
 
 ## Pre-review
 
@@ -28,7 +28,6 @@ Could not check: Windows, and a real forked session
 
 ## Not verified
 
-- The plugin's own Build and Verify gates are not recorded as passed: a tap on a project decision card does not settle the test conflict in state.json, so it still shows AC-4 as open and `sdlc proof` refuses to run. The gate itself is green.
 - The reviewer did not look again after the fixes; the author checked them.
 - Windows: paths go through node:path, but no Windows machine ran it.
 - The record format is Claude Code's own and undocumented (checked on 2.1.358). If it changes, the line says the tokens are not known, unless the change keeps the field names and alters their meaning.

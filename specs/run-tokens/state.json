@@ -25,7 +25,7 @@
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-31T06:55:17.791Z",
+  "updatedAt": "2026-12-31T06:56:23.241Z",
   "revisions": {
     "1": 2
   },
@@ -53,10 +53,10 @@
   "proof": {
     "ok": true,
     "problems": [],
-    "base": "8e521c8",
+    "base": "fa638c8",
     "files": {
       "tests/run-tokens-review.test.mjs": "a18e22e8a3127cd8",
-      "tests/run-tokens.test.mjs": "b60c3ecd8a4b68c1"
+      "tests/run-tokens.test.mjs": "e3d01ecb2ff36bd7"
     },
     "acs": [
       "AC-1",
@@ -65,14 +65,14 @@
       "AC-4"
     ],
     "perTest": false,
-    "at": "2026-12-25T13:07:36.566Z"
+    "at": "2026-12-31T06:56:23.209Z"
   },
   "lock": {
     "files": {
-      "tests/run-tokens.test.mjs": "b60c3ecd8a4b68c1",
-      "tests/run-tokens-review.test.mjs": "a18e22e8a3127cd8"
+      "tests/run-tokens-review.test.mjs": "a18e22e8a3127cd8",
+      "tests/run-tokens.test.mjs": "e3d01ecb2ff36bd7"
     },
-    "at": "2026-12-25T13:07:36.566Z"
+    "at": "2026-12-31T06:56:23.209Z"
   },
   "lastPacketHead": "6ac9721",
   "ledgerIds": [
@@ -86,12 +86,15 @@
   ],
   "conflicts": {
     "AC-4": {
-      "status": "open",
-      "reason": "the test sets up a local folder as origin; since PR 169 or later, ship refuses an origin that is not on GitHub, so the setup must use the shared GitHub stand-in; what it checks stays the same",
+      "status": "settled",
+      "reason": "the test set up a local folder as origin; ship on main refuses an origin that is not on GitHub, so its setup uses the shared GitHub stand-in; Arun chose Change the test on a decision card",
       "files": [
         "tests/run-tokens.test.mjs"
       ],
-      "at": "2026-12-31T06:48:58.879Z"
+      "at": "2026-12-31T06:55:59.398Z",
+      "decision": "change",
+      "by": "the PR review",
+      "settledAt": "2026-12-31T06:55:59.398Z"
     }
   },
   "sizeChecked": 80,
