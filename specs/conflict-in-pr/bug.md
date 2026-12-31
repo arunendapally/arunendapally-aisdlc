@@ -25,7 +25,7 @@ With `personGates` or `gateOwners` nothing changes.
 ## Test results
 
 Repro: tests/conflict-in-pr.test.mjs red on the base, green here
-GATELINE
+Suite: 679 passed, 0 failed, 0 skipped, and the golden evals (sdlc gate conflict-in-pr)
 Removed, skipped or quarantined: none
 
 ## Pre-review

@@ -14,12 +14,12 @@
   "kinds": [
     "bug"
   ],
-  "updatedAt": "2026-12-31T06:41:20.120Z",
+  "updatedAt": "2026-12-31T06:45:55.465Z",
   "gateRuns": {
     "4": {
       "ok": true,
       "count": 679,
-      "at": "2026-12-25T18:50:34.883Z",
+      "at": "2026-12-31T06:45:41.519Z",
       "tree": "b27ab5cea58f9e88",
       "runs": 1,
       "runtime": "v22.24.0"
@@ -29,5 +29,24 @@
   "baselineRuntime": "v22.24.0",
   "proofBase": "20af145f8dd3f71c168586576027e0465e2173ff",
   "lastPacketHead": "4296971",
-  "ledgerIds": []
+  "ledgerIds": [],
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "20af145",
+    "files": {
+      "tests/conflict-in-pr.test.mjs": "04f44b846e5a5bac"
+    },
+    "acs": [
+      "the repro"
+    ],
+    "perTest": false,
+    "at": "2026-12-31T06:45:55.443Z"
+  },
+  "lock": {
+    "files": {
+      "tests/conflict-in-pr.test.mjs": "04f44b846e5a5bac"
+    },
+    "at": "2026-12-31T06:45:55.443Z"
+  }
 }
