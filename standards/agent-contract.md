@@ -15,7 +15,7 @@ How an agent works a change from an approved spec to a raised PR without asking 
 | A gap or ambiguity in the spec | Write the options with a recommendation, ask the `architect` or `product-owner` agent, and write the ruling into the spec. Only a question about the person's intent goes to the person, through `sdlc ask <slug>` and the question tool. |
 | A change the spec does not cover, or a new dependency, service, datastore or destructive migration | The lane check moves the work to the full lane, or the change is a new feature. Never build around the spec. |
 | The spec changes after Build started | `request` asks change request or amend; put its question to the person and never answer it. |
-| A test that contradicts the spec | `sdlc conflict <slug> <AC-n> <reason>`, then `sdlc ask`. Never bend a proved test. |
+| A test that contradicts the spec | `sdlc conflict <slug> <AC-n> <reason>`, and do what it says: with person gates a person decides, else the PR names the change. Never bend a proved test in silence. |
 | Three failed checks after real changes | `sdlc retry` says ESCALATE: stop and report what was tried. |
 | A guard or a person says no | It is an answer, not a failure. Give the command once if one is needed, and stop. |
 | You are about to say the work is done | Read the PR's file list first (`gh api repos/<owner>/<repo>/pulls/<n>/files`). Every file the spec's Fix, Change or plan names must be in it. A PR that carries only `specs/` while the spec names code is not done, however green its checks: commit the code, push, and read the list again. |
