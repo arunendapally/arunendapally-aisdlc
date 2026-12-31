@@ -1,7 +1,7 @@
 {
   "feature": "run-like-a-user",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-hfcnb4",
   "createdAt": "2026-12-31T06:45:17.033Z",
   "stages": {
@@ -10,7 +10,12 @@
       "leftAt": "2026-12-31T06:45:32.248Z"
     },
     "4": {
-      "enteredAt": "2026-12-31T06:45:32.248Z"
+      "enteredAt": "2026-12-31T06:45:32.248Z",
+      "leftAt": "2026-12-31T08:07:27.291Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-31T08:07:27.291Z",
+      "leftAt": "2026-12-31T08:15:28.239Z"
     }
   },
   "gates": {
@@ -21,27 +26,143 @@
       "approvedAt": "2026-12-31T06:45:32.241Z",
       "auto": true,
       "fingerprint": "8fc92f2cbc2ae879"
+    },
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T08:07:27.003Z",
+      "approvedAt": "2026-12-31T08:07:27.003Z",
+      "auto": true,
+      "fingerprint": "207ab48337957806"
+    },
+    "5": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T08:15:27.812Z",
+      "approvedAt": "2026-12-31T08:15:27.812Z",
+      "auto": true,
+      "fingerprint": "207ab48337957806"
     }
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-31T06:59:27.395Z",
+  "updatedAt": "2026-12-31T08:21:31.857Z",
   "revisions": {
     "1": 1
   },
-  "lastPacketHead": "4dc430c",
-  "ledgerIds": [],
+  "lastPacketHead": "7805978",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F12",
+    "F13",
+    "F14",
+    "F15",
+    "F6",
+    "F7",
+    "F8",
+    "F9",
+    "F10",
+    "F11",
+    "F16",
+    "F17",
+    "F18",
+    "F19"
+  ],
   "gateRuns": {
     "4": {
       "ok": true,
-      "count": 692,
-      "at": "2026-12-31T06:59:22.508Z",
-      "tree": "c906506e008a81a8",
+      "count": 724,
+      "at": "2026-12-31T08:07:24.405Z",
+      "tree": "15a8cadf62132116",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    },
+    "5": {
+      "ok": true,
+      "count": 724,
+      "at": "2026-12-31T08:21:31.641Z",
+      "tree": "15a8cadf62132116",
       "runs": 1,
       "runtime": "v22.24.0"
     }
   },
-  "baseline": 692,
+  "baseline": 724,
   "baselineRuntime": "v22.24.0",
-  "proofBase": "20af145f8dd3f71c168586576027e0465e2173ff"
+  "proofBase": "20af145f8dd3f71c168586576027e0465e2173ff",
+  "sizeChecked": 194,
+  "proof": {
+    "ok": true,
+    "problems": [],
+    "base": "347f4ed",
+    "files": {
+      "tests/run-like-a-user.test.mjs": "f79f300c2c555fef"
+    },
+    "acs": [
+      "AC-1",
+      "AC-2",
+      "AC-3",
+      "AC-4",
+      "AC-5",
+      "AC-6"
+    ],
+    "perTest": false,
+    "at": "2026-12-31T08:08:35.364Z"
+  },
+  "lock": {
+    "files": {
+      "tests/run-like-a-user.test.mjs": "f79f300c2c555fef"
+    },
+    "at": "2026-12-31T08:08:35.364Z"
+  },
+  "riskTier": "medium",
+  "reviewRounds": 1,
+  "reviewedSha": "78059788cb649c495c5e953d16c1dc4b3945e9fb",
+  "reviewedFiles": [
+    "changelog.d/run-like-a-user.md",
+    "commands/bug.md",
+    "commands/build.md",
+    "commands/verify.md",
+    "docs/decisions/2026-11-04-browser-qa.md",
+    "docs/decisions/2026-12-31-run-like-a-user.md",
+    "docs/org-ai-sdlc-process.md",
+    "scripts/hooks/user-prompt.mjs",
+    "scripts/journey.mjs",
+    "scripts/lib.mjs",
+    "scripts/loop.mjs",
+    "scripts/review.mjs",
+    "scripts/sdlc.mjs",
+    "specs/run-like-a-user/acceptance.feature",
+    "specs/run-like-a-user/pr.md",
+    "specs/run-like-a-user/prd.md",
+    "specs/run-like-a-user/review-packet.md",
+    "specs/run-like-a-user/review.md",
+    "specs/run-like-a-user/state.json",
+    "specs/run-like-a-user/tasks.md",
+    "standards/agent-contract.md",
+    "templates/repo/standards/agent-contract.md",
+    "tests/run-like-a-user.test.mjs"
+  ],
+  "reviewedHashes": {
+    "changelog.d/run-like-a-user.md": "c65b5ffb418cfcae",
+    "commands/bug.md": "d8037f0cbce8ab4a",
+    "commands/build.md": "a67352e00e237a4f",
+    "commands/verify.md": "a7f236ac51811b1b",
+    "docs/decisions/2026-11-04-browser-qa.md": "ee0a0b282ec63935",
+    "docs/decisions/2026-12-31-run-like-a-user.md": "b3661ed822d84ca2",
+    "docs/org-ai-sdlc-process.md": "017399b6a79d864e",
+    "scripts/hooks/user-prompt.mjs": "f4f3edce973b662f",
+    "scripts/journey.mjs": "5381bee766027e00",
+    "scripts/lib.mjs": "55bd1fcf0f16440c",
+    "scripts/loop.mjs": "b8893ea225be148f",
+    "scripts/review.mjs": "a949cb69f1d33abb",
+    "scripts/sdlc.mjs": "7a3be95a6376cab9",
+    "standards/agent-contract.md": "e5bdd6d51ee887f6",
+    "templates/repo/standards/agent-contract.md": "dd3748b9bdc3df34",
+    "tests/run-like-a-user.test.mjs": "f79f300c2c555fef"
+  },
+  "closedAt": "2026-12-31T08:15:28.239Z"
 }

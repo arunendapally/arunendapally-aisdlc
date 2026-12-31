@@ -18,7 +18,7 @@ Choices to change here if you disagree:
 
 ## Test results
 
-Suite: SUITE
+Suite: 724 passed, 0 failed (712 before this PR)
 Proof: AC-1 to AC-6 fail on the base and pass here (sdlc proof)
 
 ## Pre-review
