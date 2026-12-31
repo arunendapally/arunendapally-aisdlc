@@ -25,7 +25,7 @@
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-31T06:48:58.880Z",
+  "updatedAt": "2026-12-31T06:55:17.791Z",
   "revisions": {
     "1": 2
   },
@@ -37,9 +37,17 @@
       "tree": "bae613b9fca2ceee",
       "runs": 1,
       "runtime": "v22.24.0"
+    },
+    "4": {
+      "ok": true,
+      "count": 685,
+      "at": "2026-12-31T06:55:14.628Z",
+      "tree": "ed7623acbf11323a",
+      "runs": 1,
+      "runtime": "v22.24.0"
     }
   },
-  "baseline": 605,
+  "baseline": 685,
   "baselineRuntime": "v22.24.0",
   "proofBase": "8e521c8e522e1323e0dafce8fb84bebddd574d53",
   "proof": {
@@ -66,8 +74,16 @@
     },
     "at": "2026-12-25T13:07:36.566Z"
   },
-  "lastPacketHead": "0629628",
-  "ledgerIds": [],
+  "lastPacketHead": "6ac9721",
+  "ledgerIds": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7"
+  ],
   "conflicts": {
     "AC-4": {
       "status": "open",
@@ -77,5 +93,13 @@
       ],
       "at": "2026-12-31T06:48:58.879Z"
     }
+  },
+  "sizeChecked": 80,
+  "lastRefusal": {
+    "stage": 4,
+    "at": "2026-12-31T06:55:16.241Z",
+    "reasons": [
+      "the conflict on AC-4 waits for a person: run sdlc ask run-tokens and put its question"
+    ]
   }
 }
