@@ -22,7 +22,7 @@ None, because no file the plugin runs or copies into a repo changed.
 
 ## Test results
 
-SUITE
+Suite: 682 passed (baseline 677), golden evals 29 of 29, lint clean
 
 Each check was broken in this repo, seen failing, then fixed and seen passing:
 
