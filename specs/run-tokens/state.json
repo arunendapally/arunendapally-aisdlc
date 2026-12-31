@@ -1,44 +1,26 @@
 {
   "feature": "run-tokens",
   "lane": "light",
-  "stage": 4,
+  "stage": 1,
   "branch": "claude/project-thread-958zvi",
   "createdAt": "2026-12-25T12:46:24.702Z",
   "stages": {
     "1": {
-      "enteredAt": "2026-12-25T12:46:24.702Z",
-      "leftAt": "2026-12-25T12:47:05.022Z"
+      "enteredAt": "2026-12-31T06:41:08.566Z"
     },
     "4": {
-      "enteredAt": "2026-12-25T12:47:05.022Z"
+      "enteredAt": "2026-12-25T12:47:05.022Z",
+      "leftAt": "2026-12-31T06:41:08.566Z"
     }
   },
-  "gates": {
-    "1": {
-      "status": "approved",
-      "by": "checks: autonomy granted by the PR review",
-      "requestedAt": "2026-12-25T12:47:05.012Z",
-      "approvedAt": "2026-12-25T12:47:05.012Z",
-      "auto": true,
-      "fingerprint": "1e01052f2ad890c2"
-    }
-  },
+  "gates": {},
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-25T13:11:42.405Z",
+  "updatedAt": "2026-12-31T06:41:08.883Z",
   "revisions": {
     "1": 1
   },
-  "gateRuns": {
-    "4": {
-      "ok": true,
-      "count": 605,
-      "at": "2026-12-25T13:11:42.159Z",
-      "tree": "67a35da2ca348080",
-      "runs": 1,
-      "runtime": "v22.24.0"
-    }
-  },
+  "gateRuns": {},
   "baseline": 605,
   "baselineRuntime": "v22.24.0",
   "proofBase": "8e521c8e522e1323e0dafce8fb84bebddd574d53",
@@ -67,5 +49,12 @@
     "at": "2026-12-25T13:07:36.566Z"
   },
   "lastPacketHead": "0629628",
-  "ledgerIds": []
+  "ledgerIds": [],
+  "lastRefusal": {
+    "stage": 1,
+    "at": "2026-12-31T06:41:08.883Z",
+    "reasons": [
+      "prd.md was approved as v1: add \"## Changes since v1\" saying what changed and why (the change request), so v2 can be approved"
+    ]
+  }
 }

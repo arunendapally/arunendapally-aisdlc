@@ -22,7 +22,7 @@ The plugin runs on a developer's Claude subscription, and developers drop spec-d
 ## Assumptions
 
 - A1: Claude Code keeps its session transcripts under `~/.claude/projects` (or `CLAUDE_CONFIG_DIR`), one JSON line per message with its branch, session, time and token usage. Checked on 2.1.358. It is not a documented format, so a change there must end in "not found", never in a wrong number or a crash. [confirmed]
-- A2: A session counts for a piece of work when it was on that work's branch or ran the plugin's CLI for it, and its whole turns count, from the message that led to the work being opened to the end of the turn that completed Verify. Counting only from the opening to the completion missed 27% to 50% of three real runs' new input. [unconfirmed]
+- A2: A session counts for a piece of work when it was on that work's branch or ran the plugin's CLI for it, and its whole turns count, from the message that led to the work being opened to the end of the turn that completed Verify. Counting only from the opening to the completion missed 27% to 50% of three real runs' new input. Widened during testing; Arun chose to amend the spec for it on a decision card (2026-12-31). [confirmed]
 
 ## Requirements
 
@@ -53,7 +53,7 @@ Metric: None, because it is a measuring tool; what it shows feeds the next compa
 
 ## Open questions
 
-- A2: who: Arun, at the PR. Recommend: accept.
+- None.
 
 ## Definition of done
 
