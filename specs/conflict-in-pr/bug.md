@@ -19,7 +19,7 @@ scripts/sdlc.mjs `conflict` always waits for a person, though every other gate p
 
 ## Fix
 
-**This loosens a check, so Arun decides it before it is raised.** With no person gates, an agent that says a proved test contradicts the spec may now change that test without asking first. What holds it: the reason is on record, the proof must fail on the base and pass here again, and Verify refuses until the PR text has a "Conflict AC-n:" line for the reviewer. In this repo the pipeline merges green PRs, so here that line is read after the merge unless the PR is held.
+**This loosens a check. Arun chose it on 2026-12-31, on a decision card in the project thread.** With no person gates, an agent that says a proved test contradicts the spec may now change that test without asking first. What holds it: the reason is on record, the proof must fail on the base and pass here again, and Verify refuses until the PR text has a "Conflict AC-n:" line for the reviewer. In this repo the pipeline merges green PRs, so here that line is read after the merge unless the PR is held.
 With `personGates` or `gateOwners` nothing changes.
 
 ## Test results
@@ -32,7 +32,7 @@ Removed, skipped or quarantined: none
 
 Risk: medium, because it loosens a check
 Open findings: 0
-Look here first: scripts/sdlc.mjs `conflict` (should an agent be free to do this in a repo with no person gates?)
+Look here first: scripts/sdlc.mjs `conflict` (who settles it, and when)
 Lenses run: correctness and tests, by the author (12 script lines, no high-risk file)
 Revert: git revert of the merge commit; no data to back out
 Checked mechanically: lint clean, no new dependencies, the older test-lock tests pass unchanged
