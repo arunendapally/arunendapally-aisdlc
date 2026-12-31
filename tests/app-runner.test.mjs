@@ -18,6 +18,7 @@ const noBrowser = (() => { try { return !fs.existsSync(createRequire(import.meta
 
 const APP = body => `require('node:http').createServer((q, s) => {
   if (q.url === '/broken') { s.statusCode = 500; return s.end('no') }
+  if (q.url === '/moved') { s.writeHead(307, { location: 'http://shop.example.com/' }); return s.end() }
   if (q.url === '/away') { s.writeHead(302, { location: 'http://shop.example.com/' }); return s.end() }
   s.setHeader('content-type', 'text/html'); s.end(${JSON.stringify(`<!doctype html><link rel="icon" href="data:,">${body}`)})
 }).listen(process.env.PORT, '127.0.0.1')\n`
@@ -50,10 +51,16 @@ for (const [what, wanted, steps, options] of [
   ['an error in a second tab', /^answered 500: GET \S+\/broken$/, `${OPEN} await step('tab', async () => (await page.context().newPage()).goto(url + 'broken'))`],
   ['an error in a second user\'s window', /^answered 500/, `${OPEN} await step('other', async () => (await (await page.context().browser().newContext()).newPage()).goto(url + 'broken'))`],
   ['a page that sends something to another machine', /^refused: POST http:\/\/shop\.example\.com/, OPEN, { body: '<script>fetch("http://shop.example.com/", { method: "POST", mode: "no-cors" }).catch(() => {})</script>' }],
+  ['a page whose sending is redirected to another machine', /left this machine: POST http:\/\/shop\.example\.com/, OPEN, { body: '<script>fetch("/moved", { method: "POST" }).catch(() => {})</script>' }],
   ['a redirect to another machine', /left this machine: GET http:\/\/shop\.example\.com/, "await step('go', () => page.goto(url + 'away').catch(() => {}))"],
 ]) {
   test(`AC-2: in a browser, ${what} is found`, { skip: noBrowser }, async () => assert.match((await run(steps, { browser: true, ...options })).said, wanted))
 }
+
+test('AC-2: a frame from another machine is read, not refused', { skip: noBrowser }, async () => {
+  const { said } = await run(OPEN, { browser: true, body: '<iframe src="http://shop.example.com/map"></iframe>' })
+  assert.doesNotMatch(said, /refused|left this machine/)
+})
 
 test('AC-2: a page with no error finds nothing, and its last state is kept', { skip: noBrowser }, async () => {
   const saw = await run(`${OPEN} await step('see it', () => page.getByRole('heading', { name: 'Cart' }).waitFor())`, { browser: true })
@@ -68,6 +75,9 @@ for (const [what, wanted, steps, options] of [
   ['a step whose error is caught', /^step failed: save: /, `${GET} await step('save', () => { throw new Error('no') }).catch(() => {})`],
   ['a step nobody awaited', /^step failed: a promise nobody awaited: no/, `${GET} step('save', async () => { await api('/'); throw new Error('no') }); await new Promise(r => setTimeout(r, 3000))`],
   ['steps that end the run', /the steps ended the run themselves/, `${GET} process.exit(0)`],
+  ['steps that end the run while it closes', /a promise nobody awaited: no/, `${GET} Promise.reject(new Error('no')); await new Promise(r => setTimeout(r, 20)); process.exit(0)`],
+  ['an error that is no Error', /^step failed: outside a step: bad/, `${GET} throw 'bad'`],
+  ['a plain fetch to another machine', /refused: http:\/\/shop\.example\.com/, "await step('open', () => fetch('http://shop.example.com/', { method: 'DELETE' }))"],
   ['steps sent to another machine', /^step failed: open: refused: http:\/\/shop\.example\.com/, "await step('open', () => api('http://shop.example.com/', { method: 'DELETE' }))"],
 ]) {
   test(`AC-2: ${what} is found`, async () => assert.match((await run(steps, options)).said, wanted))

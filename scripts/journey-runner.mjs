@@ -13,7 +13,7 @@ const LIMIT = 5 * 60000
 const LOCAL = ['localhost', '127.0.0.1', '[::1]']
 const pause = ms => new Promise(r => setTimeout(r, ms))
 const result = { steps: [], found: [], allowed: [], requests: 0 }
-let app, browser, url, ended
+let app, browser, url, ended, written
 let allow = []
 let output = ''
 
@@ -36,7 +36,7 @@ const signal = name => {
   try { process.kill(-app.pid, name) } catch { /* already gone */ }
 }
 const report = () => {
-  ended = true
+  written = true
   fs.writeFileSync(resultFile, JSON.stringify({ ...result, output: output.trim().split('\n').slice(-20).join('\n') }))
 }
 const finish = async blocked => {
@@ -56,7 +56,7 @@ const finish = async blocked => {
 }
 // The steps run in this process, so whatever they do to it ends as a red run with the app stopped, never as no run.
 process.on('exit', () => {
-  if (ended) return
+  if (written) return
   see('the steps ended the run themselves')
   if (app) signal('SIGKILL')
   report()
@@ -83,6 +83,19 @@ const openBrowser = async cwd => {
 
 const answered = (method, where, status) => { result.requests++; if (status >= 400) see(`answered ${status}: ${method} ${where}`) }
 const isHere = where => LOCAL.includes(new URL(where, url).hostname)
+// Never a deployed app: the steps sign in, write and delete as a user would. A plain fetch in a step is held to it too.
+const send = globalThis.fetch
+globalThis.fetch = async (where, init) => {
+  const to = where.url ?? where
+  if (!isHere(to)) throw new Error(`refused: ${to} is not on this machine`)
+  return send(where.url ? where : new URL(where, url), { ...init, redirect: 'manual' })
+}
+// Reading a font, a script or a frame (a map, a video) from elsewhere is fine. Going there or sending something is not.
+const leaves = r => {
+  if (isHere(r.url())) return false
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(r.method())) return true
+  try { return r.isNavigationRequest() && !r.frame().parentFrame() } catch { return r.isNavigationRequest() }
+}
 
 // Every page of the browser is read, also a second tab, a popup or a second user's window.
 const watch = async context => {
@@ -93,12 +106,11 @@ const watch = async context => {
   context.on('response', r => answered(r.request().method(), r.url(), r.status()))
   // A request the page itself gives up when it moves on is not a failure.
   context.on('requestfailed', r => r.failure()?.errorText !== 'net::ERR_ABORTED' && see(`request failed: ${r.method()} ${r.url()} (${r.failure()?.errorText})`))
-  // A redirect reaches no route below, so it is seen here.
-  context.on('request', r => /^http/.test(r.url()) && !isHere(r.url()) && r.isNavigationRequest() && see(`left this machine: ${r.method()} ${r.url()}`))
-  // A page may still read a font or a script from elsewhere, but it sends nothing there.
+  // A redirect reaches no route below: it cannot be stopped, so it makes the run red.
+  context.on('request', r => /^http/.test(r.url()) && r.redirectedFrom() && leaves(r) && see(`left this machine: ${r.method()} ${r.url()}`))
   await context.route(u => !isHere(u), r => {
     const q = r.request()
-    if (['GET', 'HEAD', 'OPTIONS'].includes(q.method()) && !q.isNavigationRequest()) return r.continue()
+    if (!leaves(q)) return r.continue()
     see(`refused: ${q.method()} ${q.url()} is not on this machine`)
     return r.abort('aborted')
   })
@@ -129,16 +141,13 @@ const main = async () => {
   app = spawn(start, { cwd: at, env: { ...process.env, ...env }, shell: true, detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe'] })
   for (const s of [app.stdout, app.stderr]) s.on('data', d => { output = (output + d).slice(-20000) })
   const until = Date.now() + wait * 1000
-  let up = false
-  while (!up && isRunning() && Date.now() < until) up = await isListening() || await pause(200)
-  if (!up || !isRunning()) return see(isRunning() ? `the app did not answer on ${url.origin} in ${wait} seconds` : `the app stopped at start (exit ${app.exitCode ?? app.signalCode})`)
+  while (!result.up && isRunning() && Date.now() < until) result.up = await isListening() || await pause(200)
+  if (!result.up || !isRunning()) return see(isRunning() ? `the app did not answer on ${url.origin} in ${wait} seconds` : `the app stopped at start (exit ${app.exitCode ?? app.signalCode})`)
   // A development server builds on its first request: that wait is not the first step's.
-  await fetch(url, { signal: AbortSignal.timeout(60000), redirect: 'manual' }).catch(() => {})
+  await fetch(url, { signal: AbortSignal.timeout(60000) }).catch(() => {})
 
   const api = async (where, init = {}) => {
-    // Never a deployed app: the steps sign in, write and delete as a user would.
-    if (!isHere(where)) throw new Error(`refused: ${where} is not on this machine`)
-    const r = await fetch(new URL(where, url), { redirect: 'manual', ...init })
+    const r = await fetch(where, init)
     answered(init.method ?? 'GET', r.url, r.status)
     return r
   }
@@ -148,7 +157,7 @@ const main = async () => {
     await act()
     entry.ok = true
   }
-  const error = await Promise.resolve({ page, step, api, url: url.href }).then(journey.default).then(() => undefined, e => e.message)
+  const error = await Promise.resolve({ page, step, api, url: url.href }).then(journey.default).then(() => undefined, e => `${e?.message ?? e}`)
   // What the last click set off still counts.
   await page?.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {})
   await pause(1000)
@@ -159,4 +168,4 @@ const main = async () => {
   if (page) result.shot = await page.screenshot({ path: shot }).then(() => shot, () => undefined)
 }
 
-main().then(() => finish(), e => finish(e instanceof Blocked ? e.message : `the run broke: ${e.message}`))
+main().then(() => finish(), e => finish(e instanceof Blocked ? e.message : `the run broke: ${e?.message ?? e}`))

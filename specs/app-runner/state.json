@@ -1,7 +1,7 @@
 {
   "feature": "app-runner",
   "lane": "light",
-  "stage": 4,
+  "stage": 5,
   "branch": "claude/project-thread-hfcnb4",
   "createdAt": "2026-12-31T07:41:35.404Z",
   "stages": {
@@ -10,7 +10,11 @@
       "leftAt": "2026-12-31T07:41:36.250Z"
     },
     "4": {
-      "enteredAt": "2026-12-31T07:41:36.250Z"
+      "enteredAt": "2026-12-31T07:41:36.250Z",
+      "leftAt": "2026-12-31T07:46:45.953Z"
+    },
+    "5": {
+      "enteredAt": "2026-12-31T07:46:45.953Z"
     }
   },
   "gates": {
@@ -21,12 +25,36 @@
       "approvedAt": "2026-12-31T07:41:36.242Z",
       "auto": true,
       "fingerprint": "dd96c805ea2f3e5f"
+    },
+    "4": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T07:46:45.710Z",
+      "approvedAt": "2026-12-31T07:46:45.710Z",
+      "auto": true,
+      "fingerprint": "f1fbbb40054a7696"
     }
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-31T07:41:36.250Z",
+  "updatedAt": "2026-12-31T07:46:47.181Z",
   "revisions": {
     "1": 1
-  }
+  },
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 707,
+      "at": "2026-12-31T07:46:43.675Z",
+      "tree": "dcb482de286b5129",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 707,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "40891e596b01d8cbf5dce19b08f47bb2dcd9d71e",
+  "sizeChecked": 162,
+  "lastPacketHead": "4634413",
+  "ledgerIds": []
 }
