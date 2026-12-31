@@ -267,7 +267,7 @@ export function runProof(dir, state, opts = {}, cfg = loadConfig(dir)) {
 // The proved test files an agent may not change (test-lock): those of the last passing proof (state.lock,
 // which a failed or narrower proof never clears), none once a person approved a new spec version after
 // it (a Define gate passed on checks does not count: review F3), less a criterion's files whose conflict
-// a person settled as "change the test".
+// a person, or a repo where the PR review decides, settled as "change the test".
 export function lockedFiles(state) {
   const p = state.lock
   // The bug and task lanes lock nothing (ADR-0009): their PR review is the check.
