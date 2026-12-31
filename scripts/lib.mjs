@@ -207,6 +207,8 @@ export const DEFAULT_CONFIG = {
   // human types. A repo can lower denialCap, never raise it.
   retryCap: 3,
   denialCap: 2,
+  // Red runs of the app in a row before the agent reports what it tried (run-like-a-user).
+  runCap: 5,
   // Review has to converge (ADR-0005): after this many refused Verify requests, step back and rethink.
   reviewRoundCap: 3,
   // A Read (or a cat) of a file bigger than this, without a slice, is refused with the sliced call.
@@ -982,6 +984,20 @@ export function copyGenerated(from, to) {
     if (!fs.existsSync(path.join(to, path.dirname(f))) || fs.existsSync(path.join(to, f))) continue
     fs.copyFileSync(path.join(from, f), path.join(to, f))
   }
+}
+
+// Whether the repo holds an app that starts: a start script in any package, a .NET web project, or a Python web framework.
+export function hasApp(dir) {
+  const starts = f => {
+    try {
+      const { start, dev } = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).scripts ?? {}
+      // A library's dev script only rebuilds or tests it.
+      return Boolean(start) || (Boolean(dev) && !/^\s*(tsc|tsup|rollup|jest|vitest)\b/.test(dev))
+    } catch { return false }
+  }
+  const packages = git('ls-files -c -o --exclude-standard package.json **/package.json', dir).split('\n').filter(f => f && !/(^|\/)(node_modules|examples?|fixtures|tests?|templates)\//.test(f))
+  return packages.some(starts) || fs.existsSync(path.join(dir, 'manage.py')) || Boolean(git('grep -l --untracked Microsoft.NET.Sdk.Web -- *.csproj', dir) ||
+    git('grep -liE --untracked "^[^#]*(fastapi|flask|django|uvicorn)" -- *requirements*.txt *pyproject.toml', dir))
 }
 
 export const isDotnet = dir => fs.readdirSync(dir).some(f => /\.(slnx?|csproj)$/.test(f))

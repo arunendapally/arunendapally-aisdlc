@@ -1,0 +1,47 @@
+{
+  "feature": "run-like-a-user",
+  "lane": "light",
+  "stage": 4,
+  "branch": "claude/project-thread-hfcnb4",
+  "createdAt": "2026-12-31T06:45:17.033Z",
+  "stages": {
+    "1": {
+      "enteredAt": "2026-12-31T06:45:17.033Z",
+      "leftAt": "2026-12-31T06:45:32.248Z"
+    },
+    "4": {
+      "enteredAt": "2026-12-31T06:45:32.248Z"
+    }
+  },
+  "gates": {
+    "1": {
+      "status": "approved",
+      "by": "checks: autonomy granted by the PR review",
+      "requestedAt": "2026-12-31T06:45:32.241Z",
+      "approvedAt": "2026-12-31T06:45:32.241Z",
+      "auto": true,
+      "fingerprint": "8fc92f2cbc2ae879"
+    }
+  },
+  "retries": {},
+  "kinds": [],
+  "updatedAt": "2026-12-31T06:59:27.395Z",
+  "revisions": {
+    "1": 1
+  },
+  "lastPacketHead": "4dc430c",
+  "ledgerIds": [],
+  "gateRuns": {
+    "4": {
+      "ok": true,
+      "count": 692,
+      "at": "2026-12-31T06:59:22.508Z",
+      "tree": "c906506e008a81a8",
+      "runs": 1,
+      "runtime": "v22.24.0"
+    }
+  },
+  "baseline": 692,
+  "baselineRuntime": "v22.24.0",
+  "proofBase": "20af145f8dd3f71c168586576027e0465e2173ff"
+}

@@ -12,7 +12,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { STAGES, git, isFile, loadConfig, passingCount, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc, stageSpec, shapeOf, LANES, toolEnv, copyGenerated } from './lib.mjs'
+import { STAGES, git, isFile, loadConfig, passingCount, baseCommit, runtimePath, section, changedFiles, listFeatures, nextStage, writeState, matches, destructiveMigrations, scaffoldFiles, designDoc, stageSpec, shapeOf, LANES, toolEnv, copyGenerated, hasApp } from './lib.mjs'
 import { proveDotnet, judgeDotnet } from './dotnet.mjs'
 import { RUST_TEST, cargoTargets, crateMissing, cratesOf, helperCrates, shareDevDependencies, unbuiltWhy } from './rust.mjs'
 import { matrix } from './testmatrix.mjs'
@@ -452,21 +452,23 @@ export function shortPath(dir, state) {
   const added = (state.kinds ?? []).filter(k => k !== shape)
   const cli = path.join(path.dirname(fileURLToPath(import.meta.url)), 'sdlc.mjs')
   const enough = added.length ? `This work is also ${added.join(' and ')}: that adds sections or documents, and each request names the ones missing.` : 'It is enough on its own: open a command file or a standard only when a step is unclear or refused.'
-  const review = `sdlc review ${feature}. Under 30 code lines and no high-risk path, review the diff yourself against standards/code-review-checklist.md; otherwise the pre-reviewer agent does. Fix what it finds and commit.`
+  const review = `sdlc review ${feature}. Under 30 code lines and no high-risk path, review the diff yourself against standards/code-review-checklist.md; otherwise the pre-reviewer agent does. Fix what it finds and commit.${hasApp(dir) ? ` After a code change, sdlc run ${feature} again.` : ''}`
   const ship = `sdlc ship ${feature}, which runs the gate, pushes and raises the PR. Then read the PR's file list: every file you changed is in it`
   const changelog = fs.existsSync(path.join(dir, 'CHANGELOG.md')) ? ` Add changelog.d/${feature}.md (or what the repo's own rules say).` : ''
   // With no proofCommand the red gate run before the fix is the proof, and "sdlc proof" refuses.
   const proof = loadConfig(dir).proofCommand ? `sdlc proof ${feature} --files <the test file> (it must fail on the old code), ` : ''
+  // Only a repo with an app that starts is told to run it (run-like-a-user).
+  const run = hasApp(dir) ? ` Then run the app like a user: sdlc run ${feature}. The first time it writes journey.mjs with an example to fill in; after that it starts the app, takes your steps and reads console and network errors. Fix and run again until it is green.` : ''
   const steps = {
     light: [
       `Write prd.md and acceptance.feature, short, then: sdlc request ${feature}. If it waits for a person: sdlc ask ${feature}.`,
-      `sdlc gate ${feature} records the baseline. Write tasks.md: "## Approach", ten lines at most. Write a test per criterion, named after it (AC-1 ...), in a file that names ${feature}, and see it fail; then the code.${changelog} Commit, then: sdlc gate ${feature} and sdlc request ${feature}.`,
+      `sdlc gate ${feature} records the baseline. Write tasks.md: "## Approach", ten lines at most. Write a test per criterion, named after it (AC-1 ...), in a file that names ${feature}, and see it fail; then the code.${changelog}${run} Commit, then: sdlc gate ${feature} and sdlc request ${feature}.`,
       review,
       `Write pr.md (the review prints its outline), then: sdlc proof ${feature} (the new tests must fail on the old code) and ${ship}.`,
     ],
     bug: [
       `Write the test that reproduces it, then: sdlc gate ${feature}. It must fail: that run records the repro.`,
-      `Make the smallest fix. Fill bug.md down to "## Fix", short.${changelog} Commit, then: sdlc gate ${feature}, ${proof}sdlc request ${feature}.`,
+      `Make the smallest fix. Fill bug.md down to "## Fix", short.${changelog}${run && ` If a user meets the bug in the app, run it too: sdlc run ${feature}.`} Commit, then: sdlc gate ${feature}, ${proof}sdlc request ${feature}.`,
       `${review}${proof ? ' If the test changed, prove it again.' : ''}`,
       `Fill the rest of bug.md, then: ${ship}.`,
     ],
