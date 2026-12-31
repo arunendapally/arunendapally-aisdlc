@@ -25,21 +25,23 @@
   },
   "retries": {},
   "kinds": [],
-  "updatedAt": "2026-12-31T07:37:56.523Z",
+  "updatedAt": "2026-12-31T07:45:45.157Z",
   "revisions": {
     "1": 1
   },
   "gateRuns": {
     "4": {
       "ok": true,
-      "count": 687,
-      "at": "2026-12-31T07:37:56.327Z",
-      "tree": "303f3cccd91ec548",
+      "count": 695,
+      "at": "2026-12-31T07:45:41.154Z",
+      "tree": "7a44d56404d750c9",
       "runs": 1,
       "runtime": "v22.24.0"
     }
   },
-  "baseline": 687,
+  "baseline": 695,
   "baselineRuntime": "v22.24.0",
-  "proofBase": "40891e596b01d8cbf5dce19b08f47bb2dcd9d71e"
+  "proofBase": "40891e596b01d8cbf5dce19b08f47bb2dcd9d71e",
+  "lastPacketHead": "8183e2c",
+  "ledgerIds": []
 }

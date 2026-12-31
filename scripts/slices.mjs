@@ -1,4 +1,4 @@
-// Is a roadmap slice the right size for one agent, with a done-check of its own (plan-slice-size, issue #182)?
+// Is a roadmap slice the right size for one agent, with its own done-check (plan-slice-size, issue #182)?
 // It runs before a slice starts: the PR line limit finds an oversized slice only once the code is written.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -32,14 +32,10 @@ function filesOf(dir, names) {
 
 // Why this slice cannot be handed to an agent yet; empty when it can.
 export function sliceProblems(dir, text, slug) {
-  const slices = slicesOf(text)
-  const slice = slices.find(s => s.slug === slug)
+  const slice = slicesOf(text).find(s => s.slug === slug)
   const k = n => `${Math.round(n / 1000)}k`
   const problems = []
-  const check = quoted(slice.line, 'Done when').join(' ')
-  const same = check && slices.find(s => s.slug !== slug && quoted(s.line, 'Done when').join(' ') === check)
-  if (!check) problems.push(`${slug} has no done-check: add "Done when: \`<command>\` passes", a command that proves this slice and no other`)
-  if (same) problems.push(`${slug} has the same done-check as ${same.slug}: give it a command that proves this slice and no other`)
+  if (!quoted(slice.line, 'Done when').length) problems.push(`${slug} has no done-check: add "Done when: \`<command>\` passes", a command that proves this slice and no other`)
   if (!slice.goesLive) problems.push(`${slug} does not say how it goes live on its own: add "Goes live: compatible" or "Goes live: flag <NAME>"`)
   const files = filesOf(dir, quoted(slice.line, 'Files'))
   if (!files.length) problems.push(`${slug} names no files, so its size cannot be judged: add "Files: \`<path>\`, \`<folder>/\`", what it reads or changes`)

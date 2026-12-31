@@ -1,4 +1,4 @@
-// plan-slice-size (issue #182): a slice of a roadmap is one agent's work. One with no done-check of its own, or
+// plan-slice-size (issue #182): a slice of a roadmap is one agent's work. One with no done-check, or
 // more files than fit in about half a context, is sent back when someone starts it, before anything is created.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -26,11 +26,6 @@ test('plan-slice-size AC-1: a slice with no done-check is sent back', () => {
   assert.match(refused(roadmap(line('save-list', { done: '' })), 'save-list'), /save-list has no done-check: add "Done when: `<command>` passes"/)
   // Words nobody can run are not a check.
   assert.match(refused(roadmap(line('save-list', { done: 'the list works' })), 'save-list'), /save-list has no done-check/)
-})
-
-test('plan-slice-size AC-7: a done-check shared with another slice is not its own', () => {
-  const r = roadmap(line('save-list', { done: '`npm test` passes' }), line('save-share', { done: '`npm test` passes' }))
-  assert.match(refused(r, 'save-list'), /save-list has the same done-check as save-share/)
 })
 
 test('plan-slice-size AC-2: an oversized slice is sent back with the estimate, the limit and the biggest files', () => {

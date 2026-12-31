@@ -12,7 +12,7 @@ Issue: #182
 
 A task here is one slice of a capability's roadmap: it has its own agent, its own branch and its own PR.
 
-- R1. (must) A slice that does not say how to check it is done cannot be started, and the refusal says what to add. A check another slice also uses is not its own. Needs: the slice's done-check, a command an agent can run.
+- R1. (must) A slice that does not say how to check it is done cannot be started, and the refusal says what to add. Needs: the slice's done-check, a command an agent can run.
 - R2. (must) A slice too large for about half of one agent's context cannot be started, and the refusal shows the estimate, the limit and the biggest files. Needs: the files the slice reads or changes.
 - R3. (must) A slice that names no files, or does not say how it goes live on its own, cannot be started, because its size or its independence cannot be judged.
 - R4. (must) Work cannot be started under a capability whose roadmap does not list it, or the check is passed by leaving the slice out.

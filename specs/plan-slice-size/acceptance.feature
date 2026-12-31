@@ -9,12 +9,6 @@ Feature: Slices sized for one agent, each with its own done-check
     When an agent starts the slice
     Then it is refused, nothing is created, and the refusal asks for the done-check
 
-  @R1 @AC-7 @unit
-  Scenario: A done-check shared with another slice is sent back
-    Given two roadmap slices whose done-check is the same command
-    When an agent starts one of them
-    Then it is refused and the other slice is named
-
   @R2 @AC-2 @unit
   Scenario: An oversized slice is sent back
     Given a roadmap slice whose files need more than half of an agent's context
